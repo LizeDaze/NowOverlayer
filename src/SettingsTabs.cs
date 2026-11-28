@@ -76,6 +76,21 @@ namespace NowOverlayer
                     changed = true;
                 }
             }
+            bool snd = Ui.Switch("결과 효과음", ResultSound, "결과창이 뜰 때 짧은 효과음을 내요 (클리어 / 실패 따로)");
+            if (snd != ResultSound)
+            {
+                ResultSound = snd;
+                changed = true;
+            }
+            if (ResultSound)
+            {
+                float vol = Ui.Slider("효과음 크기", ResultSoundVolume, 0f, 1f);
+                if (Mathf.Abs(vol - ResultSoundVolume) > 0.004f)
+                {
+                    ResultSoundVolume = Mathf.Round(vol * 100f) / 100f;
+                    changed = true;
+                }
+            }
             float sec = Ui.Slider(ResultSeconds <= 0.05f ? "보여 주는 시간 · 다시 시작할 때까지" : "보여 주는 시간 (초)", ResultSeconds, 0f, 15f, "0");
             float sc = Ui.Slider(ResultOnClear && ReplaceGameResult ? "크기 (실패 결과만)" : "크기", ResultScale, 0.5f, 1.5f);
             if (Mathf.Abs(sec - ResultSeconds) > 0.4f || Mathf.Abs(sc - ResultScale) > 0.004f)
