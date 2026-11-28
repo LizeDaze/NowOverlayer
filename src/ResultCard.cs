@@ -9,8 +9,9 @@ using UnityEngine.UI;
 namespace NowOverlayer
 {
     // Result screens in a "liquid glass" look. Right before one appears the screen is grabbed (without the overlay),
-    // shrunk and blurred; every glass panel shows the part of that blur that lies behind it, slightly magnified like
-    // a lens, under a faint white tint, a top sheen, a thin bright rim and a light sweep.
+    // shrunk and blurred. Each glass is drawn into its own texture: the blur behind it under a dark tint and a faint
+    // frost, with an inner glow along the rim, and an alpha that falls off like a Gaussian at the edge so the glass
+    // melts into the game instead of ending on a hard line.
     //   Clear: a glass slab over the right side (diagonal edge) with song, judgement counts, X-Accuracy and rank.
     //   Death: a small glass card that flies in from the right edge and settles near it.
     // The clear board plays ResultSfx.Clear when it starts to move; the death card is silent.
@@ -93,6 +94,8 @@ namespace NowOverlayer
         // ---- screen grab -> small blurred texture ----
 
         private static Texture2D _blur;
+        private static Color32[] _blurPx; // the same image, read by the glass textures
+        private static int _bw, _bh;
         private int _grabGen;
 
         // Grabs the screen without the overlay, then calls back with the blur (null if the grab failed).
@@ -111,6 +114,7 @@ namespace NowOverlayer
                     Main.LogError("Result blur failed", e);
                 }
                 if (tex) UnityEngine.Object.Destroy(tex);
+                if (!blur) _blurPx = null; // no stale picture from an earlier result
                 if (gen == _grabGen) done(blur);
             }));
         }
@@ -156,6 +160,9 @@ namespace NowOverlayer
             }
             _blur.SetPixels32(px);
             _blur.Apply();
+            _blurPx = px;
+            _bw = w;
+            _bh = h;
             return _blur;
         }
 
@@ -279,50 +286,77 @@ namespace NowOverlayer
             }
         }
 
-        // ---- sprites ----
+        // ---- feathered glass ----
 
-        private static Sprite _rim, _sheen, _shine, _edgeSheen;
+        private const float Feather = 26f; // Gaussian sigma of the glass edge, in design units
 
-        // 1.5px white rounded outline, 9-sliced like Sprites.Round.
-        private static Sprite Rim
+        // Share of a Gaussian lying inside, d units in from the edge (logistic fit of the normal CDF).
+        private static float Inside(float d, float sigma) => 1f / (1f + Mathf.Exp(-1.702f * d / sigma));
+
+        // The blurred screen at screen uv (0..1), bilinear; false when there is no blur.
+        private static bool SampleBlur(float u, float v, out float r, out float g, out float b)
         {
-            get
-            {
-                if (_rim) return _rim;
-                const int r = 24, size = r * 2 + 2;
-                var t = new Texture2D(size, size, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave };
-                for (int y = 0; y < size; y++)
-                for (int x = 0; x < size; x++)
-                {
-                    float cx = Mathf.Clamp(x + 0.5f, r + 1f, size - r - 1f), cy = Mathf.Clamp(y + 0.5f, r + 1f, size - r - 1f);
-                    float d = Mathf.Sqrt((x + 0.5f - cx) * (x + 0.5f - cx) + (y + 0.5f - cy) * (y + 0.5f - cy)) - r;
-                    float a = Mathf.Clamp01(0.5f - d) * Mathf.Clamp01(d + 2f);
-                    t.SetPixel(x, y, new Color(1f, 1f, 1f, a));
-                }
-                t.Apply();
-                _rim = Sprite.Create(t, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(r, r, r, r));
-                return _rim;
-            }
+            r = g = b = 0f;
+            if (_blurPx == null || !_blur) return false;
+            float x = Mathf.Clamp(u * _bw - 0.5f, 0f, _bw - 1f), y = Mathf.Clamp(v * _bh - 0.5f, 0f, _bh - 1f);
+            int x0 = (int)x, y0 = (int)y, x1 = Mathf.Min(x0 + 1, _bw - 1), y1 = Mathf.Min(y0 + 1, _bh - 1);
+            float fx = x - x0, fy = y - y0;
+            Color32 a = _blurPx[y0 * _bw + x0], c = _blurPx[y0 * _bw + x1], e = _blurPx[y1 * _bw + x0], f = _blurPx[y1 * _bw + x1];
+            float w00 = (1f - fx) * (1f - fy), w10 = fx * (1f - fy), w01 = (1f - fx) * fy, w11 = fx * fy;
+            r = (a.r * w00 + c.r * w10 + e.r * w01 + f.r * w11) / 255f;
+            g = (a.g * w00 + c.g * w10 + e.g * w01 + f.g * w11) / 255f;
+            b = (a.b * w00 + c.b * w10 + e.b * w01 + f.b * w11) / 255f;
+            return true;
         }
 
-        // White at the top fading to nothing at the bottom.
-        private static Sprite Sheen => _sheen ? _sheen : _sheen = Gradient(1, 64, (x, y) => Mathf.Pow(y, 2.2f));
-
-        // White at the left fading to nothing on the right (inner sheen along the slab's edge).
-        private static Sprite EdgeSheen => _edgeSheen ? _edgeSheen : _edgeSheen = Gradient(64, 1, (x, y) => (1f - x) * (1f - x));
-
-        // A soft vertical bar of light (for the sweep).
-        private static Sprite Shine => _shine ? _shine : _shine = Gradient(64, 1, (x, y) => Mathf.Exp(-Mathf.Pow((x - 0.5f) * 4.5f, 2f)));
-
-        private static Sprite Gradient(int w, int h, Func<float, float, float> alpha)
+        // One glass pixel: the blur at the panel opacity, a dark tint, a faint white frost and `light` more white,
+        // flattened into a single color and alpha, then the alpha scaled by `shape` (0 outside .. 1 inside).
+        private static Color32 GlassPixel(bool blur, float br, float bg, float bb, float light, float shape)
         {
-            var t = new Texture2D(w, h, TextureFormat.RGBA32, false)
-                { hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
-            for (int y = 0; y < h; y++)
-            for (int x = 0; x < w; x++)
-                t.SetPixel(x, y, new Color(1f, 1f, 1f, alpha(w > 1 ? x / (w - 1f) : 0f, h > 1 ? y / (h - 1f) : 0f)));
-            t.Apply();
-            return Sprite.Create(t, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f));
+            float pa = Main.Settings.ResultPanelAlpha;
+            float ba = blur ? pa : 0f, ta = (blur ? 0.22f : 0.6f) * Mathf.Min(1f, pa * 2f), fa = 0.04f, la = Mathf.Clamp01(light);
+            float r = br * ba, g = bg * ba, b = bb * ba, k = 1f - ba;
+            r = r * (1f - ta) + 0.02f * ta;
+            g = g * (1f - ta) + 0.02f * ta;
+            b = b * (1f - ta) + 0.05f * ta;
+            k *= 1f - ta;
+            r = r * (1f - fa) + fa;
+            g = g * (1f - fa) + fa;
+            b = b * (1f - fa) + fa;
+            k *= 1f - fa;
+            r = r * (1f - la) + la;
+            g = g * (1f - la) + la;
+            b = b * (1f - la) + la;
+            k *= 1f - la;
+            float a = 1f - k;
+            if (a <= 0.0001f || shape <= 0f) return new Color32(0, 0, 0, 0);
+            return new Color32((byte)Mathf.Clamp(r / a * 255f, 0f, 255f), (byte)Mathf.Clamp(g / a * 255f, 0f, 255f),
+                (byte)Mathf.Clamp(b / a * 255f, 0f, 255f), (byte)Mathf.Clamp(a * shape * 255f, 0f, 255f));
+        }
+
+        // A CPU texture that is redrawn when its glass moves.
+        private class GlassTex
+        {
+            public Texture2D Tex;
+            public Color32[] Px;
+            public int W, H;
+
+            public void Size(int w, int h)
+            {
+                if (Tex && W == w && H == h) return;
+                if (Tex) UnityEngine.Object.Destroy(Tex);
+                W = w;
+                H = h;
+                Tex = new Texture2D(w, h, TextureFormat.RGBA32, false)
+                    { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+                Px = new Color32[w * h];
+            }
+
+            public void Apply()
+            {
+                Tex.SetPixels32(Px);
+                Tex.Apply(false);
+            }
         }
 
         // ---- building blocks ----
@@ -371,95 +405,94 @@ namespace NowOverlayer
             rt.pivot = new Vector2(0.5f, 0.5f);
         }
 
-        // A frosted glass panel. Content goes into Root (above the glass); Root is what gets animated.
+        // A rounded frosted glass card with a Gaussian edge. Content goes into Root (above the glass); Root is what
+        // gets animated, and the glass is redrawn whenever Root moves so it always shows what lies behind it.
         private class Glass
         {
+            private const float Res = 3f;                // design units per texel
+            private const float Margin = Feather * 3f;   // room around the card for the soft edge
+            private const float Lens = 0.94f;            // the blur behind is magnified a little
+
             public readonly RectTransform Root;
             public readonly CanvasGroup Group;
-            private readonly RectTransform _body, _shine;
-            private readonly Image _shineImg, _tint, _frost;
-            private readonly RawImage _blur;
+            private readonly RawImage _img;
             private readonly Vector2 _size;
-            public readonly Vector2 Home;
-            private static readonly Vector3[] Corners = new Vector3[4];
+            private readonly float _radius;
+            private readonly GlassTex _tex = new GlassTex();
+            private Matrix4x4 _lastMatrix;
+            private bool _drawn;
 
             public Glass(RectTransform parent, string name, Vector2 center, Vector2 size, float radius)
             {
                 _size = size;
-                Home = center;
+                _radius = radius;
                 Root = ElementView.NewRect(name, parent);
                 Place(Root, center.x, center.y, 0.5f, 0.5f, size.x, size.y);
                 Group = Root.gameObject.AddComponent<CanvasGroup>();
-
-                Image shadow = Box(Root, "Shadow", new Color(0f, 0f, 0f, 0.16f), radius + 30f);
-                Place(shadow.rectTransform, 0f, -18f, 0.5f, 0.5f, size.x + 40f, size.y + 40f);
-
-                Image body = Box(Root, "Glass", Color.white, radius);
-                _body = body.rectTransform;
-                Stretch(_body);
-                body.gameObject.AddComponent<Mask>().showMaskGraphic = false;
-                _blur = ElementView.NewRect("Blur", _body).gameObject.AddComponent<RawImage>();
-                _blur.raycastTarget = false;
-                Stretch(_blur.rectTransform);
-                _tint = ElementView.NewRect("Tint", _body).gameObject.AddComponent<Image>();
-                _tint.raycastTarget = false;
-                Stretch(_tint.rectTransform);
-                _frost = ElementView.NewRect("Frost", _body).gameObject.AddComponent<Image>();
-                _frost.raycastTarget = false;
-                _frost.color = new Color(1f, 1f, 1f, 0.04f);
-                Stretch(_frost.rectTransform);
-                Image sheen = Box(_body, "Sheen", new Color(1f, 1f, 1f, 0.13f), 1f, Sheen);
-                sheen.type = Image.Type.Simple;
-                Place(sheen.rectTransform, 0f, size.y / 2f, 0.5f, 1f, size.x, Mathf.Min(220f, size.y * 0.55f));
-                _shineImg = Box(_body, "Shine", new Color(1f, 1f, 1f, 0f), 1f, Shine);
-                _shineImg.type = Image.Type.Simple;
-                _shine = _shineImg.rectTransform;
-                Place(_shine, -size.x, 0f, 0.5f, 0.5f, 220f, size.y * 2.2f);
-                _shine.localRotation = Quaternion.Euler(0f, 0f, -18f);
-
-                Image rim = Box(Root, "Rim", new Color(1f, 1f, 1f, 0.5f), radius, Rim);
-                Stretch(rim.rectTransform);
+                _img = ElementView.NewRect("Glass", Root).gameObject.AddComponent<RawImage>();
+                _img.raycastTarget = false;
+                Place(_img.rectTransform, 0f, 0f, 0.5f, 0.5f, size.x + Margin * 2f, size.y + Margin * 2f);
+                _tex.Size(Mathf.CeilToInt((size.x + Margin * 2f) / Res), Mathf.CeilToInt((size.y + Margin * 2f) / Res));
+                _img.texture = _tex.Tex;
             }
 
-            // Shows the blurred screen behind the panel at the panel opacity setting, magnified a little like a lens.
-            public void Refract(Texture tex)
-            {
-                float alpha = Main.Settings.ResultPanelAlpha;
-                _blur.enabled = tex;
-                _tint.color = new Color(0.02f, 0.02f, 0.05f, (tex ? 0.22f : 0.6f) * Mathf.Min(1f, alpha * 2f));
-                if (!tex) return;
-                _blur.texture = tex;
-                _blur.color = new Color(1f, 1f, 1f, alpha);
-                _body.GetWorldCorners(Corners);
-                float sw = Mathf.Max(1f, Screen.width), sh = Mathf.Max(1f, Screen.height);
-                var r = new Rect(Corners[0].x / sw, Corners[0].y / sh, (Corners[2].x - Corners[0].x) / sw, (Corners[2].y - Corners[0].y) / sh);
-                const float lens = 0.94f;
-                _blur.uvRect = new Rect(r.center.x - r.width * lens / 2f, r.center.y - r.height * lens / 2f, r.width * lens, r.height * lens);
-            }
+            public void Reset() => _drawn = false;
 
-            // Rises out of a soft spring: fades in, slides up 46 and grows from 94%.
-            public void Appear(float t, float delay)
+            // Redraws when the card moved or a light sweep is running (sweepStart: when the band starts, in t).
+            public void Render(float t, float sweepStart)
             {
-                float u = t - delay;
-                float s = u <= 0f ? 0f : Spring(u, 1.5f, 8f);
-                Group.alpha = OutCubic(Mathf.Clamp01(u / 0.32f));
-                Root.anchoredPosition = Home + new Vector2(0f, -46f * (1f - s));
-                float sc = Mathf.LerpUnclamped(0.94f, 1f, s);
-                Root.localScale = new Vector3(sc, sc, 1f);
-            }
+                float p = (t - sweepStart) / 0.85f;
+                bool sweeping = p >= 0f && p <= 1f;
+                Matrix4x4 m = Root.localToWorldMatrix;
+                if (_drawn && !sweeping && m == _lastMatrix) return;
+                _drawn = true;
+                _lastMatrix = m;
 
-            // One band of light across the glass.
-            public void Sweep(float t, float start)
-            {
-                float p = (t - start) / 0.85f;
-                if (p < 0f || p > 1f)
+                float hw = _size.x / 2f, hh = _size.y / 2f, r = _radius, sigma = Feather;
+                float sheenH = Mathf.Min(220f, _size.y * 0.55f);
+                float band = -1e6f, bandA = 0f;
+                if (sweeping)
                 {
-                    _shineImg.color = new Color(1f, 1f, 1f, 0f);
-                    return;
+                    float e = p < 0.5f ? 4f * p * p * p : 1f - Mathf.Pow(-2f * p + 2f, 3f) / 2f;
+                    band = Mathf.Lerp(-hw - 260f, hw + 260f, e);
+                    bandA = 0.2f * Mathf.Sin(p * Mathf.PI);
                 }
-                float e = p < 0.5f ? 4f * p * p * p : 1f - Mathf.Pow(-2f * p + 2f, 3f) / 2f;
-                _shine.anchoredPosition = new Vector2(Mathf.Lerp(-_size.x / 2f - 260f, _size.x / 2f + 260f, e), 0f);
-                _shineImg.color = new Color(1f, 1f, 1f, 0.2f * Mathf.Sin(p * Mathf.PI));
+                const float cosA = 0.951f, sinA = -0.309f; // the band leans 18 degrees
+                float sw = Mathf.Max(1f, Screen.width), sh = Mathf.Max(1f, Screen.height);
+                int w = _tex.W, h = _tex.H;
+                float ox = -(hw + Margin), oy = -(hh + Margin);
+                for (int j = 0; j < h; j++)
+                {
+                    float y = oy + (j + 0.5f) * Res;
+                    for (int i = 0; i < w; i++)
+                    {
+                        float x = ox + (i + 0.5f) * Res;
+                        // signed distance to the rounded rectangle (negative inside)
+                        float qx = Mathf.Abs(x) - (hw - r), qy = Mathf.Abs(y) - (hh - r);
+                        float outside = Mathf.Sqrt(Mathf.Max(qx, 0f) * Mathf.Max(qx, 0f) + Mathf.Max(qy, 0f) * Mathf.Max(qy, 0f));
+                        float d = -(outside + Mathf.Min(Mathf.Max(qx, qy), 0f) - r); // distance inside
+                        int idx = j * w + i;
+                        if (d < -3.5f * sigma)
+                        {
+                            _tex.Px[idx] = new Color32(0, 0, 0, 0);
+                            continue;
+                        }
+                        float shape = Inside(d, sigma);
+                        float light = 0.2f * Mathf.Exp(-(d - 0.6f * sigma) * (d - 0.6f * sigma) / (2f * 0.36f * sigma * sigma));
+                        float sy = (y - (hh - sheenH)) / sheenH;
+                        if (sy > 0f) light += 0.13f * Mathf.Pow(Mathf.Min(sy, 1f), 2.2f);
+                        if (bandA > 0f)
+                        {
+                            float u = x * cosA + y * sinA - band;
+                            light += bandA * Mathf.Exp(-u * u / (2f * 35f * 35f));
+                        }
+                        Vector3 world = m.MultiplyPoint3x4(new Vector3(x * Lens, y * Lens, 0f));
+                        float br, bg, bb;
+                        bool blur = SampleBlur(world.x / sw, world.y / sh, out br, out bg, out bb);
+                        _tex.Px[idx] = GlassPixel(blur, br, bg, bb, light, shape);
+                    }
+                }
+                _tex.Apply();
             }
         }
 
@@ -523,10 +556,12 @@ namespace NowOverlayer
             private readonly ResultCard _owner;
             private readonly Canvas _canvas;
             private readonly CanvasGroup _group;
-            private readonly RectTransform _space, _slab, _slabBlur;
-            private readonly RawImage _blurImg;
-            private readonly Image _tint, _frost;
+            private readonly RectTransform _space, _slab;
+            private readonly RawImage _glassImg;
+            private readonly GlassTex _glass = new GlassTex();
             private readonly float _angle;
+            private float _drawnPivot = float.NaN, _drawnFade, _drawnAlpha;
+            private int _drawnW;
             private readonly TextMeshProUGUI _title, _accLabel, _acc, _rankLabel, _rank;
             private readonly TextMeshProUGUI[] _lines = new TextMeshProUGUI[3];
             private readonly List<Item> _items = new List<Item>();
@@ -541,7 +576,6 @@ namespace NowOverlayer
                 public bool Centered; // kept on the shared center line of the glass
             }
 
-            private Texture2D _shot;
             private bool _full, _waiting, _grabbing;
             private float _startAt, _shownAt, _until, _seconds, _acc01;
             private readonly int[] _counts = new int[10];
@@ -555,39 +589,21 @@ namespace NowOverlayer
                 _group = Root.gameObject.AddComponent<CanvasGroup>();
                 _group.blocksRaycasts = false;
 
+                // the glass: one screen-sized texture behind everything else
+                _glassImg = ElementView.NewRect("Glass", Root).gameObject.AddComponent<RawImage>();
+                _glassImg.raycastTarget = false;
+                Stretch(_glassImg.rectTransform);
+
                 // 1920x1080 design space, scaled to fit the screen
                 _space = ElementView.NewRect("Space", Root);
                 Place(_space, 0f, 0f, 0.5f, 0.5f, DW, DH);
 
-                // the slab: a huge rect turned so its left side runs along the diagonal, masking a screen-fixed blur
+                // the slab: a huge (invisible) rect turned so its left side runs along the diagonal; its corners say
+                // where the glass edge is on screen while it slides in
                 _angle = Mathf.Atan2(EdgeTopX - EdgeBottomX, DH) * Mathf.Rad2Deg;
-                Image slab = Box(_space, "Slab", Color.white, 1f);
-                slab.type = Image.Type.Simple;
-                slab.sprite = null;
-                _slab = slab.rectTransform;
+                _slab = ElementView.NewRect("Slab", _space);
                 Place(_slab, (EdgeTopX + EdgeBottomX) / 2f, 0f, 0f, 0.5f, SlabSize, SlabSize);
                 _slab.localRotation = Quaternion.Euler(0f, 0f, -_angle);
-                slab.gameObject.AddComponent<Mask>().showMaskGraphic = false;
-                _blurImg = ElementView.NewRect("Blur", _slab).gameObject.AddComponent<RawImage>();
-                _blurImg.raycastTarget = false;
-                _slabBlur = _blurImg.rectTransform;
-                _slabBlur.localRotation = Quaternion.Euler(0f, 0f, _angle);
-                _tint = Box(_slab, "Tint", new Color(0.02f, 0.02f, 0.05f, 0.22f), 1f);
-                _tint.type = Image.Type.Simple;
-                _tint.sprite = null;
-                Stretch(_tint.rectTransform);
-                _frost = Box(_slab, "Frost", new Color(1f, 1f, 1f, 0.04f), 1f);
-                _frost.type = Image.Type.Simple;
-                _frost.sprite = null;
-                Stretch(_frost.rectTransform);
-                // liquid glass edge: a soft sheen fading inward and a thin bright rim on the boundary
-                Image sheen = Box(_slab, "EdgeSheen", new Color(1f, 1f, 1f, 0.12f), 1f, EdgeSheen);
-                sheen.type = Image.Type.Simple;
-                Place(sheen.rectTransform, -SlabSize / 2f, 0f, 0f, 0.5f, 160f, SlabSize);
-                Image rim = Box(_slab, "Rim", new Color(1f, 1f, 1f, 0.55f), 1f);
-                rim.type = Image.Type.Simple;
-                rim.sprite = null;
-                Place(rim.rectTransform, -SlabSize / 2f, 0f, 0f, 0.5f, 2.5f, SlabSize);
 
                 // texts, top to bottom
                 _title = Text(_space, "Title", 46f, TextAlignmentOptions.Top, White, true);
@@ -654,9 +670,9 @@ namespace NowOverlayer
                 if (_glowMat) _glowMat.SetColor(ShaderUtilities.ID_UnderlayColor, new Color(g.Bottom.r, g.Bottom.g, g.Bottom.b, 0.6f));
                 SetLines(1f);
 
-                _shot = null;
                 _waiting = true;
                 _grabbing = false;
+                _drawnPivot = float.NaN;
                 _startAt = UnityEngine.Time.unscaledTime + delay;
                 _seconds = seconds;
                 Root.gameObject.SetActive(true);
@@ -679,6 +695,49 @@ namespace NowOverlayer
                 _lines[2].text = (ko ? "과부하 " : "Overload ") + N(c[4], 4) + gap + (ko ? "놓침 " : "Miss ") + N(c[9] + c[8], 9);
             }
 
+            private static readonly Vector3[] Corners = new Vector3[4];
+
+            // Redraws the screen-sized glass: right of the slab's edge, fading in over a Gaussian across it, with a
+            // soft glow just inside. Drawn at 1/6 of the screen; the RawImage scales it up smoothly.
+            private void DrawGlass(float fade)
+            {
+                _drawnPivot = _slab.anchoredPosition.x;
+                _drawnFade = fade;
+                _drawnAlpha = Main.Settings.ResultPanelAlpha;
+                _drawnW = Screen.width;
+                float sw = Mathf.Max(1f, Screen.width), sh = Mathf.Max(1f, Screen.height);
+                _glass.Size(Mathf.Max(8, Mathf.CeilToInt(sw / 6f)), Mathf.Max(8, Mathf.CeilToInt(sh / 6f)));
+                _glassImg.texture = _glass.Tex;
+
+                _slab.GetWorldCorners(Corners); // screen pixels: [0] bottom-left, [1] top-left, [3] bottom-right
+                Vector2 a = Corners[0], dir = ((Vector2)Corners[1] - a).normalized;
+                var n = new Vector2(dir.y, -dir.x);
+                if (Vector2.Dot((Vector2)Corners[3] - a, n) < 0f) n = -n; // points into the glass
+                float sigma = Feather * _space.lossyScale.x;
+                int w = _glass.W, h = _glass.H;
+                for (int j = 0; j < h; j++)
+                {
+                    float py = (j + 0.5f) / h * sh;
+                    for (int i = 0; i < w; i++)
+                    {
+                        float px = (i + 0.5f) / w * sw;
+                        float d = (px - a.x) * n.x + (py - a.y) * n.y;
+                        int idx = j * w + i;
+                        if (d < -3.5f * sigma)
+                        {
+                            _glass.Px[idx] = new Color32(0, 0, 0, 0);
+                            continue;
+                        }
+                        float shape = d > 3.5f * sigma ? 1f : Inside(d, sigma);
+                        float light = d < 3f * sigma ? 0.2f * Mathf.Exp(-(d - 0.6f * sigma) * (d - 0.6f * sigma) / (2f * 0.36f * sigma * sigma)) : 0f;
+                        float br, bg, bb;
+                        bool blur = SampleBlur(px / sw, py / sh, out br, out bg, out bb);
+                        _glass.Px[idx] = GlassPixel(blur, br, bg, bb, light, shape * fade);
+                    }
+                }
+                _glass.Apply();
+            }
+
             public void Hide()
             {
                 _waiting = _grabbing = false;
@@ -697,7 +756,6 @@ namespace NowOverlayer
                     _owner.Grab(tex =>
                     {
                         if (!Root.gameObject.activeSelf) return;
-                        _shot = tex;
                         _waiting = _grabbing = false;
                         _shownAt = UnityEngine.Time.unscaledTime;
                         _until = _seconds > 0f ? _shownAt + _seconds : float.MaxValue;
@@ -719,15 +777,7 @@ namespace NowOverlayer
                 float alpha = Main.Settings.ResultPanelAlpha;
                 var pivot = new Vector2((EdgeTopX + EdgeBottomX) / 2f + (1f - e) * 700f, 0f);
                 _slab.anchoredPosition = pivot;
-                // keep the blur fixed to the screen while the slab moves: undo the slab's turn and offset
-                Vector2 local = Quaternion.Euler(0f, 0f, _angle) * -pivot;
-                _slabBlur.anchoredPosition = local - new Vector2(SlabSize / 2f, 0f);
-                _slabBlur.sizeDelta = screen.size / Mathf.Max(0.0001f, scale);
-                _blurImg.enabled = _shot;
-                _blurImg.texture = _shot;
-                _blurImg.color = new Color(1f, 1f, 1f, alpha * e);
-                _tint.color = new Color(0.02f, 0.02f, 0.05f, (_shot ? 0.22f : 0.6f) * e * Mathf.Min(1f, alpha * 2f));
-                _frost.color = new Color(1f, 1f, 1f, 0.04f * e);
+                if (pivot.x != _drawnPivot || e != _drawnFade || alpha != _drawnAlpha || Screen.width != _drawnW) DrawGlass(e);
 
                 // texts drop in from a little above, one after another; all share one center line, taken where the
                 // glass is narrowest (the title's top) so every line stays clear of the edge
@@ -782,7 +832,6 @@ namespace NowOverlayer
             private readonly CanvasGroup[] _cells = new CanvasGroup[10];
             private readonly int[] _targets = new int[10];
             private readonly float _trackW;
-            private Texture2D _shot;
             private bool _waiting, _grabbing;
             private float _progress, _startAt, _shownAt, _until, _seconds;
 
@@ -874,13 +923,13 @@ namespace NowOverlayer
                     _counts[i].color = col;
                 }
                 _seconds = seconds;
-                _shot = null;
                 _waiting = true;
                 _grabbing = false;
                 _startAt = UnityEngine.Time.unscaledTime + delay;
                 Root.gameObject.SetActive(true);
                 Root.SetAsLastSibling();
                 _glass.Group.alpha = 0f;
+                _glass.Reset();
             }
 
             public void Hide()
@@ -900,7 +949,6 @@ namespace NowOverlayer
                     _owner.Grab(tex =>
                     {
                         if (!Root.gameObject.activeSelf) return;
-                        _shot = tex;
                         _waiting = _grabbing = false;
                         _shownAt = UnityEngine.Time.unscaledTime;
                         _until = _seconds > 0f ? _shownAt + _seconds : float.MaxValue;
@@ -923,8 +971,7 @@ namespace NowOverlayer
                 float stretch = 1f - p;
                 Root.localScale = new Vector3(sc * (1f + 0.12f * stretch + 0.03f * wobble), sc * (1f - 0.06f * stretch - 0.03f * wobble), 1f);
                 _glass.Group.alpha = Mathf.Clamp01(t / 0.1f) * fadeOut * (OverlayEditor.Active || OverlayEditor.Opening ? 0f : 1f);
-                _glass.Refract(_shot);
-                _glass.Sweep(t, 0.5f);
+                _glass.Render(t, 0.5f);
 
                 // F pops in as the card lands
                 float stamp = Mathf.Clamp01((t - (LandAt - 0.08f)) / 0.32f);
