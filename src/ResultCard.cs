@@ -517,7 +517,7 @@ namespace NowOverlayer
         private class Board
         {
             private const float EdgeTopX = 435f, EdgeBottomX = 80f; // design x of the edge at the top / bottom
-            private const float SlabSize = 3200f, ColX = 390f, ColW = 540f, MidX = 610f;
+            private const float SlabSize = 3200f, ColW = 540f, MidX = 610f;
 
             public readonly RectTransform Root;
             private readonly ResultCard _owner;
@@ -596,9 +596,9 @@ namespace NowOverlayer
                 Add(_title.rectTransform, 0.22f, true);
                 for (int i = 0; i < 3; i++)
                 {
-                    _lines[i] = Text(_space, "Line" + i, 34f, TextAlignmentOptions.TopLeft, Soft);
-                    Place(_lines[i].rectTransform, ColX, 172f - i * 44f, 0f, 1f, ColW, 44f);
-                    Add(_lines[i].rectTransform, 0.32f + i * 0.07f);
+                    _lines[i] = Text(_space, "Line" + i, 34f, TextAlignmentOptions.Top, Soft);
+                    Place(_lines[i].rectTransform, MidX, 172f - i * 44f, 0.5f, 1f, ColW, 44f);
+                    Add(_lines[i].rectTransform, 0.32f + i * 0.07f, true);
                 }
                 _accLabel = Text(_space, "AccLabel", 24f, TextAlignmentOptions.Center, Soft);
                 Place(_accLabel.rectTransform, MidX, 18f, 0.5f, 0.5f, ColW, 32f);
