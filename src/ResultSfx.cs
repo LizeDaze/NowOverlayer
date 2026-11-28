@@ -3,26 +3,31 @@ using System;
 namespace NowOverlayer
 {
     // Result sounds, synthesized at start-up (no audio files). Plain System.Math so the same code can be run outside
-    // the game to write WAV previews.
-    //   Clear: an airy rising whoosh, then a soft pop and a bright glassy arpeggio when the rank lands (0.45 s).
-    //   Fail:  a short falling whoosh as the card flies in, then a muffled thud and two soft falling notes (0.32 s).
+    // the game to write WAV previews. Soft and clean, like app UI sounds:
+    //   Clear: a glassy swipe as the slab slides in, a tiny tick for each line of text, then a rolling marimba
+    //          chord with a little sparkle when the rank shows (ClearHit).
+    //   Fail:  a short swipe as the card flies in, then two soft falling marimba notes (FailHit).
     public static class ResultSfx
     {
         public const int Rate = 44100;
-        public const float ClearHit = 0.45f, FailHit = 0.32f;
+        public const float ClearHit = 0.72f, FailHit = 0.32f;
+
+        // when the clear board's lines appear (title, three count lines, X-Accuracy, rank label)
+        private static readonly float[] ClearTicks = { 0.22f, 0.32f, 0.39f, 0.46f, 0.56f, 0.64f };
 
         public static float[] Clear()
         {
-            var b = new float[(int)(Rate * 2.4)];
-            Whoosh(b, 0f, ClearHit + 0.02f, true, 1.1f, 7);
-            Pop(b, ClearHit, 0.55f, 210f, 62f);
-            // C6 E6 G6 C7: a major arpeggio that rolls upward
-            Bell(b, ClearHit, 1046.5f, 0.42f, 0.55f, true);
-            Bell(b, ClearHit + 0.075f, 1318.5f, 0.34f, 0.5f, true);
-            Bell(b, ClearHit + 0.15f, 1568f, 0.30f, 0.5f, true);
-            Bell(b, ClearHit + 0.26f, 2093f, 0.26f, 0.7f, true);
-            Sparkle(b, ClearHit + 0.05f, 0.9f, 0.05f, 11);
-            Reverb(b, 0.26f);
+            var b = new float[(int)(Rate * 2.6)];
+            Swipe(b, 0f, 0.55f, true, 0.55f, 7);
+            for (int i = 0; i < ClearTicks.Length; i++) Tick(b, ClearTicks[i], 2400f + i * 180f, 0.09f);
+            // G5 C6 E6 G6, rolled upward
+            Marimba(b, ClearHit, 783.99f, 0.36f, 0.7f);
+            Marimba(b, ClearHit + 0.045f, 1046.5f, 0.32f, 0.7f);
+            Marimba(b, ClearHit + 0.09f, 1318.5f, 0.28f, 0.65f);
+            Marimba(b, ClearHit + 0.14f, 1568f, 0.26f, 0.8f);
+            Glass(b, ClearHit + 0.14f, 3136f, 0.05f, 0.5f);
+            Sparkle(b, ClearHit + 0.12f, 0.6f, 0.035f, 11);
+            Reverb(b, 0.3f);
             Normalize(b, 0.8f);
             return b;
         }
@@ -30,75 +35,81 @@ namespace NowOverlayer
         public static float[] Fail()
         {
             var b = new float[(int)(Rate * 1.6)];
-            Whoosh(b, 0f, FailHit + 0.02f, false, 1.2f, 5);
-            Pop(b, FailHit, 0.65f, 150f, 48f);
-            // E5 then C5, mellow (no bright partials)
-            Bell(b, FailHit + 0.02f, 659.25f, 0.30f, 0.45f, false);
-            Bell(b, FailHit + 0.16f, 523.25f, 0.30f, 0.6f, false);
-            Reverb(b, 0.22f);
-            Normalize(b, 0.7f);
+            Swipe(b, 0f, FailHit + 0.02f, false, 0.6f, 5);
+            // E5 then C5, mellow
+            Marimba(b, FailHit, 659.25f, 0.32f, 0.5f);
+            Marimba(b, FailHit + 0.15f, 523.25f, 0.3f, 0.65f);
+            Reverb(b, 0.25f);
+            Normalize(b, 0.68f);
             return b;
         }
 
-        // Band-limited noise whose brightness sweeps up (or down) and swells into the hit.
-        private static void Whoosh(float[] b, float start, float dur, bool up, float gain, int seed)
+        // Airy band-limited noise; brighter as it goes (up) or darker (down), swelling and easing out.
+        private static void Swipe(float[] b, float start, float dur, bool up, float gain, int seed)
         {
             var rnd = new Random(seed);
             int i0 = (int)(start * Rate), n = (int)(dur * Rate);
-            float lp = 0f, lp2 = 0f;
+            float lp = 0f, hp = 0f;
             for (int i = 0; i < n && i0 + i < b.Length; i++)
             {
                 float p = i / (float)n;
-                float cutoff = up ? 250f + 5200f * p * p : 4200f - 3800f * p;
+                float cutoff = up ? 700f + 5000f * (float)Math.Sin(p * Math.PI / 2) : 4500f - 3600f * p;
                 float a = 1f - (float)Math.Exp(-2.0 * Math.PI * cutoff / Rate);
                 float x = (float)(rnd.NextDouble() * 2.0 - 1.0);
                 lp += a * (x - lp);
-                lp2 += 0.02f * (lp - lp2); // remove the rumble
-                float env = up ? p * p * (float)Math.Sqrt(1f - p) * 2.6f : (float)Math.Sin(Math.PI * p) * (1f - 0.5f * p);
-                b[i0 + i] += (lp - lp2) * env * gain;
+                hp += 0.05f * (lp - hp);
+                float env = (float)Math.Pow(Math.Sin(Math.PI * Math.Pow(p, 0.7)), 2);
+                b[i0 + i] += (lp - hp) * env * gain;
             }
         }
 
-        // A sine that drops in pitch fast: a soft "pop" (high from) or "thud" (low from).
-        private static void Pop(float[] b, float start, float gain, float from, float to)
+        // A tiny soft click with a pitch: one per line of text.
+        private static void Tick(float[] b, float start, float f, float gain)
         {
-            int i0 = (int)(start * Rate), n = (int)(0.28f * Rate);
-            double phase = 0;
+            int i0 = (int)(start * Rate), n = (int)(0.06f * Rate);
             for (int i = 0; i < n && i0 + i < b.Length; i++)
             {
-                float t = i / (float)Rate;
-                float f = to + (from - to) * (float)Math.Exp(-t / 0.035);
-                phase += 2.0 * Math.PI * f / Rate;
-                float env = (1f - (float)Math.Exp(-t / 0.002)) * (float)Math.Exp(-t / 0.075);
-                b[i0 + i] += (float)Math.Sin(phase) * env * gain;
+                double t = i / (double)Rate;
+                double env = (1.0 - Math.Exp(-t / 0.0008)) * Math.Exp(-t / 0.012);
+                b[i0 + i] += (float)(Math.Sin(2.0 * Math.PI * f * t) * env * gain);
             }
         }
 
-        // Glass bell: a fundamental, two quickly fading upper partials and a slightly detuned twin for shimmer.
-        private static void Bell(float[] b, float start, float f, float gain, float decay, bool bright)
+        // Marimba-like tone: a round fundamental plus the bar's 4x partial, which dies away almost at once.
+        private static void Marimba(float[] b, float start, float f, float gain, float decay)
         {
-            int i0 = (int)(start * Rate), n = (int)((decay * 4f) * Rate);
+            int i0 = (int)(start * Rate), n = (int)(decay * 4f * Rate);
             for (int i = 0; i < n && i0 + i < b.Length; i++)
             {
                 double t = i / (double)Rate;
                 double w = 2.0 * Math.PI * f * t;
-                double s = Math.Sin(w) + 0.5 * Math.Sin(w * 1.0035);
-                if (bright) s += 0.32 * Math.Sin(w * 2.01) * Math.Exp(-t / 0.16) + 0.14 * Math.Sin(w * 3.98) * Math.Exp(-t / 0.07);
-                else s += 0.12 * Math.Sin(w * 2.0) * Math.Exp(-t / 0.1);
-                double env = (1.0 - Math.Exp(-t / 0.004)) * Math.Exp(-t / decay);
-                b[i0 + i] += (float)(s / 1.5 * env * gain);
+                double s = Math.Sin(w) + 0.35 * Math.Sin(w * 3.99) * Math.Exp(-t / 0.025) + 0.12 * Math.Sin(w * 9.9) * Math.Exp(-t / 0.008);
+                double env = (1.0 - Math.Exp(-t / 0.0015)) * Math.Exp(-t / (decay * 0.45));
+                b[i0 + i] += (float)(s * env * gain);
             }
         }
 
-        // Tiny high blips scattered after the hit, like glitter.
+        // Pure glassy sine with a slightly detuned twin for shimmer.
+        private static void Glass(float[] b, float start, float f, float gain, float decay)
+        {
+            int i0 = (int)(start * Rate), n = (int)(decay * 4f * Rate);
+            for (int i = 0; i < n && i0 + i < b.Length; i++)
+            {
+                double t = i / (double)Rate;
+                double w = 2.0 * Math.PI * f * t;
+                double env = (1.0 - Math.Exp(-t / 0.003)) * Math.Exp(-t / decay);
+                b[i0 + i] += (float)((Math.Sin(w) + 0.6 * Math.Sin(w * 1.004)) / 1.6 * env * gain);
+            }
+        }
+
+        // Tiny high blips scattered after the chord, like glitter.
         private static void Sparkle(float[] b, float start, float dur, float gain, int seed)
         {
             var rnd = new Random(seed);
-            for (int k = 0; k < 9; k++)
+            for (int k = 0; k < 8; k++)
             {
-                float at = start + (float)rnd.NextDouble() * dur * (0.3f + 0.7f * k / 9f);
-                float f = 2600f + (float)rnd.NextDouble() * 3400f;
-                Bell(b, at, f, gain * (1f - k / 12f), 0.09f, false);
+                float at = start + (float)rnd.NextDouble() * dur * (0.3f + 0.7f * k / 8f);
+                Glass(b, at, 3000f + (float)rnd.NextDouble() * 3000f, gain * (1f - k / 10f), 0.08f);
             }
         }
 

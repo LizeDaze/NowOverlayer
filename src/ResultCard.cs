@@ -11,7 +11,7 @@ namespace NowOverlayer
     // Result screens in a "liquid glass" look. Right before one appears the screen is grabbed (without the overlay),
     // shrunk and blurred; every glass panel shows the part of that blur that lies behind it, slightly magnified like
     // a lens, under a faint white tint, a top sheen, a thin bright rim and a light sweep.
-    //   Clear: a full-screen board (rank, X-Accuracy, stats, judgement list) over the blurred screen.
+    //   Clear: a glass slab over the right side (diagonal edge) with song, judgement counts, X-Accuracy and rank.
     //   Death: a small card that flies in from the left and settles at the right edge.
     // Each plays its sound from ResultSfx when it starts to move.
     public class ResultCard
@@ -28,20 +28,12 @@ namespace NowOverlayer
         }
 
         private const float DW = 1920f, DH = 1080f; // design space, scaled to the screen
-        private const float EmptyRowAlpha = 0.45f;
 
         private static readonly Color White = Color.white;
         private static readonly Color Soft = new Color(1f, 1f, 1f, 0.62f);
 
         private static readonly string[] RowColors =
             { "8AF4FF", "60FF4E", "C8F25A", "C8F25A", "D958FF", "FFB54E", "FFB54E", "FF5A5A", "FF5A5A", "FF3B6B" };
-
-        private static readonly string[] RowNamesEn =
-            { "XPerfect", "Perfect", "Early Perfect", "Late Perfect", "Overload", "Early!", "Late!", "Too Early", "Too Late", "Miss" };
-
-        // the game's own Korean words (빠름 / 정확 / 느림 ...)
-        private static readonly string[] RowNamesKo =
-            { "X 정확", "정확", "빠름", "느림", "과부하", "빠름!", "느림!", "너무 빠름", "너무 느림", "놓침" };
 
         private static bool Korean => RDString.language == SystemLanguage.Korean;
 
@@ -275,7 +267,7 @@ namespace NowOverlayer
 
         // ---- sprites ----
 
-        private static Sprite _rim, _sheen, _shine;
+        private static Sprite _rim, _sheen, _shine, _edgeSheen;
 
         // 1.5px white rounded outline, 9-sliced like Sprites.Round.
         private static Sprite Rim
@@ -301,6 +293,9 @@ namespace NowOverlayer
 
         // White at the top fading to nothing at the bottom.
         private static Sprite Sheen => _sheen ? _sheen : _sheen = Gradient(1, 64, (x, y) => Mathf.Pow(y, 2.2f));
+
+        // White at the left fading to nothing on the right (inner sheen along the slab's edge).
+        private static Sprite EdgeSheen => _edgeSheen ? _edgeSheen : _edgeSheen = Gradient(64, 1, (x, y) => (1f - x) * (1f - x));
 
         // A soft vertical bar of light (for the sweep).
         private static Sprite Shine => _shine ? _shine : _shine = Gradient(64, 1, (x, y) => Mathf.Exp(-Mathf.Pow((x - 0.5f) * 4.5f, 2f)));
@@ -497,46 +492,41 @@ namespace NowOverlayer
             artist = dash > 0 ? title.Substring(0, dash) : "";
         }
 
-        // A rounded tinted pill with a thin rim and a label; returns its width.
-        private static float Pill(RectTransform parent, string name, string text, Color color, float x, float y, float pivotX, float size = 22f)
-        {
-            Image bg = Box(parent, name, new Color(color.r, color.g, color.b, 0.2f), 100f);
-            Image rim = Box(bg.rectTransform, "Rim", new Color(color.r, color.g, color.b, 0.45f), 100f, Rim);
-            Stretch(rim.rectTransform);
-            TextMeshProUGUI t = Text(bg.rectTransform, "Text", size, TextAlignmentOptions.Center, Color.Lerp(color, Color.white, 0.35f), true);
-            Stretch(t.rectTransform);
-            t.text = text;
-            float w = t.GetPreferredValues(text).x + size * 1.5f;
-            Place(bg.rectTransform, x, y, pivotX, 0.5f, w, size * 2f);
-            return w;
-        }
+        // ---- clear: glass slab over the right side of the screen ----
 
-        // ---- clear: full-screen board ----
-
+        // The slab's left edge is a diagonal from (1395, 0) to (1040, 1080) on a 1920x1080 screen. Right of it the
+        // screen is frosted at Settings.ResultPanelAlpha; left of it the game stays clear. Texts sit in a column on
+        // the slab: song, the judgement counts in three lines, X-Accuracy, rank.
         private class Board
         {
+            private const float EdgeTopX = 435f, EdgeBottomX = 80f; // design x of the edge at the top / bottom
+            private const float SlabSize = 3200f, ColX = 390f, ColW = 540f, MidX = 610f;
+
             public readonly RectTransform Root;
             private readonly ResultCard _owner;
             private readonly Canvas _canvas;
-            private readonly CanvasGroup _group, _backGroup;
-            private readonly RectTransform _space, _back;
-            private readonly RawImage _backBlur;
-            private readonly Image _backTint;
-            private readonly Glass _rankPanel, _heroPanel, _listPanel;
-            private readonly Glass[] _statPanels = new Glass[3];
-            private readonly RectTransform _letterRt, _badges, _header, _chip;
-            private readonly CanvasGroup _headerGroup, _badgeGroup, _typeGroup;
-            private readonly TextMeshProUGUI _letter, _type, _mapBest, _song, _artist, _heroLabel, _hero;
-            private readonly TextMeshProUGUI[] _statLabels = new TextMeshProUGUI[3], _statValues = new TextMeshProUGUI[3];
-            private readonly Image _barFill, _barBest;
-            private readonly TextMeshProUGUI[] _rowNames = new TextMeshProUGUI[10], _rowCounts = new TextMeshProUGUI[10];
-            private readonly CanvasGroup[] _rows = new CanvasGroup[10];
-            private readonly int[] _targets = new int[10];
-            private readonly float _barW;
+            private readonly CanvasGroup _group;
+            private readonly RectTransform _space, _slab, _slabBlur;
+            private readonly RawImage _blurImg;
+            private readonly Image _tint, _frost;
+            private readonly float _angle;
+            private readonly TextMeshProUGUI _title, _accLabel, _acc, _rankLabel, _rank;
+            private readonly TextMeshProUGUI[] _lines = new TextMeshProUGUI[3];
+            private readonly List<Item> _items = new List<Item>();
+            private readonly RectTransform _rankRt;
+
+            private class Item
+            {
+                public RectTransform Rt;
+                public CanvasGroup Group;
+                public Vector2 Home;
+                public float At;
+            }
 
             private Texture2D _shot;
             private bool _full, _waiting, _grabbing;
-            private float _startAt, _shownAt, _until, _seconds, _hero01, _bar01;
+            private float _startAt, _shownAt, _until, _seconds, _acc01;
+            private readonly int[] _counts = new int[10];
 
             public Board(Transform parent, ResultCard owner)
             {
@@ -547,100 +537,71 @@ namespace NowOverlayer
                 _group = Root.gameObject.AddComponent<CanvasGroup>();
                 _group.blocksRaycasts = false;
 
-                // blurred screen behind everything
-                _back = ElementView.NewRect("Backdrop", Root);
-                Stretch(_back);
-                _backGroup = _back.gameObject.AddComponent<CanvasGroup>();
-                _backBlur = ElementView.NewRect("Blur", _back).gameObject.AddComponent<RawImage>();
-                _backBlur.raycastTarget = false;
-                Stretch(_backBlur.rectTransform);
-                _backTint = ElementView.NewRect("Tint", _back).gameObject.AddComponent<Image>();
-                _backTint.raycastTarget = false;
-                Stretch(_backTint.rectTransform);
-
-                // 1920x1080 design space in the middle, scaled to fit
+                // 1920x1080 design space, scaled to fit the screen
                 _space = ElementView.NewRect("Space", Root);
                 Place(_space, 0f, 0f, 0.5f, 0.5f, DW, DH);
 
-                // left: rank
-                _rankPanel = new Glass(_space, "RankPanel", new Vector2(-620f, 0f), new Vector2(520f, 800f), 46f);
-                RectTransform rp = _rankPanel.Root;
-                _chip = ElementView.NewRect("ChipHolder", rp);
-                Place(_chip, 0f, 0f, 0.5f, 0.5f, 0f, 0f);
-                _letter = Text(rp, "Letter", 300f, TextAlignmentOptions.Center, Color.white, true);
-                _letterRt = _letter.rectTransform;
-                Place(_letterRt, 0f, 60f, 0.5f, 0.5f, 520f, 380f);
-                if (_glowMat) _letter.fontSharedMaterial = _glowMat;
-                _type = Text(rp, "Type", 36f, TextAlignmentOptions.Center, Color.white, true);
-                Place(_type.rectTransform, 0f, -150f, 0.5f, 0.5f, 480f, 50f);
-                _typeGroup = _type.gameObject.AddComponent<CanvasGroup>();
-                _mapBest = Text(rp, "MapBest", 24f, TextAlignmentOptions.Center, Soft);
-                Place(_mapBest.rectTransform, 0f, -205f, 0.5f, 0.5f, 480f, 34f);
-                _badges = ElementView.NewRect("Badges", rp);
-                Place(_badges, 0f, -320f, 0.5f, 0.5f, 480f, 60f);
-                _badgeGroup = _badges.gameObject.AddComponent<CanvasGroup>();
+                // the slab: a huge rect turned so its left side runs along the diagonal, masking a screen-fixed blur
+                _angle = Mathf.Atan2(EdgeTopX - EdgeBottomX, DH) * Mathf.Rad2Deg;
+                Image slab = Box(_space, "Slab", Color.white, 1f);
+                slab.type = Image.Type.Simple;
+                slab.sprite = null;
+                _slab = slab.rectTransform;
+                Place(_slab, (EdgeTopX + EdgeBottomX) / 2f, 0f, 0f, 0.5f, SlabSize, SlabSize);
+                _slab.localRotation = Quaternion.Euler(0f, 0f, -_angle);
+                slab.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+                _blurImg = ElementView.NewRect("Blur", _slab).gameObject.AddComponent<RawImage>();
+                _blurImg.raycastTarget = false;
+                _slabBlur = _blurImg.rectTransform;
+                _slabBlur.localRotation = Quaternion.Euler(0f, 0f, _angle);
+                _tint = Box(_slab, "Tint", new Color(0.02f, 0.02f, 0.05f, 0.22f), 1f);
+                _tint.type = Image.Type.Simple;
+                _tint.sprite = null;
+                Stretch(_tint.rectTransform);
+                _frost = Box(_slab, "Frost", new Color(1f, 1f, 1f, 0.04f), 1f);
+                _frost.type = Image.Type.Simple;
+                _frost.sprite = null;
+                Stretch(_frost.rectTransform);
+                // liquid glass edge: a soft sheen fading inward and a thin bright rim on the boundary
+                Image sheen = Box(_slab, "EdgeSheen", new Color(1f, 1f, 1f, 0.12f), 1f, EdgeSheen);
+                sheen.type = Image.Type.Simple;
+                Place(sheen.rectTransform, -SlabSize / 2f, 0f, 0f, 0.5f, 160f, SlabSize);
+                Image rim = Box(_slab, "Rim", new Color(1f, 1f, 1f, 0.55f), 1f);
+                rim.type = Image.Type.Simple;
+                rim.sprite = null;
+                Place(rim.rectTransform, -SlabSize / 2f, 0f, 0f, 0.5f, 2.5f, SlabSize);
 
-                // right top: song
-                _header = ElementView.NewRect("Header", _space);
-                Place(_header, 280f, 365f, 0.5f, 0.5f, 1200f, 110f);
-                _headerGroup = _header.gameObject.AddComponent<CanvasGroup>();
-                _song = Text(_header, "Song", 56f, TextAlignmentOptions.TopLeft, White, true);
-                Place(_song.rectTransform, -600f, 55f, 0f, 1f, 1200f, 70f);
-                _song.overflowMode = TextOverflowModes.Ellipsis;
-                _artist = Text(_header, "Artist", 28f, TextAlignmentOptions.TopLeft, Soft);
-                Place(_artist.rectTransform, -600f, -18f, 0f, 1f, 1200f, 40f);
-                _artist.overflowMode = TextOverflowModes.Ellipsis;
-
-                // hero: X-Accuracy with the progress bar
-                _heroPanel = new Glass(_space, "HeroPanel", new Vector2(-30f, 135f), new Vector2(580f, 230f), 36f);
-                RectTransform hp = _heroPanel.Root;
-                _heroLabel = Text(hp, "Label", 26f, TextAlignmentOptions.TopLeft, Soft);
-                Place(_heroLabel.rectTransform, -254f, 88f, 0f, 1f, 400f, 34f);
-                _hero = Text(hp, "Value", 112f, TextAlignmentOptions.TopLeft, White, true);
-                Place(_hero.rectTransform, -258f, 60f, 0f, 1f, 520f, 120f);
-                _barW = 508f;
-                Image track = Box(hp, "Track", new Color(1f, 1f, 1f, 0.14f), 4f);
-                Place(track.rectTransform, -254f, -86f, 0f, 0.5f, _barW, 8f);
-                _barFill = Box(track.rectTransform, "Fill", Color.white, 4f);
-                Place(_barFill.rectTransform, -_barW / 2f, 0f, 0f, 0.5f, 0f, 8f);
-                _barBest = Box(track.rectTransform, "Best", new Color(1f, 1f, 1f, 0.9f), 2f);
-                Place(_barBest.rectTransform, 0f, 0f, 0.5f, 0.5f, 4f, 22f);
-
-                // stats: three small glass rows
+                // texts, top to bottom
+                _title = Text(_space, "Title", 46f, TextAlignmentOptions.TopLeft, White, true);
+                Place(_title.rectTransform, ColX, 306f, 0f, 1f, ColW, 60f);
+                _title.overflowMode = TextOverflowModes.Ellipsis;
+                Add(_title.rectTransform, 0.22f);
                 for (int i = 0; i < 3; i++)
                 {
-                    var g = new Glass(_space, "Stat" + i, new Vector2(585f, 217f - i * 82f), new Vector2(590f, 66f), 24f);
-                    _statPanels[i] = g;
-                    _statLabels[i] = Text(g.Root, "Label", 26f, TextAlignmentOptions.MidlineLeft, Soft);
-                    Place(_statLabels[i].rectTransform, -265f, 0f, 0f, 0.5f, 300f, 40f);
-                    _statValues[i] = Text(g.Root, "Value", 36f, TextAlignmentOptions.MidlineRight, White, true);
-                    Place(_statValues[i].rectTransform, 265f, 0f, 1f, 0.5f, 300f, 44f);
+                    _lines[i] = Text(_space, "Line" + i, 34f, TextAlignmentOptions.TopLeft, Soft);
+                    Place(_lines[i].rectTransform, ColX, 172f - i * 44f, 0f, 1f, ColW, 44f);
+                    Add(_lines[i].rectTransform, 0.32f + i * 0.07f);
                 }
-
-                // judgement list: 2 columns x 5 rows
-                _listPanel = new Glass(_space, "ListPanel", new Vector2(280f, -205f), new Vector2(1200f, 390f), 40f);
-                RectTransform lp = _listPanel.Root;
-                const float colW = 544f, rowH = 64f, top = 165f;
-                for (int i = 0; i < 10; i++)
-                {
-                    float x0 = i < 5 ? -564f : 20f, yc = top - (i % 5) * rowH - rowH / 2f;
-                    RectTransform row = ElementView.NewRect("Row" + i, lp);
-                    Place(row, x0, yc, 0f, 0.5f, colW, rowH);
-                    _rows[i] = row.gameObject.AddComponent<CanvasGroup>();
-                    Image dot = Box(row, "Dot", Snapshot.Hex(RowColors[i]), 7f);
-                    Place(dot.rectTransform, -colW / 2f, 0f, 0f, 0.5f, 14f, 14f);
-                    _rowNames[i] = Text(row, "Name", 28f, TextAlignmentOptions.MidlineLeft, new Color(1f, 1f, 1f, 0.9f));
-                    Place(_rowNames[i].rectTransform, -colW / 2f + 30f, 0f, 0f, 0.5f, 360f, 40f);
-                    _rowCounts[i] = Text(row, "Count", 36f, TextAlignmentOptions.MidlineRight, White, true);
-                    Place(_rowCounts[i].rectTransform, colW / 2f, 0f, 1f, 0.5f, 200f, 44f);
-                    if (i % 5 < 4)
-                    {
-                        Image line = Box(row, "Line", new Color(1f, 1f, 1f, 0.07f), 1f);
-                        Place(line.rectTransform, -colW / 2f, -rowH / 2f, 0f, 0.5f, colW, 1.5f);
-                    }
-                }
+                _accLabel = Text(_space, "AccLabel", 24f, TextAlignmentOptions.Center, Soft);
+                Place(_accLabel.rectTransform, MidX, 18f, 0.5f, 0.5f, ColW, 32f);
+                Add(_accLabel.rectTransform, 0.55f);
+                _acc = Text(_space, "Acc", 96f, TextAlignmentOptions.Center, White, true);
+                Place(_acc.rectTransform, MidX, -48f, 0.5f, 0.5f, ColW, 104f);
+                Add(_acc.rectTransform, 0.58f);
+                _rankLabel = Text(_space, "RankLabel", 24f, TextAlignmentOptions.Center, Soft);
+                Place(_rankLabel.rectTransform, MidX, -196f, 0.5f, 0.5f, ColW, 32f);
+                Add(_rankLabel.rectTransform, 0.64f);
+                _rank = Text(_space, "Rank", 150f, TextAlignmentOptions.Center, Color.white, true);
+                _rankRt = _rank.rectTransform;
+                Place(_rankRt, MidX, -300f, 0.5f, 0.5f, ColW, 170f);
+                if (_glowMat) _rank.fontSharedMaterial = _glowMat;
 
                 Root.gameObject.SetActive(false);
+            }
+
+            private void Add(RectTransform rt, float at)
+            {
+                _items.Add(new Item { Rt = rt, Group = rt.gameObject.AddComponent<CanvasGroup>(), Home = rt.anchoredPosition, At = at });
             }
 
             public void Show(Data d, float seconds, float delay)
@@ -650,64 +611,19 @@ namespace NowOverlayer
                 bool ko = Korean;
                 _full = Main.Settings.ReplaceGameResult;
 
-                foreach (Transform c in _chip) UnityEngine.Object.Destroy(c.gameObject);
-                Pill(_chip, "Chip", ko ? "레벨 클리어" : "LEVEL CLEAR", g.Bottom, -224f, 352f, 0f);
-
-                _letter.text = g.Letter;
-                _letter.fontSize = g.Letter.Length > 1 ? 230f : 300f;
-                _letter.enableVertexGradient = true;
-                _letter.colorGradient = new VertexGradient(g.Top, g.Top, g.Bottom, g.Bottom);
+                string title = d.Title ?? "";
+                int dash = title.IndexOf(" - ", StringComparison.Ordinal);
+                _title.text = dash > 0 ? title.Substring(dash + 3) : title; // no title: left empty
+                Array.Copy(counts, _counts, 10);
+                _accLabel.text = ko ? "절대정확도" : "X-Accuracy";
+                _rankLabel.text = ko ? "등급" : "Rank";
+                _acc01 = d.XAcc;
+                _rank.text = g.Letter;
+                _rank.fontSize = g.Letter.Length > 1 ? 130f : 150f;
+                _rank.enableVertexGradient = true;
+                _rank.colorGradient = new VertexGradient(g.Top, g.Top, g.Bottom, g.Bottom);
                 if (_glowMat) _glowMat.SetColor(ShaderUtilities.ID_UnderlayColor, new Color(g.Bottom.r, g.Bottom.g, g.Bottom.b, 0.6f));
-                _type.text = g.Type;
-                _type.color = Color.Lerp(g.Top, Color.white, 0.3f);
-                _mapBest.text = d.FullRun && d.MapBestXAcc >= 0f ? (ko ? "맵 최고  " : "Map best  ") + Pct(d.MapBestXAcc) : "";
-
-                // badges as pills, centered as a row
-                foreach (Transform c in _badges) UnityEngine.Object.Destroy(c.gameObject);
-                var badges = new List<string>();
-                if (d.FirstClear) badges.Add(ko ? "첫 클리어" : "First clear");
-                if (d.NewBestXAcc) badges.Add(ko ? "신기록" : "New record");
-                if (d.NewBestProgress) badges.Add(ko ? "최고 진행도" : "Best progress");
-                var widths = new List<float>();
-                float total = -12f;
-                foreach (string b in badges)
-                {
-                    widths.Add(Pill(_badges, "Badge" + widths.Count, b, Snapshot.Hex("FFD54A"), 0f, 0f, 0f) + 12f);
-                    total += widths[widths.Count - 1];
-                }
-                float bx = -total / 2f;
-                for (int i = 0; i < widths.Count; i++)
-                {
-                    ((RectTransform)_badges.Find("Badge" + i)).anchoredPosition = new Vector2(bx, 0f);
-                    bx += widths[i];
-                }
-
-                string song, artist;
-                SplitTitle(d.Title, out song, out artist);
-                _song.text = song;
-                _artist.text = artist;
-
-                _heroLabel.text = ko ? "절대 정확도" : "X-Accuracy";
-                _hero01 = d.XAcc;
-                _bar01 = Mathf.Clamp01(d.Progress);
-                _barFill.color = Color.Lerp(g.Bottom, Color.white, 0.2f);
-                _barBest.gameObject.SetActive(d.Best > 0f && d.Best < 1f);
-                _barBest.rectTransform.anchoredPosition = new Vector2(-_barW / 2f + _barW * Mathf.Clamp01(d.Best), 0f);
-
-                string[] labels = ko ? new[] { "정확도", "최대 콤보", "플레이 시간" } : new[] { "Accuracy", "Max combo", "Time" };
-                string[] values = { Pct(d.Acc), d.MaxCombo.ToString("N0"), Snapshot.TimeStr(d.Time, d.Time >= 3600f) };
-                for (int i = 0; i < 3; i++)
-                {
-                    _statLabels[i].text = labels[i];
-                    _statValues[i].text = values[i];
-                }
-
-                string[] names = ko ? RowNamesKo : RowNamesEn;
-                for (int i = 0; i < 10; i++)
-                {
-                    _targets[i] = counts[i];
-                    _rowNames[i].text = names[i];
-                }
+                SetLines(1f);
 
                 _shot = null;
                 _waiting = true;
@@ -716,10 +632,22 @@ namespace NowOverlayer
                 _seconds = seconds;
                 Root.gameObject.SetActive(true);
                 Root.SetAsLastSibling();
-                // over the rest of the overlay and, full screen, over the game's own UI (only works on an active canvas)
+                // over the rest of the overlay and, replacing the game's result, over the game's own UI
                 _canvas.overrideSorting = true;
                 _canvas.sortingOrder = _full ? 30000 : 200;
                 _group.alpha = 0f;
+            }
+
+            // The game's order: 빠름 정확 느림 / 너무 빠름 빠름! 느림! / 과부하 놓침 (정확 = XPerfect + Perfect).
+            private void SetLines(float k)
+            {
+                bool ko = Korean;
+                int[] c = _counts;
+                string N(int v) => "<color=#FFFFFF><b>" + Mathf.RoundToInt(v * k).ToString("N0") + "</b></color>";
+                const string gap = "    ";
+                _lines[0].text = (ko ? "빠름 " : "E.Perfect ") + N(c[2]) + gap + (ko ? "정확 " : "Perfect ") + N(c[0] + c[1]) + gap + (ko ? "느림 " : "L.Perfect ") + N(c[3]);
+                _lines[1].text = (ko ? "너무빠름 " : "Too Early ") + N(c[7]) + gap + (ko ? "빠름! " : "Early! ") + N(c[5]) + gap + (ko ? "느림! " : "Late! ") + N(c[6]);
+                _lines[2].text = (ko ? "과부하 " : "Overload ") + N(c[4]) + gap + (ko ? "놓침 " : "Miss ") + N(c[9] + c[8]);
             }
 
             public void Hide()
@@ -751,75 +679,47 @@ namespace NowOverlayer
 
                 float t = now - _shownAt;
                 Rect screen = Root.rect;
-                float fit = Mathf.Min(screen.width / DW, screen.height / DH);
-                float scale = _full ? fit : fit * 0.8f * Main.Settings.ResultScale;
+                float scale = Mathf.Min(screen.width / DW, screen.height / DH);
                 _space.localScale = new Vector3(scale, scale, 1f);
-
                 float fadeOut = Mathf.Clamp01((_until - now) / 0.35f);
                 bool hidden = _full && (OverlayEditor.Active || OverlayEditor.Opening || (scrController.instance && scrController.instance.paused));
                 _group.alpha = hidden ? 0f : fadeOut;
 
-                // backdrop: blur fades in and settles from a slight zoom
-                float b = OutCubic(Mathf.Clamp01(t / 0.45f));
-                _backGroup.alpha = b * (_full ? Main.Settings.ResultBgAlpha : 0.55f);
-                _backBlur.enabled = _shot;
-                _backBlur.texture = _shot;
-                float z = Mathf.Lerp(1.06f, 1f, b);
-                _back.localScale = new Vector3(z, z, 1f);
-                _backTint.color = _shot ? new Color(0.02f, 0.02f, 0.05f, 0.35f) : new Color(0.02f, 0.02f, 0.05f, 0.85f);
+                // the glass slides in from the right edge and frosts over (Toss-like ease-out)
+                float e = OutQuint(Mathf.Clamp01(t / 0.6f));
+                float alpha = Main.Settings.ResultPanelAlpha;
+                var pivot = new Vector2((EdgeTopX + EdgeBottomX) / 2f + (1f - e) * 700f, 0f);
+                _slab.anchoredPosition = pivot;
+                // keep the blur fixed to the screen while the slab moves: undo the slab's turn and offset
+                Vector2 local = Quaternion.Euler(0f, 0f, _angle) * -pivot;
+                _slabBlur.anchoredPosition = local - new Vector2(SlabSize / 2f, 0f);
+                _slabBlur.sizeDelta = screen.size / Mathf.Max(0.0001f, scale);
+                _blurImg.enabled = _shot;
+                _blurImg.texture = _shot;
+                _blurImg.color = new Color(1f, 1f, 1f, alpha * e);
+                _tint.color = new Color(0.02f, 0.02f, 0.05f, (_shot ? 0.22f : 0.6f) * e * Mathf.Min(1f, alpha * 2f));
+                _frost.color = new Color(1f, 1f, 1f, 0.04f * e);
 
-                // panels rise one after another
-                _rankPanel.Appear(t, 0.05f);
-                float h = OutCubic(Mathf.Clamp01((t - 0.12f) / 0.45f));
-                _headerGroup.alpha = h;
-                _header.anchoredPosition = new Vector2(280f, 365f - 24f * (1f - h));
-                _heroPanel.Appear(t, 0.18f);
-                for (int i = 0; i < 3; i++) _statPanels[i].Appear(t, 0.24f + i * 0.05f);
-                _listPanel.Appear(t, 0.36f);
-
-                // rank pops in on the sound's hit, then floats
-                float r = Mathf.Clamp01((t - (ResultSfx.ClearHit - 0.15f)) / 0.38f);
-                float rs = Mathf.LerpUnclamped(1.4f, 1f, OutBack(r));
-                _letterRt.localScale = new Vector3(rs, rs, 1f);
-                _letter.alpha = Mathf.Clamp01(r * 3f);
-                float floatY = t > 1f ? Mathf.Sin((t - 1f) * 1.8f) * 6f : 0f;
-                _letterRt.anchoredPosition = new Vector2(0f, 60f + floatY);
-                _typeGroup.alpha = OutCubic(Mathf.Clamp01((t - 0.65f) / 0.35f));
-                _type.rectTransform.anchoredPosition = new Vector2(0f, -150f - 14f * (1f - _typeGroup.alpha));
-                _mapBest.alpha = _typeGroup.alpha * 0.62f;
-                float bp = Mathf.Clamp01((t - 0.95f) / 0.5f);
-                _badgeGroup.alpha = OutCubic(bp);
-                float bsc = bp <= 0f ? 0.6f : Mathf.LerpUnclamped(0.6f, 1f, Spring(t - 0.95f, 1.8f, 7f));
-                _badges.localScale = new Vector3(bsc, bsc, 1f);
-
-                // numbers count up
-                float c = OutExpo(Mathf.Clamp01((t - 0.25f) / 1.1f));
-                _hero.text = Pct(_hero01 * c);
-                _barFill.rectTransform.sizeDelta = new Vector2(_barW * _bar01 * c, 8f);
-                for (int i = 0; i < 10; i++)
+                // texts drop in from a little above, one after another
+                foreach (Item it in _items)
                 {
-                    float ri = Mathf.Clamp01((t - 0.45f - (i % 5) * 0.04f - i / 5 * 0.02f) / 0.35f);
-                    _rows[i].alpha = OutCubic(ri) * (_targets[i] == 0 && i >= 4 ? EmptyRowAlpha : 1f);
-                    float n = OutExpo(Mathf.Clamp01((t - 0.45f - (i % 5) * 0.04f) / 0.9f));
-                    _rowCounts[i].text = Mathf.RoundToInt(_targets[i] * n).ToString("N0");
+                    float u = Mathf.Clamp01((t - it.At) / 0.55f);
+                    it.Group.alpha = OutCubic(Mathf.Clamp01(u / 0.6f));
+                    it.Rt.anchoredPosition = it.Home + new Vector2(0f, 26f * (1f - OutQuint(u)));
                 }
+                float k = OutExpo(Mathf.Clamp01((t - 0.32f) / 1f));
+                SetLines(k);
+                _acc.text = Pct(_acc01 * OutExpo(Mathf.Clamp01((t - 0.58f) / 1f)));
 
-                // glass shows the blur behind it; a light sweep runs left to right once everything is in
-                foreach (Glass g in Panels())
-                {
-                    g.Refract(_shot);
-                    g.Sweep(t, 0.8f + (g.Home.x + 880f) / 1760f * 0.3f);
-                }
+                // the rank pops on the sound's chord, then floats a little
+                float r = Mathf.Clamp01((t - (ResultSfx.ClearHit - 0.06f)) / 0.4f);
+                float rs = Mathf.LerpUnclamped(1.35f, 1f, OutBack(r));
+                _rankRt.localScale = new Vector3(rs, rs, 1f);
+                _rank.alpha = Mathf.Clamp01(r * 3f);
+                float floatY = t > 1.3f ? Mathf.Sin((t - 1.3f) * 1.8f) * 5f : 0f;
+                _rankRt.anchoredPosition = new Vector2(MidX, -300f + floatY);
 
                 if (now >= _until) Hide();
-            }
-
-            private IEnumerable<Glass> Panels()
-            {
-                yield return _rankPanel;
-                yield return _heroPanel;
-                foreach (Glass g in _statPanels) yield return g;
-                yield return _listPanel;
             }
         }
 
