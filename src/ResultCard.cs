@@ -93,7 +93,7 @@ namespace NowOverlayer
 
         // ---- screen grab -> small blurred texture ----
 
-        private static Texture2D _blur, _soft; // heavy blur for the glass, light (~10px) blur for the clear screen's left side
+        private static Texture2D _blur;
         private static Color32[] _blurPx; // the same image, read by the glass textures
         private static int _bw, _bh;
         private int _grabGen;
@@ -115,13 +115,11 @@ namespace NowOverlayer
                 }
                 if (tex) UnityEngine.Object.Destroy(tex);
                 if (!blur) _blurPx = null; // no stale picture from an earlier result
-                if (!blur && _soft) UnityEngine.Object.Destroy(_soft);
                 if (gen == _grabGen) done(blur);
             }));
         }
 
-        // Halves the image on the GPU three times (1/8), reads it back and box-blurs it a few times. The 1/4 step is also
-        // kept, lightly blurred (three radius-2 box passes there = a Gaussian of about 10px on the full screen).
+        // Halves the image on the GPU three times (1/8), reads it back and box-blurs it a few times.
         private static Texture2D Blur(Texture2D src)
         {
             int w = Mathf.Max(8, src.width / 8), h = Mathf.Max(8, src.height / 8);
@@ -141,28 +139,10 @@ namespace NowOverlayer
                     { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
             }
             _blur.ReadPixels(new Rect(0, 0, w, h), 0, 0);
-            RenderTexture.active = b;
-            int sw4 = b.width, sh4 = b.height;
-            if (!_soft || _soft.width != sw4 || _soft.height != sh4)
-            {
-                if (_soft) UnityEngine.Object.Destroy(_soft);
-                _soft = new Texture2D(sw4, sh4, TextureFormat.RGB24, false)
-                    { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
-            }
-            _soft.ReadPixels(new Rect(0, 0, sw4, sh4), 0, 0);
             RenderTexture.active = prev;
             RenderTexture.ReleaseTemporary(a);
             RenderTexture.ReleaseTemporary(b);
             RenderTexture.ReleaseTemporary(c);
-
-            Color32[] sp = _soft.GetPixels32(), stmp = new Color32[sp.Length];
-            for (int pass = 0; pass < 3; pass++)
-            {
-                BoxBlur(sp, stmp, sw4, sh4, 2, true);
-                BoxBlur(stmp, sp, sw4, sh4, 2, false);
-            }
-            _soft.SetPixels32(sp);
-            _soft.Apply();
 
             Color32[] px = _blur.GetPixels32();
             var tmp = new Color32[px.Length];
@@ -578,7 +558,7 @@ namespace NowOverlayer
             private readonly Canvas _canvas;
             private readonly CanvasGroup _group;
             private readonly RectTransform _space, _slab;
-            private readonly RawImage _glassImg, _softImg;
+            private readonly RawImage _glassImg;
             private readonly GlassTex _glass = new GlassTex();
             private readonly float _angle;
             private float _drawnPivot = float.NaN, _drawnFade, _drawnAlpha;
@@ -610,10 +590,7 @@ namespace NowOverlayer
                 _group = Root.gameObject.AddComponent<CanvasGroup>();
                 _group.blocksRaycasts = false;
 
-                // the whole screen lightly blurred (seen on the left of the glass), then the glass on top
-                _softImg = ElementView.NewRect("SoftBlur", Root).gameObject.AddComponent<RawImage>();
-                _softImg.raycastTarget = false;
-                Stretch(_softImg.rectTransform);
+                // the glass: one screen-sized texture behind everything else
                 _glassImg = ElementView.NewRect("Glass", Root).gameObject.AddComponent<RawImage>();
                 _glassImg.raycastTarget = false;
                 Stretch(_glassImg.rectTransform);
@@ -802,9 +779,6 @@ namespace NowOverlayer
                 var pivot = new Vector2((EdgeTopX + EdgeBottomX) / 2f + (1f - e) * 700f, 0f);
                 _slab.anchoredPosition = pivot;
                 if (pivot.x != _drawnPivot || e != _drawnFade || alpha != _drawnAlpha || Screen.width != _drawnW) DrawGlass(e);
-                _softImg.enabled = _soft;
-                _softImg.texture = _soft;
-                _softImg.color = new Color(1f, 1f, 1f, OutCubic(Mathf.Clamp01(t / 0.45f)));
 
                 // texts drop in from a little above, one after another; all share one center line, taken where the
                 // glass is narrowest (the title's top) so every line stays clear of the edge
