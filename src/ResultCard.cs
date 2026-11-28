@@ -517,7 +517,7 @@ namespace NowOverlayer
         private class Board
         {
             private const float EdgeTopX = 435f, EdgeBottomX = 80f; // design x of the edge at the top / bottom
-            private const float SlabSize = 3200f, ColW = 540f, MidX = 610f;
+            private const float SlabSize = 3200f, ColW = 540f, MidX = 610f, TitleTop = 306f;
 
             public readonly RectTransform Root;
             private readonly ResultCard _owner;
@@ -538,7 +538,7 @@ namespace NowOverlayer
                 public CanvasGroup Group;
                 public Vector2 Home;
                 public float At;
-                public bool Centered; // kept in the middle of the glass that is visible at its height
+                public bool Centered; // kept on the shared center line of the glass
             }
 
             private Texture2D _shot;
@@ -591,7 +591,7 @@ namespace NowOverlayer
 
                 // texts, top to bottom
                 _title = Text(_space, "Title", 46f, TextAlignmentOptions.Top, White, true);
-                Place(_title.rectTransform, MidX, 306f, 0.5f, 1f, ColW, 60f);
+                Place(_title.rectTransform, MidX, TitleTop, 0.5f, 1f, ColW, 60f);
                 _title.overflowMode = TextOverflowModes.Ellipsis;
                 Add(_title.rectTransform, 0.22f, true);
                 for (int i = 0; i < 3; i++)
@@ -729,16 +729,16 @@ namespace NowOverlayer
                 _tint.color = new Color(0.02f, 0.02f, 0.05f, (_shot ? 0.22f : 0.6f) * e * Mathf.Min(1f, alpha * 2f));
                 _frost.color = new Color(1f, 1f, 1f, 0.04f * e);
 
-                // texts drop in from a little above, one after another
+                // texts drop in from a little above, one after another; all share one center line, taken where the
+                // glass is narrowest (the title's top) so every line stays clear of the edge
                 float halfW = screen.width / Mathf.Max(0.0001f, scale) / 2f, cx, cw;
+                GlassSpan(TitleTop, halfW, out cx, out cw);
                 foreach (Item it in _items)
                 {
                     if (it.Centered)
                     {
-                        Vector2 size = it.Rt.sizeDelta;
-                        GlassSpan(it.Home.y + size.y * (1f - it.Rt.pivot.y), halfW, out cx, out cw);
                         it.Home = new Vector2(cx, it.Home.y);
-                        it.Rt.sizeDelta = new Vector2(cw, size.y);
+                        it.Rt.sizeDelta = new Vector2(cw, it.Rt.sizeDelta.y);
                     }
                     float u = Mathf.Clamp01((t - it.At) / 0.55f);
                     it.Group.alpha = OutCubic(Mathf.Clamp01(u / 0.6f));
@@ -754,7 +754,6 @@ namespace NowOverlayer
                 _rankRt.localScale = new Vector3(rs, rs, 1f);
                 _rank.alpha = Mathf.Clamp01(r * 3f);
                 float floatY = t > 1.3f ? Mathf.Sin((t - 1.3f) * 1.8f) * 5f : 0f;
-                GlassSpan(-300f + 85f, halfW, out cx, out cw);
                 _rankRt.anchoredPosition = new Vector2(cx, -300f + floatY);
 
                 if (now >= _until) Hide();
