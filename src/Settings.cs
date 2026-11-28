@@ -30,7 +30,9 @@ namespace NowOverlayer
         public float ResultSeconds = 6f; // 0 = until the next attempt
         public float ResultScale = 1f;
         public bool ReplaceGameResult = true; // clear card fills the screen; the game's own result text stays hidden
-        public float ResultPanelAlpha = 0.5f; // how frosted the clear result's glass slab is
+        public float ResultPanelAlpha = 0.5f; // how frosted the result glass is (clear slab and death card)
+        public float ClearCardDelay = 3f;     // seconds after the clear before the result appears
+        public float FailCardDelay;           // seconds after a death before the card flies in
         public bool ResultSound = true;       // ResultSfx on clear / death
         public float ResultSoundVolume = 0.7f;
 

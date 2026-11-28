@@ -55,10 +55,10 @@ namespace NowOverlayer
             GUILayout.EndVertical();
 
             Ui.Section("결과 카드");
-            GUILayout.Label("클리어하면 오른쪽에 유리 패널이 비스듬히 들어오며 판정 수 · 절대정확도 · 등급을 보여 주고, 죽으면 오른쪽에 작은 카드가 날아와요.", Ui.Sub);
+            GUILayout.Label("클리어하면 오른쪽에 유리 패널이 비스듬히 들어오며 판정 수 · 절대정확도 · 등급을 보여 주고, 죽으면 오른쪽에서 작은 유리 카드가 날아와요.", Ui.Sub);
             bool c1 = Ui.Switch("클리어했을 때", ResultOnClear);
             bool c2 = Ui.Switch("죽었을 때", ResultOnDeath);
-            bool c3 = ResultOnClear && Ui.Switch("얼불춤 기본 결과창 대신 띄우기", ReplaceGameResult, "\"축하합니다!\"와 판정 글자를 숨기고, 클리어 3초 뒤에 오른쪽에 유리 결과창을 띄워요. 다음 판을 시작할 때까지 떠 있어요");
+            bool c3 = ResultOnClear && Ui.Switch("얼불춤 기본 결과창 대신 띄우기", ReplaceGameResult, "\"축하합니다!\"와 판정 글자를 숨기고, 오른쪽에 유리 결과창을 띄워요. 다음 판을 시작할 때까지 떠 있어요");
             changed |= c1 != ResultOnClear || c2 != ResultOnDeath;
             if (ResultOnClear && c3 != ReplaceGameResult)
             {
@@ -67,12 +67,30 @@ namespace NowOverlayer
             }
             ResultOnClear = c1;
             ResultOnDeath = c2;
-            if (ResultOnClear)
+            if (ResultOnClear || ResultOnDeath)
             {
-                float bg = Ui.Slider("클리어 유리 패널 불투명도", ResultPanelAlpha, 0f, 1f);
+                float bg = Ui.Slider("유리 패널 불투명도", ResultPanelAlpha, 0f, 1f);
                 if (Mathf.Abs(bg - ResultPanelAlpha) > 0.004f)
                 {
                     ResultPanelAlpha = Mathf.Round(bg * 100f) / 100f;
+                    changed = true;
+                }
+            }
+            if (ResultOnClear)
+            {
+                float cd = Ui.Slider("클리어 후 나타나기까지 (초)", ClearCardDelay, 0f, 10f, "0.0");
+                if (Mathf.Abs(cd - ClearCardDelay) > 0.04f)
+                {
+                    ClearCardDelay = Mathf.Round(cd * 2f) / 2f;
+                    changed = true;
+                }
+            }
+            if (ResultOnDeath)
+            {
+                float fd = Ui.Slider("실패 후 나타나기까지 (초)", FailCardDelay, 0f, 5f, "0.0");
+                if (Mathf.Abs(fd - FailCardDelay) > 0.04f)
+                {
+                    FailCardDelay = Mathf.Round(fd * 4f) / 4f;
                     changed = true;
                 }
             }

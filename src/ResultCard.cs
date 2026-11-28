@@ -12,7 +12,7 @@ namespace NowOverlayer
     // shrunk and blurred; every glass panel shows the part of that blur that lies behind it, slightly magnified like
     // a lens, under a faint white tint, a top sheen, a thin bright rim and a light sweep.
     //   Clear: a glass slab over the right side (diagonal edge) with song, judgement counts, X-Accuracy and rank.
-    //   Death: a small card that flies in from the left and settles at the right edge.
+    //   Death: a small glass card that flies in from the right edge and settles near it.
     // The clear board plays ResultSfx.Clear when it starts to move; the death card is silent.
     public class ResultCard
     {
@@ -49,12 +49,12 @@ namespace NowOverlayer
             _board = new Board(parent, this);
         }
 
-        // delay: seconds before the board starts (clear only)
+        // delay: seconds before the result starts to appear
         public void Show(Data d, float seconds, float delay = 0f)
         {
             Hide();
             if (d.Cleared) _board.Show(d, seconds, delay);
-            else _mini.Show(d, seconds);
+            else _mini.Show(d, seconds, delay);
         }
 
         public void Hide()
@@ -362,23 +362,21 @@ namespace NowOverlayer
             public readonly RectTransform Root;
             public readonly CanvasGroup Group;
             private readonly RectTransform _body, _shine;
-            private readonly Image _shineImg, _tint;
+            private readonly Image _shineImg, _tint, _frost;
             private readonly RawImage _blur;
             private readonly Vector2 _size;
-            private readonly float _tintA;
             public readonly Vector2 Home;
             private static readonly Vector3[] Corners = new Vector3[4];
 
-            public Glass(RectTransform parent, string name, Vector2 center, Vector2 size, float radius, float tint = 0.07f)
+            public Glass(RectTransform parent, string name, Vector2 center, Vector2 size, float radius)
             {
                 _size = size;
-                _tintA = tint;
                 Home = center;
                 Root = ElementView.NewRect(name, parent);
                 Place(Root, center.x, center.y, 0.5f, 0.5f, size.x, size.y);
                 Group = Root.gameObject.AddComponent<CanvasGroup>();
 
-                Image shadow = Box(Root, "Shadow", new Color(0f, 0f, 0f, 0.28f), radius + 30f);
+                Image shadow = Box(Root, "Shadow", new Color(0f, 0f, 0f, 0.16f), radius + 30f);
                 Place(shadow.rectTransform, 0f, -18f, 0.5f, 0.5f, size.x + 40f, size.y + 40f);
 
                 Image body = Box(Root, "Glass", Color.white, radius);
@@ -390,8 +388,11 @@ namespace NowOverlayer
                 Stretch(_blur.rectTransform);
                 _tint = ElementView.NewRect("Tint", _body).gameObject.AddComponent<Image>();
                 _tint.raycastTarget = false;
-                _tint.color = new Color(1f, 1f, 1f, tint);
                 Stretch(_tint.rectTransform);
+                _frost = ElementView.NewRect("Frost", _body).gameObject.AddComponent<Image>();
+                _frost.raycastTarget = false;
+                _frost.color = new Color(1f, 1f, 1f, 0.04f);
+                Stretch(_frost.rectTransform);
                 Image sheen = Box(_body, "Sheen", new Color(1f, 1f, 1f, 0.13f), 1f, Sheen);
                 sheen.type = Image.Type.Simple;
                 Place(sheen.rectTransform, 0f, size.y / 2f, 0.5f, 1f, size.x, Mathf.Min(220f, size.y * 0.55f));
@@ -401,17 +402,19 @@ namespace NowOverlayer
                 Place(_shine, -size.x, 0f, 0.5f, 0.5f, 220f, size.y * 2.2f);
                 _shine.localRotation = Quaternion.Euler(0f, 0f, -18f);
 
-                Image rim = Box(Root, "Rim", new Color(1f, 1f, 1f, 0.30f), radius, Rim);
+                Image rim = Box(Root, "Rim", new Color(1f, 1f, 1f, 0.5f), radius, Rim);
                 Stretch(rim.rectTransform);
             }
 
-            // Shows the blurred screen behind the panel, magnified a little around its center like a lens.
+            // Shows the blurred screen behind the panel at the panel opacity setting, magnified a little like a lens.
             public void Refract(Texture tex)
             {
+                float alpha = Main.Settings.ResultPanelAlpha;
                 _blur.enabled = tex;
-                _tint.color = new Color(1f, 1f, 1f, tex ? _tintA : 0.12f);
+                _tint.color = new Color(0.02f, 0.02f, 0.05f, (tex ? 0.22f : 0.6f) * Mathf.Min(1f, alpha * 2f));
                 if (!tex) return;
                 _blur.texture = tex;
+                _blur.color = new Color(1f, 1f, 1f, alpha);
                 _body.GetWorldCorners(Corners);
                 float sw = Mathf.Max(1f, Screen.width), sh = Mathf.Max(1f, Screen.height);
                 var r = new Rect(Corners[0].x / sw, Corners[0].y / sh, (Corners[2].x - Corners[0].x) / sw, (Corners[2].y - Corners[0].y) / sh);
@@ -744,15 +747,15 @@ namespace NowOverlayer
             private readonly int[] _targets = new int[10];
             private readonly float _trackW;
             private Texture2D _shot;
-            private bool _waiting;
-            private float _progress, _shownAt, _until, _seconds;
+            private bool _waiting, _grabbing;
+            private float _progress, _startAt, _shownAt, _until, _seconds;
 
             public MiniCard(Transform parent, ResultCard owner)
             {
                 _owner = owner;
                 Root = ElementView.NewRect("ResultMini", parent);
                 Place(Root, 0f, 0f, 0.5f, 0.5f, MW, MH);
-                _glass = new Glass(Root, "Glass", Vector2.zero, new Vector2(MW, MH), 36f, 0.08f);
+                _glass = new Glass(Root, "Glass", Vector2.zero, new Vector2(MW, MH), 36f);
                 RectTransform g = _glass.Root;
 
                 Color top = Snapshot.Hex("FF8A95"), bottom = Snapshot.Hex("E0294A");
@@ -809,7 +812,8 @@ namespace NowOverlayer
                 Root.gameObject.SetActive(false);
             }
 
-            public void Show(Data d, float seconds)
+            // delay: seconds before the card starts to fly in
+            public void Show(Data d, float seconds, float delay)
             {
                 bool ko = Korean;
                 string song, artist;
@@ -833,22 +837,16 @@ namespace NowOverlayer
                 _seconds = seconds;
                 _shot = null;
                 _waiting = true;
+                _grabbing = false;
+                _startAt = UnityEngine.Time.unscaledTime + delay;
                 Root.gameObject.SetActive(true);
                 Root.SetAsLastSibling();
                 _glass.Group.alpha = 0f;
-                _owner.Grab(tex =>
-                {
-                    if (!Root.gameObject.activeSelf) return;
-                    _shot = tex;
-                    _waiting = false;
-                    _shownAt = UnityEngine.Time.unscaledTime;
-                    _until = _seconds > 0f ? _shownAt + _seconds : float.MaxValue;
-                });
             }
 
             public void Hide()
             {
-                _waiting = false;
+                _waiting = _grabbing = false;
                 Root.gameObject.SetActive(false);
             }
 
@@ -858,23 +856,33 @@ namespace NowOverlayer
                 if (_waiting)
                 {
                     _glass.Group.alpha = 0f;
+                    if (UnityEngine.Time.unscaledTime < _startAt || _grabbing) return;
+                    _grabbing = true;
+                    _owner.Grab(tex =>
+                    {
+                        if (!Root.gameObject.activeSelf) return;
+                        _shot = tex;
+                        _waiting = _grabbing = false;
+                        _shownAt = UnityEngine.Time.unscaledTime;
+                        _until = _seconds > 0f ? _shownAt + _seconds : float.MaxValue;
+                    });
                     return;
                 }
                 float now = UnityEngine.Time.unscaledTime, t = now - _shownAt;
                 Rect screen = ((RectTransform)Root.parent).rect;
                 float sc = Mathf.Min(screen.width / DW, screen.height / DH) * Main.Settings.ResultScale;
                 float target = screen.width / 2f - MarginRight - MW / 2f * sc;
-                float start = -screen.width / 2f - MW / 2f * sc;
+                float start = screen.width / 2f + MW / 2f * sc;
 
-                // glides in from the left, overshoots a little and springs back
+                // glides in from the right edge, overshoots a little to the left and springs back
                 float p = OutQuint(Mathf.Clamp01(t / 0.42f));
                 float settle = Mathf.Max(0f, t - 0.24f);
                 float wobble = Mathf.Sin(settle * 12f) * Mathf.Exp(-settle * 6.5f);
                 float fadeOut = Mathf.Clamp01((_until - now) / 0.35f);
-                float x = Mathf.Lerp(start, target, p) + wobble * 34f + (1f - fadeOut) * 50f;
+                float x = Mathf.Lerp(start, target, p) - wobble * 34f + (1f - fadeOut) * 50f;
                 Root.anchoredPosition = new Vector2(x, screen.height * ScreenY);
                 float stretch = 1f - p;
-                Root.localScale = new Vector3(sc * (1f + 0.12f * stretch - 0.03f * wobble), sc * (1f - 0.06f * stretch + 0.03f * wobble), 1f);
+                Root.localScale = new Vector3(sc * (1f + 0.12f * stretch + 0.03f * wobble), sc * (1f - 0.06f * stretch - 0.03f * wobble), 1f);
                 _glass.Group.alpha = Mathf.Clamp01(t / 0.1f) * fadeOut * (OverlayEditor.Active || OverlayEditor.Opening ? 0f : 1f);
                 _glass.Refract(_shot);
                 _glass.Sweep(t, 0.5f);

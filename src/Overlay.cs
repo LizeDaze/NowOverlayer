@@ -508,14 +508,12 @@ namespace NowOverlayer
             _isDeath = true;
             ResultCard.Data d = ResultData(false, Progress());
             SaveBest(Progress());
-            if (Main.Settings.ResultOnDeath && d != null) _result.Show(d, Main.Settings.ResultSeconds);
-            if (d != null) Capture.Schedule(false, d.NewBestProgress, d.Title);
+            if (Main.Settings.ResultOnDeath && d != null) _result.Show(d, Main.Settings.ResultSeconds, Main.Settings.FailCardDelay);
+            if (d != null) Capture.Schedule(false, d.NewBestProgress, d.Title, Main.Settings.ResultOnDeath ? Main.Settings.FailCardDelay + 0.5f : 0f);
             Obs.Fire(Main.Settings.ObsOnDeath);
         }
 
         // The clear card stands in for the game's result text (see Patches.GameResultText / GameCongrats).
-        private const float ClearCardDelay = 3f;
-
         public bool ReplacesGameResult => _shown && Main.Settings.ResultOnClear && Main.Settings.ReplaceGameResult;
 
         public void Clear()
@@ -530,9 +528,9 @@ namespace NowOverlayer
                 d.NewBestXAcc = r.NewBestXAcc;
                 d.MapBestXAcc = Stats.Get(_hash)?.BestXAcc ?? -1f;
             }
-            bool late = Main.Settings.ResultOnClear && Main.Settings.ReplaceGameResult;
-            if (Main.Settings.ResultOnClear && d != null) _result.Show(d, late ? 0f : Main.Settings.ResultSeconds, late ? ClearCardDelay : 0f);
-            if (d != null) Capture.Schedule(true, d.FirstClear || d.NewBestXAcc || d.NewBestProgress, d.Title, late ? ClearCardDelay + 0.7f : 0f);
+            float delay = Main.Settings.ClearCardDelay;
+            if (Main.Settings.ResultOnClear && d != null) _result.Show(d, Main.Settings.ReplaceGameResult ? 0f : Main.Settings.ResultSeconds, delay);
+            if (d != null) Capture.Schedule(true, d.FirstClear || d.NewBestXAcc || d.NewBestProgress, d.Title, Main.Settings.ResultOnClear ? delay + 0.7f : 0f);
             Obs.Fire(Main.Settings.ObsOnClear);
         }
 
