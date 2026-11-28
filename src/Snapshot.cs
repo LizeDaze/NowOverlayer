@@ -162,6 +162,12 @@ namespace NowOverlayer
             return sb.ToString();
         }
 
+        // Colors of the 판정 개수 item; overload and miss use the item's own color (JudgementBase).
+        public const string TooColor = "FF0000", VeryColor = "FF6F4E", LittleColor = "A0FF4E", PerfectColor = "60FF4E";
+
+        public static string JudgementBase =>
+            Main.Settings.Elements.Find(c => c.Type == ElementType.Judgement)?.Color ?? "D958FF";
+
         // 과부화 / 너무빠름 / 주황빠름 / 노랑빠름 / 정확 / 노랑느림 / 주황느림 / 너무느림 / 놓침
         private string JudgementText()
         {
@@ -177,10 +183,10 @@ namespace NowOverlayer
             var sb = new StringBuilder(160);
             if (balance < 0) sb.Append("<color=#0000>").Append('0', -balance).Append("</color>");
             sb.Append(overload)
-              .Append(" <color=#FF0000>").Append(tooEarly)
-              .Append(" <color=#FF6F4E>").Append(veryEarly)
-              .Append(" <color=#A0FF4E>").Append(earlyP)
-              .Append(" <color=#60FF4E>").Append(Perfect)
+              .Append(" <color=#" + TooColor + ">").Append(tooEarly)
+              .Append(" <color=#" + VeryColor + ">").Append(veryEarly)
+              .Append(" <color=#" + LittleColor + ">").Append(earlyP)
+              .Append(" <color=#" + PerfectColor + ">").Append(Perfect)
               .Append("</color> ").Append(lateP)
               .Append("</color> ").Append(veryLate)
               .Append("</color> ").Append(tooLate)

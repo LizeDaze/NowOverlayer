@@ -32,8 +32,23 @@ namespace NowOverlayer
         private static readonly Color White = Color.white;
         private static readonly Color Soft = new Color(1f, 1f, 1f, 0.62f);
 
-        private static readonly string[] RowColors =
-            { "8AF4FF", "60FF4E", "C8F25A", "C8F25A", "D958FF", "FFB54E", "FFB54E", "FF5A5A", "FF5A5A", "FF3B6B" };
+        // Count colors per row (XPerfect, Perfect, E.Perfect, L.Perfect, Overload, Early!, Late!, Too early, Too late,
+        // Miss), the same as the overlay's 판정 개수 item.
+        private static string RowColor(int i)
+        {
+            switch (i)
+            {
+                case 0:
+                case 1: return Snapshot.PerfectColor;
+                case 2:
+                case 3: return Snapshot.LittleColor;
+                case 5:
+                case 6: return Snapshot.VeryColor;
+                case 7:
+                case 8: return Snapshot.TooColor;
+                default: return Snapshot.JudgementBase;
+            }
+        }
 
         private static bool Korean => RDString.language == SystemLanguage.Korean;
 
@@ -523,6 +538,7 @@ namespace NowOverlayer
                 public CanvasGroup Group;
                 public Vector2 Home;
                 public float At;
+                public bool Centered; // kept in the middle of the glass that is visible at its height
             }
 
             private Texture2D _shot;
@@ -574,10 +590,10 @@ namespace NowOverlayer
                 Place(rim.rectTransform, -SlabSize / 2f, 0f, 0f, 0.5f, 2.5f, SlabSize);
 
                 // texts, top to bottom
-                _title = Text(_space, "Title", 46f, TextAlignmentOptions.TopLeft, White, true);
-                Place(_title.rectTransform, ColX, 306f, 0f, 1f, ColW, 60f);
+                _title = Text(_space, "Title", 46f, TextAlignmentOptions.Top, White, true);
+                Place(_title.rectTransform, MidX, 306f, 0.5f, 1f, ColW, 60f);
                 _title.overflowMode = TextOverflowModes.Ellipsis;
-                Add(_title.rectTransform, 0.22f);
+                Add(_title.rectTransform, 0.22f, true);
                 for (int i = 0; i < 3; i++)
                 {
                     _lines[i] = Text(_space, "Line" + i, 34f, TextAlignmentOptions.TopLeft, Soft);
@@ -586,13 +602,13 @@ namespace NowOverlayer
                 }
                 _accLabel = Text(_space, "AccLabel", 24f, TextAlignmentOptions.Center, Soft);
                 Place(_accLabel.rectTransform, MidX, 18f, 0.5f, 0.5f, ColW, 32f);
-                Add(_accLabel.rectTransform, 0.55f);
+                Add(_accLabel.rectTransform, 0.55f, true);
                 _acc = Text(_space, "Acc", 96f, TextAlignmentOptions.Center, White, true);
                 Place(_acc.rectTransform, MidX, -48f, 0.5f, 0.5f, ColW, 104f);
-                Add(_acc.rectTransform, 0.58f);
+                Add(_acc.rectTransform, 0.58f, true);
                 _rankLabel = Text(_space, "RankLabel", 24f, TextAlignmentOptions.Center, Soft);
                 Place(_rankLabel.rectTransform, MidX, -196f, 0.5f, 0.5f, ColW, 32f);
-                Add(_rankLabel.rectTransform, 0.64f);
+                Add(_rankLabel.rectTransform, 0.64f, true);
                 _rank = Text(_space, "Rank", 150f, TextAlignmentOptions.Center, Color.white, true);
                 _rankRt = _rank.rectTransform;
                 Place(_rankRt, MidX, -300f, 0.5f, 0.5f, ColW, 170f);
@@ -601,9 +617,20 @@ namespace NowOverlayer
                 Root.gameObject.SetActive(false);
             }
 
-            private void Add(RectTransform rt, float at)
+            private void Add(RectTransform rt, float at, bool centered = false)
             {
-                _items.Add(new Item { Rt = rt, Group = rt.gameObject.AddComponent<CanvasGroup>(), Home = rt.anchoredPosition, At = at });
+                _items.Add(new Item { Rt = rt, Group = rt.gameObject.AddComponent<CanvasGroup>(), Home = rt.anchoredPosition, At = at, Centered = centered });
+            }
+
+            // The glass visible at heights top..top-h: from the diagonal edge to the screen's right side (design units),
+            // inset by a margin. Wider screens get a wider area, so texts stay in its middle on any aspect ratio.
+            private static void GlassSpan(float top, float halfScreenW, out float center, out float width)
+            {
+                const float margin = 44f;
+                float edge = EdgeBottomX + (EdgeTopX - EdgeBottomX) * Mathf.Clamp01((top + DH / 2f) / DH);
+                float left = edge + margin, right = Mathf.Max(left + 200f, halfScreenW - margin);
+                center = (left + right) / 2f;
+                width = right - left;
             }
 
             public void Show(Data d, float seconds, float delay)
@@ -645,11 +672,11 @@ namespace NowOverlayer
             {
                 bool ko = Korean;
                 int[] c = _counts;
-                string N(int v) => "<color=#FFFFFF><b>" + Mathf.RoundToInt(v * k).ToString("N0") + "</b></color>";
+                string N(int v, int row) => "<color=#" + RowColor(row) + "><b>" + Mathf.RoundToInt(v * k).ToString("N0") + "</b></color>";
                 const string gap = "    ";
-                _lines[0].text = (ko ? "빠름 " : "E.Perfect ") + N(c[2]) + gap + (ko ? "정확 " : "Perfect ") + N(c[0] + c[1]) + gap + (ko ? "느림 " : "L.Perfect ") + N(c[3]);
-                _lines[1].text = (ko ? "너무빠름 " : "Too Early ") + N(c[7]) + gap + (ko ? "빠름! " : "Early! ") + N(c[5]) + gap + (ko ? "느림! " : "Late! ") + N(c[6]);
-                _lines[2].text = (ko ? "과부하 " : "Overload ") + N(c[4]) + gap + (ko ? "놓침 " : "Miss ") + N(c[9] + c[8]);
+                _lines[0].text = (ko ? "빠름 " : "E.Perfect ") + N(c[2], 2) + gap + (ko ? "정확 " : "Perfect ") + N(c[0] + c[1], 1) + gap + (ko ? "느림 " : "L.Perfect ") + N(c[3], 3);
+                _lines[1].text = (ko ? "너무빠름 " : "Too Early ") + N(c[7], 7) + gap + (ko ? "빠름! " : "Early! ") + N(c[5], 5) + gap + (ko ? "느림! " : "Late! ") + N(c[6], 6);
+                _lines[2].text = (ko ? "과부하 " : "Overload ") + N(c[4], 4) + gap + (ko ? "놓침 " : "Miss ") + N(c[9] + c[8], 9);
             }
 
             public void Hide()
@@ -703,8 +730,16 @@ namespace NowOverlayer
                 _frost.color = new Color(1f, 1f, 1f, 0.04f * e);
 
                 // texts drop in from a little above, one after another
+                float halfW = screen.width / Mathf.Max(0.0001f, scale) / 2f, cx, cw;
                 foreach (Item it in _items)
                 {
+                    if (it.Centered)
+                    {
+                        Vector2 size = it.Rt.sizeDelta;
+                        GlassSpan(it.Home.y + size.y * (1f - it.Rt.pivot.y), halfW, out cx, out cw);
+                        it.Home = new Vector2(cx, it.Home.y);
+                        it.Rt.sizeDelta = new Vector2(cw, size.y);
+                    }
                     float u = Mathf.Clamp01((t - it.At) / 0.55f);
                     it.Group.alpha = OutCubic(Mathf.Clamp01(u / 0.6f));
                     it.Rt.anchoredPosition = it.Home + new Vector2(0f, 26f * (1f - OutQuint(u)));
@@ -719,7 +754,8 @@ namespace NowOverlayer
                 _rankRt.localScale = new Vector3(rs, rs, 1f);
                 _rank.alpha = Mathf.Clamp01(r * 3f);
                 float floatY = t > 1.3f ? Mathf.Sin((t - 1.3f) * 1.8f) * 5f : 0f;
-                _rankRt.anchoredPosition = new Vector2(MidX, -300f + floatY);
+                GlassSpan(-300f + 85f, halfW, out cx, out cw);
+                _rankRt.anchoredPosition = new Vector2(cx, -300f + floatY);
 
                 if (now >= _until) Hide();
             }
@@ -743,6 +779,7 @@ namespace NowOverlayer
             private readonly TextMeshProUGUI _type, _title, _heroLabel, _hero, _statLabels, _statValues;
             private readonly RectTransform _fill, _best;
             private readonly TextMeshProUGUI[] _counts = new TextMeshProUGUI[10], _labels = new TextMeshProUGUI[10];
+            private readonly Image[] _dots = new Image[10];
             private readonly CanvasGroup[] _cells = new CanvasGroup[10];
             private readonly int[] _targets = new int[10];
             private readonly float _trackW;
@@ -804,8 +841,8 @@ namespace NowOverlayer
                     _cells[i] = cell.gameObject.AddComponent<CanvasGroup>();
                     _counts[i] = Text(cell, "Count", 24f, TextAlignmentOptions.TopLeft, White, true);
                     Place(_counts[i].rectTransform, -cw / 2f, rh / 2f - 4f, 0f, 1f, cw, 30f);
-                    Image dot = Box(cell, "Dot", Snapshot.Hex(RowColors[i]), 4f);
-                    Place(dot.rectTransform, -cw / 2f, rh / 2f - 44f, 0f, 0.5f, 7f, 7f);
+                    _dots[i] = Box(cell, "Dot", Color.white, 4f);
+                    Place(_dots[i].rectTransform, -cw / 2f, rh / 2f - 44f, 0f, 0.5f, 7f, 7f);
                     _labels[i] = Text(cell, "Label", 14f, TextAlignmentOptions.MidlineLeft, Soft);
                     Place(_labels[i].rectTransform, -cw / 2f + 11f, rh / 2f - 44f, 0f, 0.5f, cw - 11f, 20f);
                 }
@@ -833,6 +870,9 @@ namespace NowOverlayer
                     _targets[i] = counts[i];
                     _labels[i].text = names[i];
                     _cells[i].alpha = counts[i] == 0 ? 0.5f : 1f;
+                    Color col = Snapshot.Hex(RowColor(i));
+                    _dots[i].color = col;
+                    _counts[i].color = col;
                 }
                 _seconds = seconds;
                 _shot = null;
