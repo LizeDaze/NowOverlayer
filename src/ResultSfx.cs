@@ -6,11 +6,10 @@ namespace NowOverlayer
     // the game to write WAV previews. Soft and clean, like app UI sounds:
     //   Clear: a glassy swipe as the slab slides in, a tiny tick for each line of text, then a rolling marimba
     //          chord with a little sparkle when the rank shows (ClearHit).
-    //   Fail:  a short swipe as the card flies in, then two soft falling marimba notes (FailHit).
     public static class ResultSfx
     {
         public const int Rate = 44100;
-        public const float ClearHit = 0.72f, FailHit = 0.32f;
+        public const float ClearHit = 0.72f;
 
         // when the clear board's lines appear (title, three count lines, X-Accuracy, rank label)
         private static readonly float[] ClearTicks = { 0.22f, 0.32f, 0.39f, 0.46f, 0.56f, 0.64f };
@@ -18,7 +17,7 @@ namespace NowOverlayer
         public static float[] Clear()
         {
             var b = new float[(int)(Rate * 2.6)];
-            Swipe(b, 0f, 0.55f, true, 0.55f, 7);
+            Swipe(b, 0f, 0.55f, 0.55f, 7);
             for (int i = 0; i < ClearTicks.Length; i++) Tick(b, ClearTicks[i], 2400f + i * 180f, 0.09f);
             // G5 C6 E6 G6, rolled upward
             Marimba(b, ClearHit, 783.99f, 0.36f, 0.7f);
@@ -32,20 +31,8 @@ namespace NowOverlayer
             return b;
         }
 
-        public static float[] Fail()
-        {
-            var b = new float[(int)(Rate * 1.6)];
-            Swipe(b, 0f, FailHit + 0.02f, false, 0.6f, 5);
-            // E5 then C5, mellow
-            Marimba(b, FailHit, 659.25f, 0.32f, 0.5f);
-            Marimba(b, FailHit + 0.15f, 523.25f, 0.3f, 0.65f);
-            Reverb(b, 0.25f);
-            Normalize(b, 0.68f);
-            return b;
-        }
-
-        // Airy band-limited noise; brighter as it goes (up) or darker (down), swelling and easing out.
-        private static void Swipe(float[] b, float start, float dur, bool up, float gain, int seed)
+        // Airy band-limited noise, getting brighter as it goes, swelling and easing out.
+        private static void Swipe(float[] b, float start, float dur, float gain, int seed)
         {
             var rnd = new Random(seed);
             int i0 = (int)(start * Rate), n = (int)(dur * Rate);
@@ -53,7 +40,7 @@ namespace NowOverlayer
             for (int i = 0; i < n && i0 + i < b.Length; i++)
             {
                 float p = i / (float)n;
-                float cutoff = up ? 700f + 5000f * (float)Math.Sin(p * Math.PI / 2) : 4500f - 3600f * p;
+                float cutoff = 700f + 5000f * (float)Math.Sin(p * Math.PI / 2);
                 float a = 1f - (float)Math.Exp(-2.0 * Math.PI * cutoff / Rate);
                 float x = (float)(rnd.NextDouble() * 2.0 - 1.0);
                 lp += a * (x - lp);

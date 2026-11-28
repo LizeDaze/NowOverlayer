@@ -76,7 +76,7 @@ namespace NowOverlayer
                     changed = true;
                 }
             }
-            bool snd = Ui.Switch("결과 효과음", ResultSound, "결과창이 뜰 때 짧은 효과음을 내요 (클리어 / 실패 따로)");
+            bool snd = Ui.Switch("결과 효과음", ResultSound, "클리어 결과창이 뜰 때 짧은 효과음을 내요");
             if (snd != ResultSound)
             {
                 ResultSound = snd;

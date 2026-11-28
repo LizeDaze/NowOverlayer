@@ -13,7 +13,7 @@ namespace NowOverlayer
     // a lens, under a faint white tint, a top sheen, a thin bright rim and a light sweep.
     //   Clear: a glass slab over the right side (diagonal edge) with song, judgement counts, X-Accuracy and rank.
     //   Death: a small card that flies in from the left and settles at the right edge.
-    // Each plays its sound from ResultSfx when it starts to move.
+    // The clear board plays ResultSfx.Clear when it starts to move; the death card is silent.
     public class ResultCard
     {
         public class Data
@@ -176,16 +176,15 @@ namespace NowOverlayer
 
         // ---- sound ----
 
-        private static AudioClip _clearClip, _failClip;
+        private static AudioClip _clearClip;
         private AudioSource _audio;
 
-        private void Play(bool cleared)
+        private void PlayClear()
         {
             if (!Main.Settings.ResultSound) return;
             try
             {
-                AudioClip clip = cleared ? (_clearClip ? _clearClip : _clearClip = Clip("NowResultClear", ResultSfx.Clear()))
-                    : (_failClip ? _failClip : _failClip = Clip("NowResultFail", ResultSfx.Fail()));
+                AudioClip clip = _clearClip ? _clearClip : _clearClip = Clip("NowResultClear", ResultSfx.Clear());
                 if (!_audio)
                 {
                     _audio = _o.gameObject.AddComponent<AudioSource>();
@@ -672,7 +671,7 @@ namespace NowOverlayer
                         _waiting = _grabbing = false;
                         _shownAt = UnityEngine.Time.unscaledTime;
                         _until = _seconds > 0f ? _shownAt + _seconds : float.MaxValue;
-                        _owner.Play(true);
+                        _owner.PlayClear();
                     });
                     return;
                 }
@@ -729,6 +728,7 @@ namespace NowOverlayer
         {
             private const float MW = 600f, MH = 300f, MarginRight = 28f;
             private const float ScreenY = 0.2f; // card center above the screen center, as a share of the height
+            private const float LandAt = 0.32f;  // when the card reaches its spot and the F pops in
 
             private static readonly string[] ShortKo = { "X 정확", "정확", "빠름", "느림", "과부하", "빠름!", "느림!", "너무빠름", "너무느림", "놓침" };
             private static readonly string[] ShortEn = { "XPerf", "Perfect", "E.Perf", "L.Perf", "Overload", "Early!", "Late!", "T.Early", "T.Late", "Miss" };
@@ -843,7 +843,6 @@ namespace NowOverlayer
                     _waiting = false;
                     _shownAt = UnityEngine.Time.unscaledTime;
                     _until = _seconds > 0f ? _shownAt + _seconds : float.MaxValue;
-                    _owner.Play(false);
                 });
             }
 
@@ -881,7 +880,7 @@ namespace NowOverlayer
                 _glass.Sweep(t, 0.5f);
 
                 // F pops in as the card lands
-                float stamp = Mathf.Clamp01((t - (ResultSfx.FailHit - 0.08f)) / 0.32f);
+                float stamp = Mathf.Clamp01((t - (LandAt - 0.08f)) / 0.32f);
                 float ls = Mathf.LerpUnclamped(1.6f, 1f, OutBack(stamp));
                 _letterRt.localScale = new Vector3(ls, ls, 1f);
 
