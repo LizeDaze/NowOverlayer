@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
+using System.Runtime.InteropServices;
 using System.Threading;
 using UnityEngine;
 
@@ -14,13 +15,17 @@ namespace NowOverlayer
     // no-fail, overload). Web page items also store each new frame they draw, deflated, with the song time. A file is
     // written when the attempt ends in a death or a clear.
     //
+    // Keys: the keyboard is polled every frame while recording (down / up with the song time). On playback those keys
+    // are pressed again for real (keybd_event, only while the game has focus), so key viewers light up and held keys
+    // are held; the game's own hits from them are dropped, the recorded hits below decide everything.
+    //
     // Playback: pick a replay, then start that level from the same tile. Real input is ignored; every frame the next
     // hit fires once the planet has turned as far as it had when the hit was made, with the recorded angle and tick
     // put back first, so the game judges it exactly as before. Web page items show the recorded frames in time.
     public static class Replay
     {
         private const int Magic = 0x3150524E; // "NRP1"
-        private const int Version = 1;
+        private const int Version = 2; // 2: key events
         private const float WebFps = 4f;     // most web frames stored per second and item
 
         public class Hit
@@ -31,6 +36,13 @@ namespace NowOverlayer
             public double TickDiff;                  // input tick minus the tile's song position, seconds
             public bool IsAuto, RdcAuto, Midspin, NoFail;
             public float Overload;
+        }
+
+        public class KeyEvent
+        {
+            public double Time;
+            public byte Vk;
+            public bool Down;
         }
 
         public class WebFrame
@@ -56,6 +68,8 @@ namespace NowOverlayer
             public Info Meta;
             public readonly List<Hit> Hits = new List<Hit>();
             public readonly List<WebFrame> Frames = new List<WebFrame>();
+            public readonly List<KeyEvent> Keys = new List<KeyEvent>();
+            public readonly bool[] Held = new bool[256];
             public readonly Dictionary<string, float> LastFrameAt = new Dictionary<string, float>();
             public int Pending; // web frames still being compressed
         }
@@ -67,6 +81,9 @@ namespace NowOverlayer
         // ---- playback state ----
         private static Info _armedInfo;
         private static List<Hit> _hits;
+        private static List<KeyEvent> _keys;
+        private static int _nextKey;
+        private static readonly bool[] Pressed = new bool[256]; // keys this replay is holding down right now
         private static Dictionary<string, List<WebFrame>> _web;
         private static int _next;
         private static bool _forcing;
@@ -87,8 +104,10 @@ namespace NowOverlayer
                 string why = Mismatch(_armedInfo, floor, hashKey);
                 if (why == null)
                 {
+                    ReleaseKeys();
                     Playing = true;
                     _next = 0;
+                    _nextKey = 0;
                     Status = "재생 중 · " + _armedInfo.Title;
                     Overlay.Instance?.ShowToast("리플레이 재생 · " + Label(_armedInfo));
                     return;
@@ -215,11 +234,71 @@ namespace NowOverlayer
 
         private static double SongTime() => scrConductor.instance ? scrConductor.instance.songposition_minusi : 0.0;
 
-        // ---- playback driver (after scrController's per-frame player update) ----
+        // ---- keys ----
+
+        [DllImport("user32.dll")] private static extern short GetAsyncKeyState(int vk);
+        [DllImport("user32.dll")] private static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
+        [DllImport("user32.dll")] private static extern uint MapVirtualKey(uint code, uint mapType);
+
+        // Not recorded or pressed: mouse buttons, the generic Shift / Ctrl / Alt (the left / right ones are kept),
+        // Esc and the Windows keys.
+        private static bool Skipped(int vk) => vk < 8 || vk == 16 || vk == 17 || vk == 18 || vk == 27 || vk == 91 || vk == 92;
+
+        // arrows, Ins / Del / Home / End / PgUp / PgDn, right Ctrl / Alt, Num Lock, numpad Enter and /
+        private static bool Extended(int vk) => (vk >= 33 && vk <= 46) || vk == 163 || vk == 165 || vk == 144 || vk == 111;
+
+        private static void RecordKeys(Take rec)
+        {
+            if (!Application.isFocused) return;
+            double now = SongTime();
+            for (int vk = 8; vk < 255; vk++)
+            {
+                if (Skipped(vk)) continue;
+                bool down = (GetAsyncKeyState(vk) & 0x8000) != 0;
+                if (down == rec.Held[vk]) continue;
+                rec.Held[vk] = down;
+                rec.Keys.Add(new KeyEvent { Time = now, Vk = (byte)vk, Down = down });
+            }
+        }
+
+        private static void PlayKeys()
+        {
+            if (_keys == null) return;
+            double now = SongTime();
+            while (_nextKey < _keys.Count && _keys[_nextKey].Time <= now)
+            {
+                KeyEvent k = _keys[_nextKey++];
+                if (!Application.isFocused) continue; // never type into another window
+                Press(k.Vk, k.Down);
+            }
+        }
+
+        private static void Press(byte vk, bool down)
+        {
+            if (Pressed[vk] == down) return;
+            Pressed[vk] = down;
+            uint flags = (down ? 0u : 2u) | (Extended(vk) ? 1u : 0u);
+            keybd_event(vk, (byte)MapVirtualKey(vk, 0), flags, UIntPtr.Zero);
+        }
+
+        // Lets go of every key the replay is holding (on stop, restart or leaving the level).
+        private static void ReleaseKeys()
+        {
+            for (int vk = 0; vk < 256; vk++)
+            {
+                if (Pressed[vk]) Press((byte)vk, false);
+            }
+        }
+
+        // ---- per frame (after scrController's player update) ----
 
         public static void Drive(scrController ctrl)
         {
-            if (!Playing || _hits == null || !ctrl) return;
+            Take rec = _rec;
+            if (rec != null) RecordKeys(rec);
+            if (!Playing || !ctrl) return;
+            PlayKeys();
+            if (_hits == null) return;
             try
             {
                 scrPlayer player = ctrl.playerOne;
@@ -310,8 +389,10 @@ namespace NowOverlayer
             if (!Playing && _armedInfo == null) return;
             Playing = false;
             _forcing = false;
+            ReleaseKeys();
             _armedInfo = null;
             _hits = null;
+            _keys = null;
             _web = null;
             Status = why ?? "";
             if (!string.IsNullOrEmpty(why)) Overlay.Instance?.ShowToast(why);
@@ -325,9 +406,12 @@ namespace NowOverlayer
             {
                 List<Hit> hits;
                 List<WebFrame> frames;
-                Info meta = Read(info.Path, true, out hits, out frames);
+                List<KeyEvent> keys;
+                Info meta = Read(info.Path, true, out hits, out frames, out keys);
                 if (meta == null || hits.Count == 0) return "리플레이를 읽을 수 없어요";
+                ReleaseKeys();
                 _hits = hits;
+                _keys = keys;
                 _web = new Dictionary<string, List<WebFrame>>();
                 foreach (WebFrame f in frames)
                 {
@@ -369,7 +453,7 @@ namespace NowOverlayer
                     {
                         try
                         {
-                            Info i = Read(f, false, out _, out _);
+                            Info i = Read(f, false, out _, out _, out _);
                             if (i != null) list.Add(i);
                         }
                         catch (Exception)
@@ -444,6 +528,7 @@ namespace NowOverlayer
                     w.Write(m.XAcc);
                     w.Write(rec.Hits.Count);
                     w.Write(frames.Count);
+                    w.Write(rec.Keys.Count);
                     foreach (Hit h in rec.Hits)
                     {
                         w.Write(h.Floor);
@@ -466,6 +551,12 @@ namespace NowOverlayer
                         w.Write(f.H);
                         w.Write(f.Deflated.Length);
                         w.Write(f.Deflated);
+                    }
+                    foreach (KeyEvent k in rec.Keys)
+                    {
+                        w.Write(k.Time);
+                        w.Write(k.Vk);
+                        w.Write(k.Down);
                     }
                 }
                 Prune();
@@ -499,14 +590,16 @@ namespace NowOverlayer
         }
 
         // full: also read the hits and web frames (otherwise only the header, for the list).
-        private static Info Read(string path, bool full, out List<Hit> hits, out List<WebFrame> frames)
+        private static Info Read(string path, bool full, out List<Hit> hits, out List<WebFrame> frames, out List<KeyEvent> keys)
         {
             hits = new List<Hit>();
             frames = new List<WebFrame>();
+            keys = new List<KeyEvent>();
             using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
             using (var r = new BinaryReader(fs))
             {
-                if (r.ReadInt32() != Magic || r.ReadInt32() > Version) return null;
+                int version;
+                if (r.ReadInt32() != Magic || (version = r.ReadInt32()) > Version) return null;
                 var m = new Info
                 {
                     Path = path,
@@ -524,6 +617,7 @@ namespace NowOverlayer
                     Frames = r.ReadInt32(),
                     Pinned = File.Exists(path + ".pin")
                 };
+                int keyCount = version >= 2 ? r.ReadInt32() : 0;
                 if (!full) return m;
                 for (int i = 0; i < m.Hits; i++)
                 {
@@ -548,6 +642,7 @@ namespace NowOverlayer
                     f.Deflated = r.ReadBytes(r.ReadInt32());
                     frames.Add(f);
                 }
+                for (int i = 0; i < keyCount; i++) keys.Add(new KeyEvent { Time = r.ReadDouble(), Vk = r.ReadByte(), Down = r.ReadBoolean() });
                 return m;
             }
         }
