@@ -75,7 +75,7 @@ namespace NowOverlayer
             // bottom
             Button quit = AddButton(Root, "게임 종료", 0.5f, 0f, new Vector2(0f, 96f), 220f, 46f, 0.45f, () => CloseScreen(Application.Quit), false, 17f);
             quit.Label.color = AccentA;
-            AddButton(Root, "원래 메인 화면  (Esc)", 0.5f, 0.5f, new Vector2(0f, -290.4f), 220f, 44.8f, 0.5f, Dismiss, false, 15.8f);
+            AddButton(Root, "원래 메인 화면  (Esc)", 0.5f, 0.5f, new Vector2(0f, -280f), 220f, 44.8f, 0.5f, Dismiss, false, 15.8f);
             TextMeshProUGUI version = Text(Root, "Version", Brand.Name + " " + Main.Mod.Info.Version + "  ·  Enter 계속하기", 12.6f,
                 new Color(1f, 1f, 1f, 0.6f), TextAlignmentOptions.Center);
             Place(version.rectTransform, 0.5f, 0.5f, new Vector2(0f, -386.4f), 600f, 22.4f);
@@ -102,6 +102,7 @@ namespace NowOverlayer
         // ---- recent replays (bottom right) ----
 
         private const float RecentW = 291.2f;
+        private static readonly bool ShowRecent = false; // hidden in the user's UI Studio design
         private RectTransform _recent;
         private readonly List<Button> _recentButtons = new List<Button>();
 
@@ -123,6 +124,8 @@ namespace NowOverlayer
                 Destroy(b.Rt.gameObject);
             }
             _recentButtons.Clear();
+            _recent.gameObject.SetActive(false);
+            if (!ShowRecent) return;
             List<Replay.Info> list = Replay.List(true);
             _recent.gameObject.SetActive(list.Count > 0);
             for (int i = 0; i < Mathf.Min(3, list.Count); i++)
