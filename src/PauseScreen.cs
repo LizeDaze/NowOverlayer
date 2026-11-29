@@ -16,7 +16,7 @@ namespace NowOverlayer
         private Icon _icon;
         private RectTransform _head;
         private TextMeshProUGUI _title, _info;
-        private Button _practice;
+        private Button _continue, _restart, _practice, _settings, _calibration, _overlay, _mods, _quit;
 
         public static bool Active => _instance && _instance.IsOpen;
 
@@ -24,8 +24,19 @@ namespace NowOverlayer
         public static bool TakeOver(PauseMenu.Submenu submenu)
         {
             if (!_instance || !Main.Settings.ClientPause || submenu != PauseMenu.Submenu.Main) return false;
+            try
+            {
+                _instance.Open();
+            }
+            catch (Exception e)
+            {
+                // never leave the game paused with nothing on screen: fall back to its own menu
+                Main.LogError("Pause menu failed, using the game's", e);
+                _instance.HideNow();
+                _wanted = false;
+                return false;
+            }
             _wanted = true;
-            _instance.Open();
             return true;
         }
 
@@ -48,15 +59,15 @@ namespace NowOverlayer
             _info = Text(_head, "Info", "", 16f, new Color(1f, 1f, 1f, 0.65f), TextAlignmentOptions.MidlineLeft);
             Place(_info.rectTransform, 0.5f, 0.5f, new Vector2(40f, -18f), 680f, 26f);
 
-            AddButton(Root, "계속하기", 0.5f, 0.5f, new Vector2(0f, 150f), 420f, 58f, 0.1f, Resume, true);
-            AddButton(Root, "처음부터 다시", 0.5f, 0.5f, new Vector2(0f, 80f), 420f, 54f, 0.15f, Restart);
-            _practice = AddButton(Root, "연습 모드", 0.5f, 0.5f, new Vector2(0f, 14f), 420f, 54f, 0.2f, Practice);
-            AddButton(Root, "게임 설정", 0.5f, 0.5f, new Vector2(-107f, -52f), 206f, 54f, 0.25f, GameSettings);
-            AddButton(Root, "보정", 0.5f, 0.5f, new Vector2(107f, -52f), 206f, 54f, 0.28f, () => Leave(() => ADOBase.GoToCalibration()));
-            AddButton(Root, "오버레이 설정", 0.5f, 0.5f, new Vector2(-107f, -118f), 206f, 54f, 0.31f, () => CloseScreen(() => ClientMenu.Open(0)));
-            AddButton(Root, "모드 창", 0.5f, 0.5f, new Vector2(107f, -118f), 206f, 54f, 0.34f, OpenModWindow);
-            Button quit = AddButton(Root, "레벨 나가기", 0.5f, 0.5f, new Vector2(0f, -200f), 260f, 50f, 0.4f, Quit, false, 18f);
-            quit.Label.color = AccentA;
+            _continue = AddButton(Root, "계속하기", 0.5f, 0.5f, Vector2.zero, 420f, 58f, 0.1f, Resume, true);
+            _restart = AddButton(Root, "처음부터 다시", 0.5f, 0.5f, Vector2.zero, 420f, 54f, 0.15f, Restart);
+            _practice = AddButton(Root, "연습 모드", 0.5f, 0.5f, Vector2.zero, 420f, 54f, 0.2f, Practice);
+            _settings = AddButton(Root, "게임 설정", 0.5f, 0.5f, Vector2.zero, 206f, 54f, 0.25f, GameSettings);
+            _calibration = AddButton(Root, "보정", 0.5f, 0.5f, Vector2.zero, 206f, 54f, 0.28f, () => Leave(() => ADOBase.GoToCalibration()));
+            _overlay = AddButton(Root, "오버레이 설정", 0.5f, 0.5f, Vector2.zero, 206f, 54f, 0.31f, () => CloseScreen(() => ClientMenu.Open(0)));
+            _mods = AddButton(Root, "모드 창", 0.5f, 0.5f, Vector2.zero, 206f, 54f, 0.34f, OpenModWindow);
+            _quit = AddButton(Root, "레벨 나가기", 0.5f, 0.5f, Vector2.zero, 260f, 50f, 0.4f, Quit, false, 18f);
+            _quit.Label.color = AccentA;
             TextMeshProUGUI hint = Text(Root, "Hint", "Esc  계속하기", 14f, new Color(1f, 1f, 1f, 0.55f), TextAlignmentOptions.Center);
             Place(hint.rectTransform, 0.5f, 0f, new Vector2(0f, 46f), 400f, 24f);
         }
@@ -73,12 +84,64 @@ namespace NowOverlayer
             {
                 // no level info here (menus)
             }
-            _title.text = string.IsNullOrEmpty(song) ? "일시정지" : song;
-            scrController c = scrController.instance;
-            _info.text = c ? "진행 " + Math.Round(c.percentComplete * 100f, 2).ToString("0.00") + "%" + (GCS.practiceMode ? "  ·  연습 모드" : "") : "";
-            _practice.Rt.gameObject.SetActive(ADOBase.isScnGame);
+            bool inLevel = InLevel();
+            _title.text = !inLevel || string.IsNullOrEmpty(song) ? "일시정지" : song;
+            _info.text = Progress() + (GCS.practiceMode ? "  ·  연습 모드" : "");
             _practice.Label.text = GCS.practiceMode ? "연습 모드 끄기" : "연습 모드";
+            // outside a level the game's quit button quits the game
+            _quit.Label.text = inLevel ? "레벨 나가기" : "게임 종료";
+            Layout(inLevel);
             OpenScreen();
+        }
+
+        // In a level (custom, official or editor play) rather than a menu scene.
+        private static bool InLevel()
+        {
+            try
+            {
+                return ADOBase.lm && ADOBase.lm.listFloors != null && ADOBase.lm.listFloors.Count > 1 &&
+                       (ADOBase.isScnGame || ADOBase.isOfficialLevel || ADOBase.isLevelEditor);
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        // Stacks the buttons that apply here with no gaps: full-width rows, then two pairs, then quit.
+        private void Layout(bool inLevel)
+        {
+            _restart.Rt.gameObject.SetActive(inLevel);
+            _practice.Rt.gameObject.SetActive(inLevel && ADOBase.isScnGame);
+            float y = 150f;
+            foreach (Button b in new[] { _continue, _restart, _practice })
+            {
+                if (!b.Rt.gameObject.activeSelf) continue;
+                b.Home = new Vector2(0f, y);
+                y -= 68f;
+            }
+            y -= 4f;
+            _settings.Home = new Vector2(-107f, y);
+            _calibration.Home = new Vector2(107f, y);
+            y -= 66f;
+            _overlay.Home = new Vector2(-107f, y);
+            _mods.Home = new Vector2(107f, y);
+            _quit.Home = new Vector2(0f, y - 84f);
+        }
+
+        // "진행 42.10%" in a level; empty in menus, where the game has no progress to read (it throws there).
+        private static string Progress()
+        {
+            try
+            {
+                scrController c = scrController.instance;
+                if (!c || !ADOBase.lm || ADOBase.lm.listFloors == null || ADOBase.lm.listFloors.Count == 0) return "";
+                return "진행 " + Math.Round(c.percentComplete * 100f, 2).ToString("0.00") + "%";
+            }
+            catch (Exception)
+            {
+                return "";
+            }
         }
 
         private static string Strip(string s) => string.IsNullOrEmpty(s) ? "" : System.Text.RegularExpressions.Regex.Replace(s, "<.*?>", "");
@@ -130,7 +193,18 @@ namespace NowOverlayer
         {
             // back from our settings or the mod window while still paused: show again
             scrController c = scrController.instance;
-            if (_wanted && !IsOpen && c && c.paused && !ClientMenu.Active && !OverlayEditor.Active) Open();
+            if (_wanted && !IsOpen && c && c.paused && !ClientMenu.Active && !OverlayEditor.Active)
+            {
+                try
+                {
+                    Open();
+                }
+                catch (Exception e)
+                {
+                    Main.LogError("Pause menu failed", e);
+                    _wanted = false; // don't retry every frame
+                }
+            }
             if (_wanted && c && !c.paused) GameHid();
             base.Update();
             if (IsOpen && !Closing && Input.GetKeyDown(KeyCode.Escape)) Resume();

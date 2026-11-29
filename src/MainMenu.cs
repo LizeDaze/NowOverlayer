@@ -76,8 +76,7 @@ namespace NowOverlayer
 
             // the official level list (hidden until opened)
             _list = Stretched("List");
-            Image panel = Rect(_list, "Panel", new Color(1f, 1f, 1f, 0.07f));
-            Place(panel.rectTransform, 0.5f, 0.5f, new Vector2(0f, -40f), 720f, 520f);
+            Glass(Place(ElementView.NewRect("Panel", _list), 0.5f, 0.5f, new Vector2(0f, -40f), 720f, 520f));
             AddButton(_list, "‹  뒤로", 0.5f, 0.5f, new Vector2(-280f, 180f), 120f, 40f, 0f, Back, false, 15f);
             _listTitle = Text(_list, "Title", "", 20f, Color.white, TextAlignmentOptions.MidlineLeft, true);
             Place(_listTitle.rectTransform, 0.5f, 0.5f, new Vector2(60f, 180f), 440f, 40f);
@@ -102,8 +101,9 @@ namespace NowOverlayer
         private void BuildRecent()
         {
             _recent = Place(ElementView.NewRect("Recent", Root), 1f, 0f, new Vector2(-195f, 125f), 340f, 200f);
-            Image card = Rect(_recent, "Card", new Color(1f, 1f, 1f, 0.07f));
-            Stretch(card.rectTransform);
+            RectTransform card = ElementView.NewRect("Card", _recent);
+            Stretch(card);
+            Glass(card);
             TextMeshProUGUI title = Text(_recent, "Title", "최근 리플레이", 16f, Color.white, TextAlignmentOptions.MidlineLeft, true);
             Place(title.rectTransform, 0.5f, 1f, new Vector2(0f, -26f), 300f, 28f);
         }

@@ -7,12 +7,13 @@ using UnityEngine.UI;
 namespace NowOverlayer
 {
     // Base for the full-screen client screens (main menu, pause): a canvas of their own above everything, with text in
-    // Gmarket Sans (TMP; IMGUI cannot draw a font loaded from a file), squared-off translucent buttons, the screen
+    // Gmarket Sans (TMP; IMGUI cannot draw a font loaded from a file), liquid-glass buttons and cards (Glass), the screen
     // grabbed, blurred and greyed as the backdrop, and the shared motion (fade, slow zoom, buttons rising one by one,
     // hover lift). Buttons are hit-tested by hand, so no EventSystem is needed. Size follows Settings.ClientScale.
     public abstract class ClientScreen : MonoBehaviour
     {
-        protected const float Corner = 4f; // squared-off look
+        protected const float Corner = 14f;   // liquid-glass rounding
+        private const float BaseScale = 1.25f; // everything a quarter bigger than the 1080p layout
 
         protected static readonly Color AccentA = Ui.Hex("FF4757"), AccentB = Ui.Hex("FF2E9A");
 
@@ -119,24 +120,86 @@ namespace NowOverlayer
         {
             RectTransform rt = Place(ElementView.NewRect("Button", parent), ax, ay, pos, w, h);
             var b = new Button { Rt = rt, Act = act, Accent = accent, Home = pos, Delay = delay, Group = rt.gameObject.AddComponent<CanvasGroup>() };
-            b.Bg = Rect(rt, "Bg", Color.white);
-            Stretch(b.Bg.rectTransform);
-            if (accent) b.Bg.sprite = AccentSprite;
+            b.Bg = Glass(rt, accent);
             b.Label = Text(rt, "Label", label, fontSize, accent ? Color.white : new Color(1f, 1f, 1f, 0.92f), TextAlignmentOptions.Center, true);
             Stretch(b.Label.rectTransform);
             Buttons.Add(b);
             return b;
         }
 
-        private static Sprite _accent;
+        // Liquid glass over the blurred backdrop: a soft shadow, a translucent body (or the accent gradient), a sheen
+        // fading down from the top edge and a thin bright rim. Returns the body, whose colour the hover animates.
+        protected static Image Glass(RectTransform rt, bool accent = false)
+        {
+            Image shadow = Rect(rt, "Shadow", new Color(0f, 0f, 0f, 0.22f));
+            shadow.pixelsPerUnitMultiplier = 24f / (Corner + 10f);
+            Stretch(shadow.rectTransform);
+            shadow.rectTransform.offsetMin = new Vector2(-6f, -12f);
+            shadow.rectTransform.offsetMax = new Vector2(6f, 2f);
+            Image body = Rect(rt, "Glass", accent ? Color.white : new Color(1f, 1f, 1f, 0.1f));
+            if (accent) body.sprite = AccentSprite;
+            Stretch(body.rectTransform);
+            body.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+            RawImage sheen = ElementView.NewRect("Sheen", body.rectTransform).gameObject.AddComponent<RawImage>();
+            sheen.texture = SheenTex;
+            sheen.color = new Color(1f, 1f, 1f, accent ? 0.28f : 0.16f);
+            sheen.raycastTarget = false;
+            RectTransform sr = sheen.rectTransform;
+            sr.anchorMin = new Vector2(0f, 0.45f);
+            sr.anchorMax = Vector2.one;
+            sr.offsetMin = sr.offsetMax = Vector2.zero;
+            Image rim = Rect(rt, "Rim", new Color(1f, 1f, 1f, accent ? 0.45f : 0.3f));
+            rim.sprite = RimSprite;
+            Stretch(rim.rectTransform);
+            return body;
+        }
 
-        // Squared-off rectangle with a red to pink gradient left to right; 9-sliced so the middle stretches.
+        private static Texture2D _sheen;
+        private static Sprite _rim, _accent;
+
+        // White at the top fading to nothing at the bottom.
+        private static Texture2D SheenTex
+        {
+            get
+            {
+                if (_sheen) return _sheen;
+                _sheen = new Texture2D(1, 32, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Clamp };
+                for (int y = 0; y < 32; y++) _sheen.SetPixel(0, y, new Color(1f, 1f, 1f, Mathf.Pow(y / 31f, 2f)));
+                _sheen.Apply();
+                return _sheen;
+            }
+        }
+
+        // 1.5px rounded outline at the same corner as the glass; 9-sliced.
+        private static Sprite RimSprite
+        {
+            get
+            {
+                if (_rim) return _rim;
+                const int r = 14, n = r * 2 + 2;
+                var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Clamp };
+                for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float cx = Mathf.Clamp(x + 0.5f, r + 1f, n - r - 1f), cy = Mathf.Clamp(y + 0.5f, r + 1f, n - r - 1f);
+                    float d = Mathf.Sqrt((x + 0.5f - cx) * (x + 0.5f - cx) + (y + 0.5f - cy) * (y + 0.5f - cy)) - r;
+                    // brighter along the top half, like light catching the upper edge
+                    float light = Mathf.Lerp(0.55f, 1f, y / (n - 1f));
+                    t.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(0.5f - d) * Mathf.Clamp01(d + 2f) * light));
+                }
+                t.Apply();
+                _rim = Sprite.Create(t, new UnityEngine.Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(r + 1, r + 1, r + 1, r + 1));
+                return _rim;
+            }
+        }
+
+        // Rounded rectangle with a red to pink gradient left to right; 9-sliced so the middle stretches.
         private static Sprite AccentSprite
         {
             get
             {
                 if (_accent) return _accent;
-                const int r = 4, w = 64, h = r * 2 + 2;
+                const int r = 14, w = 64, h = r * 2 + 2;
                 var t = new Texture2D(w, h, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Clamp };
                 for (int y = 0; y < h; y++)
                 for (int x = 0; x < w; x++)
@@ -214,7 +277,7 @@ namespace NowOverlayer
         {
             if (!IsOpen) return;
             float scale = Mathf.Clamp(Main.Settings.ClientScale, 0.6f, 1.6f);
-            _scaler.referenceResolution = new Vector2(1920f / scale, 1080f / scale);
+            _scaler.referenceResolution = new Vector2(1920f / (scale * BaseScale), 1080f / (scale * BaseScale));
             if (_waitingShot)
             {
                 _group.alpha = 0f;
@@ -238,7 +301,7 @@ namespace NowOverlayer
                 b.Hover = Mathf.MoveTowards(b.Hover, over ? 1f : 0f, Time.unscaledDeltaTime * 8f);
                 float e = Brand.OutCubic(b.Hover);
                 b.Rt.anchoredPosition = b.Home + new Vector2(0f, -22f * (1f - Brand.Spring(u, 1.7f, 8.5f)) + 3f * e);
-                b.Bg.color = b.Accent ? Color.Lerp(new Color(0.9f, 0.9f, 0.9f), Color.white, e) : new Color(1f, 1f, 1f, 0.08f + 0.08f * e);
+                b.Bg.color = b.Accent ? Color.Lerp(new Color(0.9f, 0.9f, 0.9f), Color.white, e) : new Color(1f, 1f, 1f, 0.1f + 0.08f * e);
                 if (over && click && u > 0.1f) hit = b;
             }
             Animate(t, _group.alpha);
