@@ -162,7 +162,7 @@ namespace NowOverlayer
             }
             GUILayout.BeginArea(new Rect(r.x + 12f, r.y, r.width - 24f, r.height));
             GUILayout.BeginHorizontal();
-            GUILayout.Label("<b><color=#FF4757>NOW</color><color=#EDEDF2>OVERLAYER</color></b>", _barLabel, GUILayout.Height(TopH), GUILayout.Width(118));
+            GUILayout.Label("<b><color=#FF4757>ADOFAI</color><color=#EDEDF2>OVERLAYER</color></b>", _barLabel, GUILayout.Height(TopH), GUILayout.Width(140));
             Sep();
             GUILayout.Label("<b><color=#EDEDF2>" + ToolNames[(int)_tool] + "</color></b>", _barLabel, GUILayout.Height(TopH), GUILayout.Width(92));
             Settings s = Main.Settings;

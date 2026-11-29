@@ -62,6 +62,8 @@ namespace NowOverlayer
 
         public static readonly Entry[] All =
         {
+            new Entry { Name = "클라이언트 메뉴 열기 / 닫기", Description = "설정 · 리플레이 · 미리보기가 있는 전체 화면 메뉴",
+                Get = s => s.HkMenu, Set = (s, h) => s.HkMenu = h },
             new Entry { Name = "오버레이 보이기 / 숨기기", Description = "플레이 중 오버레이 전체를 잠깐 숨겨요",
                 Get = s => s.HkToggle, Set = (s, h) => s.HkToggle = h },
             new Entry { Name = "화면 편집 열기 / 닫기", Description = "모드 창 없이 바로 편집 화면으로",
@@ -90,6 +92,7 @@ namespace NowOverlayer
                 s.OverlayHidden = !s.OverlayHidden;
                 o.ShowToast(s.OverlayHidden ? "오버레이 숨김" : "오버레이 보임");
             }
+            if (s.HkMenu.Down() && !OverlayEditor.Active && !StartScreen.Active) ClientMenu.Toggle();
             if (s.HkEditor.Down())
             {
                 if (OverlayEditor.Active) OverlayEditor.Close();

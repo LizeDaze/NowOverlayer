@@ -49,6 +49,8 @@ namespace NowOverlayer
             Instance = go.AddComponent<Overlay>();
             go.AddComponent<OverlayEditor>();
             go.AddComponent<UpdateNotice>();
+            go.AddComponent<ClientMenu>();
+            go.AddComponent<StartScreen>();
             Instance.Build();
         }
 

@@ -35,6 +35,8 @@ namespace NowOverlayer
         public float FailCardDelay;           // seconds after a death before the card flies in
 
         public bool BoostPriority = true;     // game process at AboveNormal priority (Performance.cs)
+        public bool StartScreen = true;       // the ADOFAIOverlayer start screen once per launch (StartScreen.cs)
+        public Hotkey HkMenu = new Hotkey(KeyCode.M, true, true); // client menu (ClientMenu.cs)
 
         public bool ReplayRecord = true;      // record every attempt (saved on death / clear)
         public bool ReplayWeb = true;         // with the web page items' frames
@@ -146,7 +148,7 @@ namespace NowOverlayer
 
             // side rail: wordmark, numbered pages, edit button at the bottom
             GUILayout.BeginVertical(Ui.Rail, GUILayout.Width(178), GUILayout.ExpandHeight(true));
-            GUILayout.Label("<color=#FF4757>NOW</color>OVERLAYER", Ui.Brand);
+            GUILayout.Label(Brand.Wordmark, Ui.Brand);
             GUILayout.Label("v" + Main.Mod.Info.Version, _verStyle ?? (_verStyle = new GUIStyle(Ui.Sub) { margin = new RectOffset(6, 0, 0, 0) }));
             GUILayout.Space(18);
             if (SimpleMode)
@@ -162,6 +164,9 @@ namespace NowOverlayer
             }
             GUILayout.FlexibleSpace();
             GUILayout.Space(16);
+            if (GUILayout.Button("클라이언트 메뉴", Ui.Secondary, GUILayout.Height(38))) ClientMenu.Open(SimpleMode ? 0 : _tab + 1);
+            GUILayout.Label(HkMenu.Label(), _hintStyle ?? (_hintStyle = new GUIStyle(Ui.Sub) { alignment = TextAnchor.MiddleCenter }));
+            GUILayout.Space(6);
             if (GUILayout.Button("화면 편집", Ui.Primary, GUILayout.Height(42))) OverlayEditor.Open();
             GUILayout.Label(HkEditor.Label(), _hintStyle ?? (_hintStyle = new GUIStyle(Ui.Sub) { alignment = TextAnchor.MiddleCenter }));
             GUILayout.Space(8);
@@ -177,19 +182,7 @@ namespace NowOverlayer
             GUILayout.Label(SimpleMode ? SimpleTabName[0] : TabNames[_tab], Ui.PageTitle);
             GUILayout.Label(SimpleMode ? "다섯 가지만 정하면 끝나요. 더 많은 설정은 왼쪽 아래 [자세한 설정 보기]에 있어요." : TabSubs[_tab], Ui.PageSub);
 
-            switch (SimpleMode ? -1 : _tab)
-            {
-                case -1: changed |= DrawSimple(); break;
-                case 0: changed |= DrawGeneral(); break;
-                case 1: changed |= DrawTheme(); break;
-                case 2: changed |= DrawFonts(); break;
-                case 3: changed |= DrawAnimation(Mathf.Clamp((int)((Ui.FlowWidth + 8f) / 176f), 1, 3), 168f); break;
-                case 4: changed |= DrawEffects(); break;
-                case 5: DrawPresets(); break;
-                case 6: changed |= DrawHotkeys(); break;
-                case 7: changed |= DrawObs(); break;
-                case 8: changed |= DrawReplays(); break;
-            }
+            changed |= DrawPage(SimpleMode ? -1 : _tab);
 
             GUILayout.EndVertical();
             GUILayout.EndHorizontal();
@@ -200,6 +193,48 @@ namespace NowOverlayer
         }
 
         private static readonly string[] SimpleTabName = { "간편 설정" };
+        private const string SimpleSub = "다섯 가지만 정하면 끝나요";
+
+        // One settings page (-1 = 간편 설정, else a TabNames index); shared by the UMM window and the client menu.
+        public bool DrawPage(int tab)
+        {
+            switch (tab)
+            {
+                case -1: return DrawSimple();
+                case 0: return DrawGeneral();
+                case 1: return DrawTheme();
+                case 2: return DrawFonts();
+                case 3: return DrawAnimation(Mathf.Clamp((int)((Ui.FlowWidth + 8f) / 176f), 1, 3), 168f);
+                case 4: return DrawEffects();
+                case 5:
+                    DrawPresets();
+                    return false;
+                case 6: return DrawHotkeys();
+                case 7: return DrawObs();
+                case 8: return DrawReplays();
+            }
+            return false;
+        }
+
+        // The client menu's pages: 간편 설정 first, then every tab.
+        // built on first use: TabNames / TabSubs are declared further down and would still be null here
+        private static string[] _pages, _pageSubs;
+        public static string[] Pages => _pages ?? (_pages = Concat(SimpleTabName, TabNames));
+        public static string[] PageSubs => _pageSubs ?? (_pageSubs = Concat(new[] { SimpleSub }, TabSubs));
+
+        private static string[] Concat(string[] a, string[] b)
+        {
+            var r = new string[a.Length + b.Length];
+            a.CopyTo(r, 0);
+            b.CopyTo(r, a.Length);
+            return r;
+        }
+
+        public static void StopCapture()
+        {
+            _capture = -1;
+            Hotkeys.Capturing = false;
+        }
 
         private static readonly string[] TabNames = { "일반", "색 테마", "글꼴", "애니메이션", "효과", "프리셋", "단축키", "연동", "리플레이" };
 
@@ -296,6 +331,15 @@ namespace NowOverlayer
 
             Ui.Section("기록");
             GUILayout.Label("시도 횟수 · " + PlayCount.Status, Ui.Sub);
+            GUILayout.EndVertical();
+
+            Ui.Section("시작 화면");
+            bool start = Ui.Switch("게임 켤 때 시작 화면 보기", StartScreen, "얼불춤 로고와 메뉴가 나오는 ADOFAIOverlayer 시작 화면이에요");
+            if (start != StartScreen)
+            {
+                StartScreen = start;
+                Save(Main.Mod);
+            }
             GUILayout.EndVertical();
 
             Ui.Section("성능");
