@@ -37,6 +37,8 @@ namespace NowOverlayer
         public bool BoostPriority = true;     // game process at AboveNormal priority (Performance.cs)
         public bool StartScreen = true;       // the compact menu in place of the game's main menu (MainMenu.cs)
         public bool HideUmmOnStart = true;    // UMM's window stays shut at launch (MainMenu.QuietUmm)
+        public bool ClientPause = true;       // the client-style pause menu in place of the game's (PauseScreen.cs)
+        public float ClientScale = 1f;        // size of the client screens and menu
         public Hotkey HkMenu = new Hotkey(KeyCode.M, true, true); // client menu (ClientMenu.cs)
 
         public bool ReplayRecord = true;      // record every attempt (saved on death / clear)
@@ -336,11 +338,15 @@ namespace NowOverlayer
 
             Ui.Section("메인 화면");
             bool start = Ui.Switch("메인 화면 대신 간단 메뉴", StartScreen, "메인 화면 왼쪽에 계속하기 · 공식 레벨 · 커스텀 레벨 · 에디터 · 보정 메뉴를 띄워요");
-            bool umm = Ui.Switch("게임 켤 때 UMM 창 안 띄우기", HideUmmOnStart, "Ctrl+F10으로는 그대로 열려요");
-            if (start != StartScreen || umm != HideUmmOnStart)
+            bool pause = Ui.Switch("일시정지 메뉴도 바꾸기", ClientPause, "Esc를 누르면 같은 스타일의 일시정지 메뉴가 떠요");
+            bool umm = Ui.Switch("게임 켤 때 UMM 창 안 띄우기", HideUmmOnStart, "Ctrl+F10이나 메뉴의 [모드 창]으로는 그대로 열려요");
+            float menuSize = Ui.Slider("메뉴 크기", ClientScale, 0.7f, 1.4f);
+            if (start != StartScreen || umm != HideUmmOnStart || pause != ClientPause || Mathf.Abs(menuSize - ClientScale) > 0.004f)
             {
                 StartScreen = start;
                 HideUmmOnStart = umm;
+                ClientPause = pause;
+                ClientScale = Mathf.Round(menuSize * 100f) / 100f;
                 Save(Main.Mod);
             }
             GUILayout.EndVertical();

@@ -15,6 +15,7 @@ namespace NowOverlayer
             Mod = mod;
             Settings = Settings.Load(mod);
             Performance.Apply();
+            Licenses.Write();
             mod.OnToggle = OnToggle;
             mod.OnGUI = m => Settings.Draw();
             mod.OnSaveGUI = m => Settings.Save(m);

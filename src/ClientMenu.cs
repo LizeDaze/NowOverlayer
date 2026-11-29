@@ -105,6 +105,11 @@ namespace NowOverlayer
                 }
                 GUI.color = c;
             }
+            if (GUI.Button(new Rect(rx, sh - 182f, RailW - 48f, 38f), "모드 창 (UMM)", Ui.Secondary))
+            {
+                Close();
+                UnityModManagerNet.UnityModManager.UI.Instance?.ToggleWindow(true);
+            }
             if (GUI.Button(new Rect(rx, sh - 132f, RailW - 48f, 44f), "화면 편집", Ui.Primary))
             {
                 Close();

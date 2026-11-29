@@ -43,7 +43,7 @@ namespace NowOverlayer
         private static Texture2D _tile, _orbit;
 
         // Rounded square, deep navy to black from top to bottom, with a faint light rim.
-        private static Texture2D IconTile
+        internal static Texture2D IconTile
         {
             get
             {
@@ -68,7 +68,7 @@ namespace NowOverlayer
         }
 
         // Dashed circle like the planets' path in the game, white at 45%.
-        private static Texture2D Orbit
+        internal static Texture2D Orbit
         {
             get
             {
@@ -159,7 +159,7 @@ namespace NowOverlayer
         public static float Spring(float t, float hz = 1.6f, float damping = 7.5f) =>
             t <= 0f ? 0f : 1f - Mathf.Exp(-damping * t) * Mathf.Cos(2f * Mathf.PI * hz * t);
 
-        // Reference-resolution scale for IMGUI screens laid out at 1920x1080.
-        public static float UiScale => Mathf.Clamp(Screen.height / 1080f, 0.6f, 2.5f);
+        // Reference-resolution scale for IMGUI screens laid out at 1920x1080, times the UI size setting.
+        public static float UiScale => Mathf.Clamp(Screen.height / 1080f, 0.6f, 2.5f) * Main.Settings.ClientScale;
     }
 }

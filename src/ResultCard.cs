@@ -256,6 +256,13 @@ namespace NowOverlayer
         private static TMP_FontAsset _font;
         private static Material _glowMat;
 
+        // Gmarket Sans (or Malgun Gothic) as a TMP font, shared with the client screens.
+        internal static TMP_FontAsset UiFont(Overlay o)
+        {
+            LoadFonts(o);
+            return _font;
+        }
+
         private static void LoadFonts(Overlay o)
         {
             if (_font) return;
