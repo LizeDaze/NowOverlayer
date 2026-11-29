@@ -35,7 +35,8 @@ namespace NowOverlayer
         public float FailCardDelay;           // seconds after a death before the card flies in
 
         public bool BoostPriority = true;     // game process at AboveNormal priority (Performance.cs)
-        public bool StartScreen = true;       // the ADOFAIOverlayer start screen once per launch (StartScreen.cs)
+        public bool StartScreen = true;       // the compact menu in place of the game's main menu (MainMenu.cs)
+        public bool HideUmmOnStart = true;    // UMM's window stays shut at launch (MainMenu.QuietUmm)
         public Hotkey HkMenu = new Hotkey(KeyCode.M, true, true); // client menu (ClientMenu.cs)
 
         public bool ReplayRecord = true;      // record every attempt (saved on death / clear)
@@ -333,11 +334,13 @@ namespace NowOverlayer
             GUILayout.Label("시도 횟수 · " + PlayCount.Status, Ui.Sub);
             GUILayout.EndVertical();
 
-            Ui.Section("시작 화면");
-            bool start = Ui.Switch("게임 켤 때 시작 화면 보기", StartScreen, "얼불춤 로고와 메뉴가 나오는 ADOFAIOverlayer 시작 화면이에요");
-            if (start != StartScreen)
+            Ui.Section("메인 화면");
+            bool start = Ui.Switch("메인 화면 대신 간단 메뉴", StartScreen, "메인 화면 왼쪽에 계속하기 · 공식 레벨 · 커스텀 레벨 · 에디터 · 보정 메뉴를 띄워요");
+            bool umm = Ui.Switch("게임 켤 때 UMM 창 안 띄우기", HideUmmOnStart, "Ctrl+F10으로는 그대로 열려요");
+            if (start != StartScreen || umm != HideUmmOnStart)
             {
                 StartScreen = start;
+                HideUmmOnStart = umm;
                 Save(Main.Mod);
             }
             GUILayout.EndVertical();

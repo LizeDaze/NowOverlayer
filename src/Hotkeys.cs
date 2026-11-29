@@ -92,7 +92,7 @@ namespace NowOverlayer
                 s.OverlayHidden = !s.OverlayHidden;
                 o.ShowToast(s.OverlayHidden ? "오버레이 숨김" : "오버레이 보임");
             }
-            if (s.HkMenu.Down() && !OverlayEditor.Active && !StartScreen.Active) ClientMenu.Toggle();
+            if (s.HkMenu.Down() && !OverlayEditor.Active && !MainMenu.Active) ClientMenu.Toggle();
             if (s.HkEditor.Down())
             {
                 if (OverlayEditor.Active) OverlayEditor.Close();

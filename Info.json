@@ -2,7 +2,7 @@
   "Id": "NowOverlayer",
   "DisplayName": "ADOFAIOverlayer",
   "Author": "claude",
-  "Version": "1.30.0",
+  "Version": "1.31.0",
   "AssemblyName": "NowOverlayer.dll",
   "EntryMethod": "NowOverlayer.Main.Load"
 }

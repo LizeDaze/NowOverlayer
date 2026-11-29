@@ -2,8 +2,8 @@ using UnityEngine;
 
 namespace NowOverlayer
 {
-    // The ADOFAIOverlayer client menu (Ctrl+Shift+M by default, or from the start screen / the UMM window): a
-    // full-screen menu in the style of game clients. Left: the game's logo and the pages; middle: the page itself (the
+    // The ADOFAIOverlayer client menu (Ctrl+Shift+M by default, or from the main menu card / the UMM window): a
+    // full-screen menu in the style of game clients. Left: our icon and the pages; middle: the page itself (the
     // same pages as the UMM window); right: kept see-through so the real overlay shows there as a live preview, with
     // buttons to play the result screens and effects. The level is paused and the game takes no input while it is open.
     //
@@ -85,9 +85,9 @@ namespace NowOverlayer
 
             // rail: logo, name, pages, actions
             float rx = slide + 24f;
-            if (!Brand.DrawLogo(new Rect(rx, 26f, RailW - 48f, 80f))) GUI.Label(new Rect(rx, 40f, RailW - 48f, 40f), "A DANCE OF FIRE AND ICE", _caption);
-            GUI.Label(new Rect(rx, 112f, RailW - 48f, 30f), Brand.Wordmark, _brand);
-            GUI.Label(new Rect(rx, 138f, RailW - 48f, 20f), "v" + Main.Mod.Info.Version, _caption);
+            Brand.DrawIcon(new Rect(rx, 30f, 64f, 64f), now);
+            GUI.Label(new Rect(rx, 104f, RailW - 48f, 30f), Brand.Wordmark, _brand);
+            GUI.Label(new Rect(rx, 132f, RailW - 48f, 20f), "v" + Main.Mod.Info.Version, _caption);
             string[] pages = Settings.Pages;
             for (int i = 0; i < pages.Length; i++)
             {

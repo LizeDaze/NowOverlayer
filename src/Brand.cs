@@ -2,49 +2,92 @@ using UnityEngine;
 
 namespace NowOverlayer
 {
-    // ADOFAIOverlayer branding: the name, and the game's own "A Dance of Fire and Ice" logo sprite (logo_text in the
-    // game's resources) found at runtime, plus a few motion curves and soft textures the start screen and the client
-    // menu share. The internal mod id stays NowOverlayer so updates, settings and records keep working.
+    // ADOFAIOverlayer branding: the name, our own app icon (drawn here, no game artwork: a rounded tile with a fire
+    // planet in the middle and an ice planet circling it on a dashed orbit), and the motion curves and soft textures
+    // the main menu and the client menu share. The internal mod id stays NowOverlayer so updates, settings and
+    // records keep working.
     public static class Brand
     {
         public const string Name = "ADOFAIOverlayer";
         public const string Wordmark = "<color=#FF4757>ADOFAI</color>OVERLAYER";
 
-        private static Sprite _logo;
-        private static float _nextLookup;
+        private static readonly Color Fire = new Color(1f, 0.27f, 0.22f), Ice = new Color(0.25f, 0.58f, 1f);
 
-        // The game's logo, or null until it has been loaded by the game (looked up at most every 2 seconds).
-        public static Sprite Logo
+        // The app icon in r (square), the ice planet at its place on the orbit at time t.
+        public static void DrawIcon(Rect r, float t)
+        {
+            float size = Mathf.Min(r.width, r.height);
+            var box = new Rect(r.center.x - size / 2f, r.center.y - size / 2f, size, size);
+            Color old = GUI.color;
+            GUI.DrawTexture(box, IconTile);
+            Vector2 c = box.center;
+            float orbit = size * 0.27f, planet = size * 0.17f;
+            GUI.DrawTexture(new Rect(c.x - orbit, c.y - orbit, orbit * 2f, orbit * 2f), Orbit);
+            float ang = t * Mathf.PI * 1.2f;
+            var ice = new Vector2(c.x + Mathf.Cos(ang) * orbit, c.y - Mathf.Sin(ang) * orbit);
+            GlowAt(c, planet * 1.5f, new Color(Fire.r, Fire.g, Fire.b, 0.45f));
+            GlowAt(ice, planet * 1.4f, new Color(Ice.r, Ice.g, Ice.b, 0.45f));
+            Disc(c, planet / 2f, Fire);
+            Disc(ice, planet / 2f * 0.92f, Ice);
+            GUI.color = old;
+        }
+
+        private static void Disc(Vector2 c, float radius, Color col)
+        {
+            Color old = GUI.color;
+            GUI.color = new Color(col.r, col.g, col.b, col.a * old.a);
+            GUI.DrawTexture(new Rect(c.x - radius, c.y - radius, radius * 2f, radius * 2f), Sprites.Circle.texture);
+            GUI.color = old;
+        }
+
+        private static Texture2D _tile, _orbit;
+
+        // Rounded square, deep navy to black from top to bottom, with a faint light rim.
+        private static Texture2D IconTile
         {
             get
             {
-                if (_logo || Time.unscaledTime < _nextLookup) return _logo;
-                _nextLookup = Time.unscaledTime + 2f;
-                foreach (Sprite s in Resources.FindObjectsOfTypeAll<Sprite>())
+                if (_tile) return _tile;
+                const int n = 256, rad = 58;
+                _tile = new Texture2D(n, n, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Clamp };
+                Color top = new Color(0.13f, 0.12f, 0.22f), bottom = new Color(0.04f, 0.04f, 0.07f);
+                for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
                 {
-                    if (s && s.name == "logo_text") return _logo = s;
+                    float cx = Mathf.Clamp(x + 0.5f, rad, n - rad), cy = Mathf.Clamp(y + 0.5f, rad, n - rad);
+                    float d = Mathf.Sqrt((x + 0.5f - cx) * (x + 0.5f - cx) + (y + 0.5f - cy) * (y + 0.5f - cy)) - rad; // < 0 inside
+                    float a = Mathf.Clamp01(0.5f - d);
+                    Color col = Color.Lerp(bottom, top, y / (float)n);
+                    float rim = Mathf.Clamp01(1f - Mathf.Abs(d + 1.5f) / 1.5f) * 0.35f;
+                    col = Color.Lerp(col, Color.white, rim);
+                    _tile.SetPixel(x, y, new Color(col.r, col.g, col.b, a));
                 }
-                return null;
+                _tile.Apply();
+                return _tile;
             }
         }
 
-        // Draws the logo fitted into r (keeps its shape); false when there is none yet.
-        public static bool DrawLogo(Rect r)
+        // Dashed circle like the planets' path in the game, white at 45%.
+        private static Texture2D Orbit
         {
-            Sprite s = Logo;
-            if (!s || !s.texture) return false;
-            Rect tr = s.textureRect;
-            float aspect = tr.width / Mathf.Max(1f, tr.height);
-            float w = r.width, h = w / aspect;
-            if (h > r.height)
+            get
             {
-                h = r.height;
-                w = h * aspect;
+                if (_orbit) return _orbit;
+                const int n = 256;
+                _orbit = new Texture2D(n, n, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Clamp };
+                float r = n / 2f - 4f;
+                for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float dx = x + 0.5f - n / 2f, dy = y + 0.5f - n / 2f;
+                    float d = Mathf.Abs(Mathf.Sqrt(dx * dx + dy * dy) - r);
+                    float ang = Mathf.Atan2(dy, dx) / (2f * Mathf.PI) * 28f; // 28 dashes
+                    float dash = ang - Mathf.Floor(ang) < 0.55f ? 1f : 0f;
+                    _orbit.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(2.2f - d) * dash * 0.45f));
+                }
+                _orbit.Apply();
+                return _orbit;
             }
-            var fit = new Rect(r.center.x - w / 2f, r.center.y - h / 2f, w, h);
-            var uv = new Rect(tr.x / s.texture.width, tr.y / s.texture.height, tr.width / s.texture.width, tr.height / s.texture.height);
-            GUI.DrawTextureWithTexCoords(fit, s.texture, uv);
-            return true;
         }
 
         // ---- soft textures ----

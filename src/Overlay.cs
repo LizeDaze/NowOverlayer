@@ -50,7 +50,7 @@ namespace NowOverlayer
             go.AddComponent<OverlayEditor>();
             go.AddComponent<UpdateNotice>();
             go.AddComponent<ClientMenu>();
-            go.AddComponent<StartScreen>();
+            go.AddComponent<MainMenu>();
             Instance.Build();
         }
 
@@ -451,7 +451,8 @@ namespace NowOverlayer
                 _title = level != null ? Strip(level.song) : "";
                 _artist = level != null ? Strip(level.artist) : "";
 
-                Replay.OnAttemptStart(floor, _hashKey, _title, _artist);
+                // official levels have no song title here: their replays are named by the level (2-X ...)
+                Replay.OnAttemptStart(floor, _hashKey, level == null && ADOBase.isOfficialLevel ? ADOBase.currentLevel : _title, _artist);
                 // auto play, no-fail and replays don't count as attempts or records
                 _autoOnce = RDC.auto || ctrl.noFail || Replay.Playing;
                 _startProgress = _lastSavedStart = floor / (float)ADOBase.lm.listFloors.Count;
