@@ -23,6 +23,7 @@ namespace NowOverlayer
         // Layout from the user's UI Studio design (1920x1080 studio pixels / 1.25 = canvas units, from the centre).
         private static readonly Vector2 HeadPos = new Vector2(-35.2f, 161.6f);
         private const float HeadScale = 1.52f;
+        private static readonly float[] ColumnY = { 54.4f, -17.6f, -89.6f, -163.2f }; // official, custom, editor, continue
 
         private float _openWhen = -1f;
         private bool _dismissed;
@@ -52,8 +53,8 @@ namespace NowOverlayer
             string[] labels = { "공식 레벨", "커스텀 레벨", "레벨 에디터" };
             Action[] acts = { () => ShowList(null), () => Travel(Portal.CustomLevelsScene), () => Travel(Portal.EditorScene) };
             for (int i = 0; i < labels.Length; i++)
-                AddButton(_column, labels[i], 0.5f, 0.5f, new Vector2(0f, 57.6f - i * 57.6f), 420f, 57.6f, 0.15f + i * 0.06f, acts[i]);
-            _continueLabel = AddButton(_column, "계속하기", 0.5f, 0.5f, new Vector2(0f, 57.6f - 3 * 57.6f), 420f, 57.6f, 0.33f,
+                AddButton(_column, labels[i], 0.5f, 0.5f, new Vector2(0f, ColumnY[i]), 420f, 57.6f, 0.15f + i * 0.06f, acts[i]);
+            _continueLabel = AddButton(_column, "계속하기", 0.5f, 0.5f, new Vector2(0f, ColumnY[3]), 420f, 57.6f, 0.33f,
                 () => Travel(Portal.LastLevelPlayed), true).Label;
 
             // top right
@@ -100,13 +101,13 @@ namespace NowOverlayer
 
         // ---- recent replays (bottom right) ----
 
-        private const float RecentW = 222.4f;
+        private const float RecentW = 291.2f;
         private RectTransform _recent;
         private readonly List<Button> _recentButtons = new List<Button>();
 
         private void BuildRecent()
         {
-            _recent = Place(ElementView.NewRect("Recent", Root), 0.5f, 0.5f, new Vector2(649.6f, -288f), RecentW, 249.6f);
+            _recent = Place(ElementView.NewRect("Recent", Root), 0.5f, 0.5f, new Vector2(615.2f, -280f), RecentW, 234.4f);
             RectTransform card = ElementView.NewRect("Card", _recent);
             Stretch(card);
             Glass(card);
