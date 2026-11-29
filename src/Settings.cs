@@ -33,6 +33,10 @@ namespace NowOverlayer
         public float ResultPanelAlpha = 0.5f; // how frosted the result glass is (clear slab and death card)
         public float ClearCardDelay = 3f;     // seconds after the clear before the result appears
         public float FailCardDelay;           // seconds after a death before the card flies in
+
+        public bool ReplayRecord = true;      // record every attempt (saved on death / clear)
+        public bool ReplayWeb = true;         // with the web page items' frames
+        public int ReplayKeep = 30;           // newest replays kept (pinned ones not counted)
         public bool ResultSound = true;       // ResultSfx on clear / death
         public float ResultSoundVolume = 0.7f;
 
@@ -182,6 +186,7 @@ namespace NowOverlayer
                 case 5: DrawPresets(); break;
                 case 6: changed |= DrawHotkeys(); break;
                 case 7: changed |= DrawObs(); break;
+                case 8: changed |= DrawReplays(); break;
             }
 
             GUILayout.EndVertical();
@@ -194,7 +199,7 @@ namespace NowOverlayer
 
         private static readonly string[] SimpleTabName = { "간편 설정" };
 
-        private static readonly string[] TabNames = { "일반", "색 테마", "글꼴", "애니메이션", "효과", "프리셋", "단축키", "연동" };
+        private static readonly string[] TabNames = { "일반", "색 테마", "글꼴", "애니메이션", "효과", "프리셋", "단축키", "연동", "리플레이" };
 
         private static readonly string[] TabSubs =
         {
@@ -205,7 +210,8 @@ namespace NowOverlayer
             "콤보 축하 효과 · 결과 화면 · 자동 캡처",
             "지금 배치를 저장해 두고 언제든 다시 불러와요",
             "자주 쓰는 기능을 키 하나로 실행해요",
-            "디스코드 상태 표시 · OBS 장면 전환과 녹화"
+            "디스코드 상태 표시 · OBS 장면 전환과 녹화",
+            "지난 판을 그대로 다시 보고, 그때 채팅창도 같이 봐요"
         };
 
         private static GUIStyle _verStyle, _hintStyle, _contentStyle;

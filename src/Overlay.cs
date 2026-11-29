@@ -448,7 +448,9 @@ namespace NowOverlayer
                 _title = level != null ? Strip(level.song) : "";
                 _artist = level != null ? Strip(level.artist) : "";
 
-                _autoOnce = RDC.auto || ctrl.noFail;
+                Replay.OnAttemptStart(floor, _hashKey, _title, _artist);
+                // auto play, no-fail and replays don't count as attempts or records
+                _autoOnce = RDC.auto || ctrl.noFail || Replay.Playing;
                 _startProgress = _lastSavedStart = floor / (float)ADOBase.lm.listFloors.Count;
                 _multiplier = (float)(cond.song.pitch * ctrl.playerOne.planetarySystem.speed);
                 PlayCount.PlayData data = _hash != null ? PlayCount.GetData(_hash) : null;
@@ -465,7 +467,7 @@ namespace NowOverlayer
                 _playStart = Time.unscaledTime;
                 _fullRun = _startProgress == 0f && scrController.checkpointsUsed == 0 && !GCS.practiceMode;
                 _result.Hide();
-                Obs.Fire(Main.Settings.ObsOnStart);
+                if (!Replay.Playing) Obs.Fire(Main.Settings.ObsOnStart);
                 Discord.MarkPlayStart();
                 _timingSum = 0;
                 _timingCount = 0;
@@ -482,6 +484,7 @@ namespace NowOverlayer
 
         public void Hide()
         {
+            Replay.OnLeave();
             if (!_shown) return;
             _shown = false;
             _result?.Hide();
@@ -509,8 +512,12 @@ namespace NowOverlayer
             ResultCard.Data d = ResultData(false, Progress());
             SaveBest(Progress());
             if (Main.Settings.ResultOnDeath && d != null) _result.Show(d, Main.Settings.ResultSeconds, Main.Settings.FailCardDelay);
-            if (d != null) Capture.Schedule(false, d.NewBestProgress, d.Title, Main.Settings.ResultOnDeath ? Main.Settings.FailCardDelay + 0.5f : 0f);
-            Obs.Fire(Main.Settings.ObsOnDeath);
+            if (!Replay.Playing)
+            {
+                if (d != null) Capture.Schedule(false, d.NewBestProgress, d.Title, Main.Settings.ResultOnDeath ? Main.Settings.FailCardDelay + 0.5f : 0f);
+                Obs.Fire(Main.Settings.ObsOnDeath);
+            }
+            Replay.OnAttemptEnd(false, Progress(), d != null ? d.XAcc : 0f);
         }
 
         // The clear card stands in for the game's result text (see Patches.GameResultText / GameCongrats).
@@ -530,8 +537,12 @@ namespace NowOverlayer
             }
             float delay = Main.Settings.ClearCardDelay;
             if (Main.Settings.ResultOnClear && d != null) _result.Show(d, Main.Settings.ReplaceGameResult ? 0f : Main.Settings.ResultSeconds, delay);
-            if (d != null) Capture.Schedule(true, d.FirstClear || d.NewBestXAcc || d.NewBestProgress, d.Title, Main.Settings.ResultOnClear ? delay + 0.7f : 0f);
-            Obs.Fire(Main.Settings.ObsOnClear);
+            if (!Replay.Playing)
+            {
+                if (d != null) Capture.Schedule(true, d.FirstClear || d.NewBestXAcc || d.NewBestProgress, d.Title, Main.Settings.ResultOnClear ? delay + 0.7f : 0f);
+                Obs.Fire(Main.Settings.ObsOnClear);
+            }
+            Replay.OnAttemptEnd(true, 1f, d != null ? d.XAcc : 0f);
         }
 
         private float _discordGather;

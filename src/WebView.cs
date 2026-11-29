@@ -17,6 +17,7 @@ namespace NowOverlayer
         private readonly RawImage _image;
         private readonly TextMeshProUGUI _status;
         private Texture2D _tex;
+        private Replay.WebFrame _shownRecorded; // the replay frame on screen, during playback
 
         private Process _proc;
         private Thread _reader;
@@ -122,24 +123,55 @@ namespace NowOverlayer
                     _frame = null;
                 }
             }
-            if (frame != null)
+            // during a replay the page shows what it showed back then, in time with the song
+            Replay.WebFrame rec = Replay.FrameFor(Cfg.Id);
+            if (rec != null)
             {
-                if (!_tex || _tex.width != fw || _tex.height != fh)
+                if (rec != _shownRecorded)
                 {
-                    if (_tex) UnityEngine.Object.Destroy(_tex);
-                    _tex = new Texture2D(fw, fh, TextureFormat.BGRA32, false) { hideFlags = HideFlags.HideAndDontSave };
+                    _shownRecorded = rec;
+                    try
+                    {
+                        Upload(Replay.Inflate(rec.Deflated, rec.W * rec.H * 4), rec.W, rec.H);
+                    }
+                    catch (Exception e)
+                    {
+                        Main.LogError("Replay web frame failed", e);
+                    }
                 }
-                _tex.LoadRawTextureData(frame);
-                _tex.Apply(false, false);
-                _image.texture = _tex;
-                _image.color = Color.white;
-                _gotFrame = true;
+            }
+            else
+            {
+                if (_shownRecorded != null)
+                {
+                    _shownRecorded = null;
+                    Send("reload"); // ask for a fresh live frame
+                }
+                if (frame != null)
+                {
+                    Upload(frame, fw, fh);
+                    Replay.OnWebFrame(Cfg.Id, fw, fh, frame);
+                }
             }
 
             string status = _failed ? "웹페이지를 불러오지 못했어요\n" + _error
                 : !_gotFrame ? "웹페이지 불러오는 중…" : "";
             if (_status.text != status) _status.text = status;
             if (!_gotFrame) _image.color = new Color(1f, 1f, 1f, 0f);
+        }
+
+        private void Upload(byte[] bgra, int w, int h)
+        {
+            if (!_tex || _tex.width != w || _tex.height != h)
+            {
+                if (_tex) UnityEngine.Object.Destroy(_tex);
+                _tex = new Texture2D(w, h, TextureFormat.BGRA32, false) { hideFlags = HideFlags.HideAndDontSave };
+            }
+            _tex.LoadRawTextureData(bgra);
+            _tex.Apply(false, false);
+            _image.texture = _tex;
+            _image.color = Color.white;
+            _gotFrame = true;
         }
 
         private void Start()

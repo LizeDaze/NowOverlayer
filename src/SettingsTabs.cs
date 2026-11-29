@@ -686,6 +686,93 @@ namespace NowOverlayer
 
         // ---- OBS ----
 
+        // ---- replays ----
+
+        private static string _replayConfirmDelete;
+
+        private bool DrawReplays()
+        {
+            bool changed = false;
+            Ui.Section("녹화");
+            bool rec = Ui.Switch("판마다 자동 녹화", ReplayRecord, "죽거나 클리어하면 리플레이 파일로 저장돼요 (오토 플레이 판은 빼고)");
+            bool web = Ui.Switch("웹페이지 항목도 같이 녹화", ReplayWeb, "채팅창 같은 웹페이지 화면을 초당 4장까지 같이 저장해요. 파일이 커질 수 있어요");
+            if (rec != ReplayRecord || web != ReplayWeb)
+            {
+                ReplayRecord = rec;
+                ReplayWeb = web;
+                changed = true;
+            }
+            float keep = Ui.Slider("보관 개수 (고정한 건 빼고)", ReplayKeep, 5f, 200f, "0");
+            if (Mathf.RoundToInt(keep) != ReplayKeep)
+            {
+                ReplayKeep = Mathf.RoundToInt(keep);
+                changed = true;
+            }
+            if (GUILayout.Button("리플레이 폴더 열기", Ui.Ghost))
+            {
+                Directory.CreateDirectory(Replay.Folder);
+                Application.OpenURL("file:///" + Replay.Folder.Replace('\\', '/'));
+            }
+            GUILayout.EndVertical();
+
+            Ui.Section("재생");
+            if (Replay.Playing || Replay.Armed)
+            {
+                GUILayout.Label(Replay.Status, Ui.Body);
+                GUILayout.Label("재생 중에는 키 입력이 막혀요. 레벨을 다시 시작하면 처음부터 다시 재생돼요.", Ui.Sub);
+                if (GUILayout.Button("재생 취소", Ui.Secondary, GUILayout.Height(34))) Replay.StopPlaying("리플레이 취소");
+            }
+            else
+            {
+                GUILayout.Label("아래에서 [재생]을 누르고, 그 레벨을 같은 타일 · 판정 · 배속으로 시작하면 재생돼요.", Ui.Sub);
+                if (!string.IsNullOrEmpty(Replay.Status)) GUILayout.Label(Replay.Status, Ui.Sub);
+            }
+            GUILayout.EndVertical();
+
+            Ui.Section("목록");
+            List<Replay.Info> list = Replay.List();
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(list.Count + "개", Ui.Sub);
+            GUILayout.FlexibleSpace();
+            if (GUILayout.Button("새로고침", Ui.Ghost, GUILayout.Width(90))) Replay.List(true);
+            GUILayout.EndHorizontal();
+            if (list.Count == 0) GUILayout.Label("아직 리플레이가 없어요. 한 판 하고 나면 여기 생겨요.", Ui.Sub);
+            int shown = 0;
+            foreach (Replay.Info r in list)
+            {
+                if (++shown > 60) break;
+                GUILayout.BeginVertical(Ui.Row);
+                GUILayout.Label((r.Pinned ? "📌 " : "") + Replay.Label(r), Ui.Body);
+                GUILayout.Label(r.Date.ToString("MM/dd HH:mm") + " · 타일 " + r.StartFloor + "부터 · " + r.Difficulty
+                                + (Mathf.Abs(r.Speed - 1f) > 0.001f ? " · " + r.Speed + "x" : "")
+                                + (r.Frames > 0 ? " · 웹 " + r.Frames + "장" : ""), Ui.Sub);
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button("재생", Ui.Primary, GUILayout.Width(80)))
+                {
+                    string err = Replay.Arm(r);
+                    Overlay.Instance?.ShowToast(err ?? "레벨을 시작하면 재생돼요 · " + r.Title);
+                }
+                if (GUILayout.Button(r.Pinned ? "고정 해제" : "고정", Ui.Ghost, GUILayout.Width(90))) Replay.SetPinned(r, !r.Pinned);
+                GUILayout.FlexibleSpace();
+                if (_replayConfirmDelete == r.Path)
+                {
+                    if (GUILayout.Button("정말 삭제", Ui.Secondary, GUILayout.Width(90)))
+                    {
+                        _replayConfirmDelete = null;
+                        Replay.Delete(r);
+                        GUILayout.EndHorizontal();
+                        GUILayout.EndVertical();
+                        break;
+                    }
+                }
+                else if (GUILayout.Button("삭제", Ui.Ghost, GUILayout.Width(70))) _replayConfirmDelete = r.Path;
+                GUILayout.EndHorizontal();
+                GUILayout.EndVertical();
+            }
+            GUILayout.EndVertical();
+            return changed;
+        }
+
         private bool DrawObs()
         {
             bool changed = DrawDiscord();

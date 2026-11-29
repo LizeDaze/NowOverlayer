@@ -100,15 +100,85 @@ namespace NowOverlayer
             return !f || !f.nextfloor || !f.nextfloor.auto;
         }
 
-        // Game 3.x judges every hit here (it replaced GetHitMarginInDeg / GetHitMarginInSec). 180 degrees = one beat.
-        [HarmonyPatch(typeof(scrMisc), "GetHitMargin")]
+        // The game has judged hits in GetHitMarginInDeg / GetHitMarginInSec, then for a while in one GetHitMargin,
+        // then in the first two again. Each patch below only applies when its method exists. 180 degrees = one beat.
+        [HarmonyPatch]
+        private static class TimingDeg
+        {
+            private static MethodBase TargetMethod() => AccessTools.Method(typeof(scrMisc), "GetHitMarginInDeg");
+
+            private static bool Prepare() => TargetMethod() != null;
+
+            private static void Postfix(float hitAngle, float refAngle, bool clockwise, float floorBpm, float conductorPitch)
+            {
+                if (!TimingAvailable()) return;
+                float deg = (hitAngle - refAngle) * (clockwise ? 1f : -1f) * 57.29578f;
+                Overlay.Instance?.OnTiming(deg / 180f / floorBpm / conductorPitch * 60000f);
+            }
+        }
+
+        [HarmonyPatch]
+        private static class TimingSec
+        {
+            private static MethodBase TargetMethod() => AccessTools.Method(typeof(scrMisc), "GetHitMarginInSec");
+
+            private static bool Prepare() => TargetMethod() != null;
+
+            private static void Postfix(double timeDiff)
+            {
+                if (TimingAvailable()) Overlay.Instance?.OnTiming((float)timeDiff * 1000f);
+            }
+        }
+
+        [HarmonyPatch]
         private static class Timing
         {
+            private static MethodBase TargetMethod() => AccessTools.Method(typeof(scrMisc), "GetHitMargin");
+
+            private static bool Prepare() => TargetMethod() != null;
+
             private static void Postfix(float hitangle, float refangle, bool isCW, float bpmTimesSpeed, float conductorPitch)
             {
                 if (!TimingAvailable()) return;
                 float deg = (hitangle - refangle) * (isCW ? 1f : -1f) * 57.29578f;
                 Overlay.Instance?.OnTiming(deg / 180f / bpmTimesSpeed / conductorPitch * 60000f);
+            }
+        }
+
+        // ---- replays (Replay.cs) ----
+
+        // Records player one's hits; during playback lets only the replay's own hits through.
+        [HarmonyPatch(typeof(scrPlayer), "Hit")]
+        private static class ReplayHit
+        {
+            private static bool Prefix(scrPlayer __instance, long? hitTick, bool isAuto) => Replay.OnHit(__instance, hitTick, isAuto);
+        }
+
+        // Fires the next recorded hits after the game's own per-frame player update.
+        [HarmonyPatch]
+        private static class ReplayDrive
+        {
+            private static IEnumerable<MethodBase> TargetMethods()
+            {
+                foreach (string name in new[] { "PlayerControl_Update", "Countdown_Update", "Checkpoint_Update" })
+                {
+                    MethodBase m = AccessTools.Method(typeof(scrController), name);
+                    if (m != null) yield return m;
+                }
+            }
+
+            private static void Postfix(scrController __instance) => Replay.Drive(__instance);
+        }
+
+        // While recorded hits are still to come, misses are the replay's to decide.
+        [HarmonyPatch(typeof(scrPlanet), "MarkFail")]
+        private static class ReplayMiss
+        {
+            private static bool Prefix(ref scrMissIndicator __result)
+            {
+                if (!Replay.SuppressMiss) return true;
+                __result = null;
+                return false;
             }
         }
 

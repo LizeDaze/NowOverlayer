@@ -1,0 +1,587 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using System.Threading;
+using UnityEngine;
+
+namespace NowOverlayer
+{
+    // Replays, recorded and played back by the overlay itself.
+    //
+    // Recording: every scrPlayer.Hit of player one is stored with what decides its judgement (the planet's angle and
+    // target angle, or the input tick as a time difference to the tile) plus the state around it (auto, midspin,
+    // no-fail, overload). Web page items also store each new frame they draw, deflated, with the song time. A file is
+    // written when the attempt ends in a death or a clear.
+    //
+    // Playback: pick a replay, then start that level from the same tile. Real input is ignored; every frame the next
+    // hit fires once the planet has turned as far as it had when the hit was made, with the recorded angle and tick
+    // put back first, so the game judges it exactly as before. Web page items show the recorded frames in time.
+    public static class Replay
+    {
+        private const int Magic = 0x3150524E; // "NRP1"
+        private const int Version = 1;
+        private const float WebFps = 4f;     // most web frames stored per second and item
+
+        public class Hit
+        {
+            public int Floor;
+            public double Angle, TargetExit, Turned; // Turned: how far past the target angle the planet was
+            public bool HasTick;
+            public double TickDiff;                  // input tick minus the tile's song position, seconds
+            public bool IsAuto, RdcAuto, Midspin, NoFail;
+            public float Overload;
+        }
+
+        public class WebFrame
+        {
+            public string Id;
+            public double Time;
+            public int W, H;
+            public byte[] Deflated;
+        }
+
+        public class Info
+        {
+            public string Path, Title = "", Artist = "", HashKey = "", Difficulty = "";
+            public int StartFloor;
+            public float Speed = 1f, Progress, XAcc;
+            public bool Cleared, Pinned;
+            public DateTime Date;
+            public int Hits, Frames;
+        }
+
+        private class Take
+        {
+            public Info Meta;
+            public readonly List<Hit> Hits = new List<Hit>();
+            public readonly List<WebFrame> Frames = new List<WebFrame>();
+            public readonly Dictionary<string, float> LastFrameAt = new Dictionary<string, float>();
+            public int Pending; // web frames still being compressed
+        }
+
+        public static string Folder => System.IO.Path.Combine(Main.Mod.Path, "Replays");
+
+        private static Take _rec;
+
+        // ---- playback state ----
+        private static Info _armedInfo;
+        private static List<Hit> _hits;
+        private static Dictionary<string, List<WebFrame>> _web;
+        private static int _next;
+        private static bool _forcing;
+
+        public static bool Recording => _rec != null;
+        public static bool Armed => _armedInfo != null && !Playing;
+        public static bool Playing { get; private set; }
+        public static Info ArmedInfo => _armedInfo;
+        public static string Status = "";
+
+        // ---- attempt lifecycle (called by Overlay) ----
+
+        public static void OnAttemptStart(int floor, string hashKey, string title, string artist)
+        {
+            _rec = null;
+            if (_armedInfo != null)
+            {
+                string why = Mismatch(_armedInfo, floor, hashKey);
+                if (why == null)
+                {
+                    Playing = true;
+                    _next = 0;
+                    Status = "재생 중 · " + _armedInfo.Title;
+                    Overlay.Instance?.ShowToast("리플레이 재생 · " + Label(_armedInfo));
+                    return;
+                }
+                Overlay.Instance?.ShowToast("리플레이와 다른 판이에요 · " + why);
+            }
+            if (!Main.Settings.ReplayRecord || RDC.auto) return;
+            _rec = new Take
+            {
+                Meta = new Info
+                {
+                    Title = title ?? "", Artist = artist ?? "", HashKey = hashKey ?? "", StartFloor = floor,
+                    Difficulty = GCS.difficulty.ToString(), Speed = CurrentSpeed(), Date = DateTime.Now
+                }
+            };
+        }
+
+        public static void OnAttemptEnd(bool cleared, float progress, float xacc)
+        {
+            if (Playing)
+            {
+                StopPlaying(cleared ? "재생 끝 · 클리어" : "재생 끝");
+                return;
+            }
+            Take rec = _rec;
+            _rec = null;
+            if (rec == null || rec.Hits.Count < 5) return;
+            rec.Meta.Cleared = cleared;
+            rec.Meta.Progress = progress;
+            rec.Meta.XAcc = xacc;
+            new Thread(() => Save(rec)) { IsBackground = true, Name = "NowOverlayer.ReplaySave" }.Start();
+        }
+
+        // Left the level or restarted mid-attempt: an unfinished recording is dropped, playback stops.
+        public static void OnLeave()
+        {
+            _rec = null;
+            if (Playing) StopPlaying("재생 멈춤");
+        }
+
+        private static float CurrentSpeed() => GCS.speedTrialMode || GCS.practiceMode ? GCS.currentSpeedTrial : 1f;
+
+        private static string Mismatch(Info r, int floor, string hashKey)
+        {
+            if (!string.IsNullOrEmpty(r.HashKey) && r.HashKey != hashKey) return "다른 레벨";
+            if (r.StartFloor != floor) return "시작 타일 " + r.StartFloor + "에서 시작해 주세요";
+            if (r.Difficulty != GCS.difficulty.ToString()) return "판정 " + r.Difficulty + "로 맞춰 주세요";
+            if (Mathf.Abs(r.Speed - CurrentSpeed()) > 0.001f) return "배속 " + r.Speed + "x로 맞춰 주세요";
+            return null;
+        }
+
+        // ---- recording hits / input gate (scrPlayer.Hit prefix) ----
+
+        // Returns false to drop the hit: during playback only the replay's own hits get through.
+        public static bool OnHit(scrPlayer player, long? hitTick, bool isAuto)
+        {
+            if (Playing) return _forcing;
+            Take rec = _rec;
+            if (rec == null) return true;
+            try
+            {
+                scrController ctrl = scrController.instance;
+                if (!ctrl || player != ctrl.playerOne || !player.responsive) return true;
+                scrPlanet planet = player.planetarySystem.chosenPlanet;
+                scrFloor floor = planet.currfloor;
+                var h = new Hit
+                {
+                    Floor = floor.seqID,
+                    Angle = planet.angle,
+                    TargetExit = planet.targetExitAngle,
+                    Turned = Turned(player),
+                    IsAuto = isAuto,
+                    RdcAuto = RDC.auto,
+                    Midspin = player.midspinInfiniteMargin,
+                    NoFail = ctrl.noFailInfiniteMargin,
+                    Overload = player.failBar != null ? player.failBar.overloadCounter : 0f
+                };
+                if (hitTick.HasValue)
+                {
+                    double tileAt = AsyncInputUtils.GetSongPositionAt(scrConductor.instance, floor.nextfloor != null ? floor.nextfloor.entryTime : floor.entryTime);
+                    h.HasTick = true;
+                    h.TickDiff = (hitTick.Value - AsyncInputManager.offsetTick) / 10000000.0 - tileAt;
+                }
+                rec.Hits.Add(h);
+            }
+            catch (Exception e)
+            {
+                Main.LogError("Replay record failed", e);
+                _rec = null;
+            }
+            return true;
+        }
+
+        private static double Turned(scrPlayer player)
+        {
+            scrPlanet p = player.planetarySystem.chosenPlanet;
+            return (p.angle - p.targetExitAngle) * (player.planetarySystem.isCW ? 1.0 : -1.0);
+        }
+
+        // A web page item drew a new frame (main thread). Kept at most WebFps per item; deflated off the main thread.
+        public static void OnWebFrame(string id, int w, int h, byte[] bgra)
+        {
+            Take rec = _rec;
+            if (rec == null || !Main.Settings.ReplayWeb || string.IsNullOrEmpty(id)) return;
+            float now = Time.unscaledTime;
+            if (rec.LastFrameAt.TryGetValue(id, out float last) && now - last < 1f / WebFps) return;
+            rec.LastFrameAt[id] = now;
+            var f = new WebFrame { Id = id, Time = SongTime(), W = w, H = h };
+            Interlocked.Increment(ref rec.Pending);
+            ThreadPool.QueueUserWorkItem(_ =>
+            {
+                try
+                {
+                    f.Deflated = Deflate(bgra);
+                    lock (rec.Frames) rec.Frames.Add(f);
+                }
+                catch (Exception)
+                {
+                    // frame dropped
+                }
+                Interlocked.Decrement(ref rec.Pending);
+            });
+        }
+
+        private static double SongTime() => scrConductor.instance ? scrConductor.instance.songposition_minusi : 0.0;
+
+        // ---- playback driver (after scrController's per-frame player update) ----
+
+        public static void Drive(scrController ctrl)
+        {
+            if (!Playing || _hits == null || !ctrl) return;
+            try
+            {
+                scrPlayer player = ctrl.playerOne;
+                while (_next < _hits.Count)
+                {
+                    Hit h = _hits[_next];
+                    int floor = ctrl.currFloor.seqID;
+                    if (floor > h.Floor)
+                    {
+                        StopPlaying("리플레이가 어긋나서 멈췄어요 (타일 " + h.Floor + ")");
+                        return;
+                    }
+                    if (floor < h.Floor || Turned(player) < h.Turned) return;
+                    Force(ctrl, player, h);
+                    _next++;
+                }
+            }
+            catch (Exception e)
+            {
+                Main.LogError("Replay playback failed", e);
+                StopPlaying("리플레이 재생 오류");
+            }
+        }
+
+        // Puts the recorded state back and lets the game take the hit; it then judges it exactly as recorded.
+        private static void Force(scrController ctrl, scrPlayer player, Hit h)
+        {
+            scrPlanet planet = player.planetarySystem.chosenPlanet;
+            player.consecMultipressCounter = 0;
+            ctrl.multipressPenalty = false;
+            if (player.failBar != null) player.failBar.overloadCounter = h.Overload;
+            ctrl.noFailInfiniteMargin = h.NoFail;
+            player.midspinInfiniteMargin = h.Midspin;
+            planet.SetTargetExitAngle(h.TargetExit);
+            planet.angle = h.Angle;
+            bool auto = RDC.auto;
+            RDC.auto = h.RdcAuto;
+            player.responsive = true;
+            if (h.NoFail)
+            {
+                scrMissIndicator miss = planet.MarkFail();
+                if (miss) miss.BlinkForSeconds(3f);
+            }
+            long? tick = null;
+            if (h.HasTick)
+            {
+                scrFloor floor = planet.currfloor;
+                double tileAt = AsyncInputUtils.GetSongPositionAt(scrConductor.instance, floor.nextfloor != null ? floor.nextfloor.entryTime : floor.entryTime);
+                tick = (long)((h.TickDiff + tileAt) * 10000000.0) + AsyncInputManager.offsetTick;
+            }
+            _forcing = true;
+            try
+            {
+                player.Hit(tick, h.IsAuto);
+            }
+            finally
+            {
+                _forcing = false;
+                RDC.auto = auto;
+                ctrl.noFailInfiniteMargin = false;
+            }
+        }
+
+        // While hits are still to come the game must not mark misses on its own; the replay decides them.
+        public static bool SuppressMiss => Playing && !_forcing && _hits != null && _next < _hits.Count;
+
+        // The recorded web frame for an item at the current song time, or null (not playing / nothing recorded).
+        public static WebFrame FrameFor(string id)
+        {
+            if (!Playing || _web == null || id == null || !_web.TryGetValue(id, out List<WebFrame> list) || list.Count == 0) return null;
+            double now = SongTime();
+            int lo = 0, hi = list.Count - 1, best = 0;
+            while (lo <= hi)
+            {
+                int mid = (lo + hi) / 2;
+                if (list[mid].Time <= now)
+                {
+                    best = mid;
+                    lo = mid + 1;
+                }
+                else hi = mid - 1;
+            }
+            return list[best];
+        }
+
+        public static void StopPlaying(string why)
+        {
+            if (!Playing && _armedInfo == null) return;
+            Playing = false;
+            _forcing = false;
+            _armedInfo = null;
+            _hits = null;
+            _web = null;
+            Status = why ?? "";
+            if (!string.IsNullOrEmpty(why)) Overlay.Instance?.ShowToast(why);
+        }
+
+        // ---- files ----
+
+        public static string Arm(Info info)
+        {
+            try
+            {
+                List<Hit> hits;
+                List<WebFrame> frames;
+                Info meta = Read(info.Path, true, out hits, out frames);
+                if (meta == null || hits.Count == 0) return "리플레이를 읽을 수 없어요";
+                _hits = hits;
+                _web = new Dictionary<string, List<WebFrame>>();
+                foreach (WebFrame f in frames)
+                {
+                    if (!_web.TryGetValue(f.Id, out List<WebFrame> l)) _web[f.Id] = l = new List<WebFrame>();
+                    l.Add(f);
+                }
+                foreach (List<WebFrame> l in _web.Values) l.Sort((a, b) => a.Time.CompareTo(b.Time));
+                _armedInfo = meta;
+                Playing = false;
+                Status = "재생 준비 · " + meta.Title + " 을(를) 타일 " + meta.StartFloor + "부터 시작하면 재생돼요";
+                return null;
+            }
+            catch (Exception e)
+            {
+                Main.LogError("Replay load failed", e);
+                return "리플레이를 읽을 수 없어요";
+            }
+        }
+
+        public static string Label(Info r) =>
+            (string.IsNullOrEmpty(r.Title) ? "(제목 없음)" : r.Title) + " · " + (r.Cleared ? "클리어 " + Pct(r.XAcc) : Pct(r.Progress));
+
+        private static string Pct(float v) => (Math.Round(v * 100f, 2)).ToString("0.00") + "%";
+
+        private static List<Info> _list;
+        private static float _listAt = -100f;
+
+        // Newest first; re-read at most every few seconds.
+        public static List<Info> List(bool refresh = false)
+        {
+            if (_list != null && !refresh && Time.unscaledTime - _listAt < 5f) return _list;
+            _listAt = Time.unscaledTime;
+            var list = new List<Info>();
+            try
+            {
+                if (Directory.Exists(Folder))
+                {
+                    foreach (string f in Directory.GetFiles(Folder, "*.nrp"))
+                    {
+                        try
+                        {
+                            Info i = Read(f, false, out _, out _);
+                            if (i != null) list.Add(i);
+                        }
+                        catch (Exception)
+                        {
+                            // broken file: skipped
+                        }
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Main.LogError("Replay list failed", e);
+            }
+            list.Sort((a, b) => b.Date.CompareTo(a.Date));
+            return _list = list;
+        }
+
+        public static void Delete(Info r)
+        {
+            try
+            {
+                File.Delete(r.Path);
+            }
+            catch (Exception e)
+            {
+                Main.LogError("Replay delete failed", e);
+            }
+            List(true);
+        }
+
+        // Pinned replays carry a ".pin" next to them and are never pruned.
+        public static void SetPinned(Info r, bool pinned)
+        {
+            try
+            {
+                string pin = r.Path + ".pin";
+                if (pinned) File.WriteAllText(pin, "");
+                else if (File.Exists(pin)) File.Delete(pin);
+                r.Pinned = pinned;
+            }
+            catch (Exception e)
+            {
+                Main.LogError("Replay pin failed", e);
+            }
+        }
+
+        private static void Save(Take rec)
+        {
+            try
+            {
+                for (int i = 0; i < 200 && Volatile.Read(ref rec.Pending) > 0; i++) Thread.Sleep(25);
+                Directory.CreateDirectory(Folder);
+                string name = rec.Meta.Date.ToString("yyyyMMdd_HHmmss") + "_" + Safe(rec.Meta.Title) + ".nrp";
+                string path = System.IO.Path.Combine(Folder, name);
+                List<WebFrame> frames;
+                lock (rec.Frames) frames = new List<WebFrame>(rec.Frames);
+                using (var fs = new FileStream(path, FileMode.Create, FileAccess.Write))
+                using (var w = new BinaryWriter(fs))
+                {
+                    w.Write(Magic);
+                    w.Write(Version);
+                    Info m = rec.Meta;
+                    w.Write(m.Title);
+                    w.Write(m.Artist);
+                    w.Write(m.HashKey);
+                    w.Write(m.Difficulty);
+                    w.Write(m.StartFloor);
+                    w.Write(m.Speed);
+                    w.Write(m.Date.Ticks);
+                    w.Write(m.Cleared);
+                    w.Write(m.Progress);
+                    w.Write(m.XAcc);
+                    w.Write(rec.Hits.Count);
+                    w.Write(frames.Count);
+                    foreach (Hit h in rec.Hits)
+                    {
+                        w.Write(h.Floor);
+                        w.Write(h.Angle);
+                        w.Write(h.TargetExit);
+                        w.Write(h.Turned);
+                        w.Write(h.HasTick);
+                        w.Write(h.TickDiff);
+                        w.Write(h.IsAuto);
+                        w.Write(h.RdcAuto);
+                        w.Write(h.Midspin);
+                        w.Write(h.NoFail);
+                        w.Write(h.Overload);
+                    }
+                    foreach (WebFrame f in frames)
+                    {
+                        w.Write(f.Id);
+                        w.Write(f.Time);
+                        w.Write(f.W);
+                        w.Write(f.H);
+                        w.Write(f.Deflated.Length);
+                        w.Write(f.Deflated);
+                    }
+                }
+                Prune();
+            }
+            catch (Exception e)
+            {
+                Main.LogError("Replay save failed", e);
+            }
+        }
+
+        // Keeps the newest Settings.ReplayKeep files (pinned ones are not counted and never removed).
+        private static void Prune()
+        {
+            var files = new List<FileInfo>();
+            foreach (string f in Directory.GetFiles(Folder, "*.nrp"))
+            {
+                if (!File.Exists(f + ".pin")) files.Add(new FileInfo(f));
+            }
+            files.Sort((a, b) => b.Name.CompareTo(a.Name)); // names start with the date
+            for (int i = Mathf.Max(1, Main.Settings.ReplayKeep); i < files.Count; i++)
+            {
+                try
+                {
+                    files[i].Delete();
+                }
+                catch (Exception)
+                {
+                    // in use: next time
+                }
+            }
+        }
+
+        // full: also read the hits and web frames (otherwise only the header, for the list).
+        private static Info Read(string path, bool full, out List<Hit> hits, out List<WebFrame> frames)
+        {
+            hits = new List<Hit>();
+            frames = new List<WebFrame>();
+            using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+            using (var r = new BinaryReader(fs))
+            {
+                if (r.ReadInt32() != Magic || r.ReadInt32() > Version) return null;
+                var m = new Info
+                {
+                    Path = path,
+                    Title = r.ReadString(),
+                    Artist = r.ReadString(),
+                    HashKey = r.ReadString(),
+                    Difficulty = r.ReadString(),
+                    StartFloor = r.ReadInt32(),
+                    Speed = r.ReadSingle(),
+                    Date = new DateTime(r.ReadInt64()),
+                    Cleared = r.ReadBoolean(),
+                    Progress = r.ReadSingle(),
+                    XAcc = r.ReadSingle(),
+                    Hits = r.ReadInt32(),
+                    Frames = r.ReadInt32(),
+                    Pinned = File.Exists(path + ".pin")
+                };
+                if (!full) return m;
+                for (int i = 0; i < m.Hits; i++)
+                {
+                    hits.Add(new Hit
+                    {
+                        Floor = r.ReadInt32(),
+                        Angle = r.ReadDouble(),
+                        TargetExit = r.ReadDouble(),
+                        Turned = r.ReadDouble(),
+                        HasTick = r.ReadBoolean(),
+                        TickDiff = r.ReadDouble(),
+                        IsAuto = r.ReadBoolean(),
+                        RdcAuto = r.ReadBoolean(),
+                        Midspin = r.ReadBoolean(),
+                        NoFail = r.ReadBoolean(),
+                        Overload = r.ReadSingle()
+                    });
+                }
+                for (int i = 0; i < m.Frames; i++)
+                {
+                    var f = new WebFrame { Id = r.ReadString(), Time = r.ReadDouble(), W = r.ReadInt32(), H = r.ReadInt32() };
+                    f.Deflated = r.ReadBytes(r.ReadInt32());
+                    frames.Add(f);
+                }
+                return m;
+            }
+        }
+
+        private static string Safe(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return "level";
+            foreach (char c in System.IO.Path.GetInvalidFileNameChars()) s = s.Replace(c, '_');
+            return s.Length > 40 ? s.Substring(0, 40) : s;
+        }
+
+        private static byte[] Deflate(byte[] data)
+        {
+            using (var ms = new MemoryStream())
+            {
+                using (var d = new DeflateStream(ms, System.IO.Compression.CompressionLevel.Fastest, true)) d.Write(data, 0, data.Length);
+                return ms.ToArray();
+            }
+        }
+
+        public static byte[] Inflate(byte[] data, int size)
+        {
+            var output = new byte[size];
+            using (var d = new DeflateStream(new MemoryStream(data), CompressionMode.Decompress))
+            {
+                int got = 0;
+                while (got < size)
+                {
+                    int n = d.Read(output, got, size - got);
+                    if (n <= 0) break;
+                    got += n;
+                }
+            }
+            return output;
+        }
+    }
+}
