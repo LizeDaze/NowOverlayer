@@ -383,7 +383,7 @@ namespace NowOverlayer
         }
 
         public static string Label(Info r) =>
-            (string.IsNullOrEmpty(r.Title) ? "(제목 없음)" : r.Title) + " · " + (r.Cleared ? "클리어 " + Pct(r.XAcc) : Pct(r.Progress));
+            (string.IsNullOrEmpty(r.Title) ? r.Date.ToString("MM/dd HH:mm") + " 판" : r.Title) + " · " + (r.Cleared ? "클리어 " + Pct(r.XAcc) : Pct(r.Progress));
 
         private static string Pct(float v) => (Math.Round(v * 100f, 2)).ToString("0.00") + "%";
 

@@ -119,6 +119,24 @@ namespace NowOverlayer
             }));
         }
 
+        // A blurred, grey and darkened copy of a screen grab that the caller owns (the main menu's background).
+        public static Texture2D BackdropOf(Texture2D src, float brightness)
+        {
+            Blur(src);
+            var px = (Color32[])_blurPx.Clone();
+            for (int i = 0; i < px.Length; i++)
+            {
+                Color32 p = px[i];
+                var l = (byte)Mathf.Clamp((p.r * 3 + p.g * 6 + p.b) / 10 * brightness, 0f, 255f);
+                px[i] = new Color32(l, l, l, 255);
+            }
+            var t = new Texture2D(_bw, _bh, TextureFormat.RGB24, false)
+                { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+            t.SetPixels32(px);
+            t.Apply();
+            return t;
+        }
+
         // Halves the image on the GPU three times (1/8), reads it back and box-blurs it a few times.
         private static Texture2D Blur(Texture2D src)
         {
