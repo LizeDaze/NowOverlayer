@@ -17,7 +17,7 @@ namespace NowOverlayer
         private readonly RawImage _image;
         private readonly TextMeshProUGUI _status;
         private Texture2D _tex;
-        private Replay.WebFrame _shownRecorded; // the replay frame on screen, during playback
+        private bool _replaying; // showing a replay's recorded page
 
         private Process _proc;
         private Thread _reader;
@@ -124,27 +124,25 @@ namespace NowOverlayer
                 }
             }
             // during a replay the page shows what it showed back then, in time with the song
-            Replay.WebFrame rec = Replay.FrameFor(Cfg.Id);
+            Replay.WebPlayer rec = Replay.WebFor(Cfg.Id);
             if (rec != null)
             {
-                if (rec != _shownRecorded)
+                _replaying = true;
+                try
                 {
-                    _shownRecorded = rec;
-                    try
-                    {
-                        Upload(Replay.Inflate(rec.Deflated, rec.W * rec.H * 4), rec.W, rec.H);
-                    }
-                    catch (Exception e)
-                    {
-                        Main.LogError("Replay web frame failed", e);
-                    }
+                    byte[] img = rec.At(scrConductor.instance ? scrConductor.instance.songposition_minusi : 0.0, out int rw, out int rh, out bool changed);
+                    if (changed && img != null) Upload(img, rw, rh);
+                }
+                catch (Exception e)
+                {
+                    Main.LogError("Replay web frame failed", e);
                 }
             }
             else
             {
-                if (_shownRecorded != null)
+                if (_replaying)
                 {
-                    _shownRecorded = null;
+                    _replaying = false;
                     Send("reload"); // ask for a fresh live frame
                 }
                 if (frame != null)

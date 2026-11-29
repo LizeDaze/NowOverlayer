@@ -12,8 +12,8 @@ namespace NowOverlayer
     //
     // Recording: every scrPlayer.Hit of player one is stored with what decides its judgement (the planet's angle and
     // target angle, or the input tick as a time difference to the tile) plus the state around it (auto, midspin,
-    // no-fail, overload). Web page items also store each new frame they draw, deflated, with the song time. A file is
-    // written when the attempt ends in a death or a clear.
+    // no-fail, overload). Web page items also store what they draw (ReplayWeb.cs). A file is written when the
+    // attempt ends in a death or a clear.
     //
     // Keys: the keyboard is polled every frame while recording (down / up with the song time). On playback those keys
     // are pressed again for real (keybd_event, only while the game has focus), so key viewers light up and held keys
@@ -21,12 +21,12 @@ namespace NowOverlayer
     //
     // Playback: pick a replay, then start that level from the same tile. Real input is ignored; every frame the next
     // hit fires once the planet has turned as far as it had when the hit was made, with the recorded angle and tick
-    // put back first, so the game judges it exactly as before. Web page items show the recorded frames in time.
-    public static class Replay
+    // put back first, so the game judges it exactly as before. Web page items replay their pictures in time
+    // (ReplayWeb.cs).
+    public static partial class Replay
     {
         private const int Magic = 0x3150524E; // "NRP1"
-        private const int Version = 2; // 2: key events
-        private const float WebFps = 4f;     // most web frames stored per second and item
+        private const int Version = 3; // 2: key events, 3: web change frames (ReplayWeb.cs)
 
         public class Hit
         {
@@ -43,14 +43,6 @@ namespace NowOverlayer
             public double Time;
             public byte Vk;
             public bool Down;
-        }
-
-        public class WebFrame
-        {
-            public string Id;
-            public double Time;
-            public int W, H;
-            public byte[] Deflated;
         }
 
         public class Info
@@ -70,8 +62,10 @@ namespace NowOverlayer
             public readonly List<WebFrame> Frames = new List<WebFrame>();
             public readonly List<KeyEvent> Keys = new List<KeyEvent>();
             public readonly bool[] Held = new bool[256];
-            public readonly Dictionary<string, float> LastFrameAt = new Dictionary<string, float>();
-            public int Pending; // web frames still being compressed
+            public readonly Dictionary<string, WebEncoder> Encoders = new Dictionary<string, WebEncoder>();
+            public readonly Queue<WebJob> Jobs = new Queue<WebJob>();
+            public bool Encoding;
+            public int Pending; // web frames still being encoded
         }
 
         public static string Folder => System.IO.Path.Combine(Main.Mod.Path, "Replays");
@@ -84,7 +78,6 @@ namespace NowOverlayer
         private static List<KeyEvent> _keys;
         private static int _nextKey;
         private static readonly bool[] Pressed = new bool[256]; // keys this replay is holding down right now
-        private static Dictionary<string, List<WebFrame>> _web;
         private static int _next;
         private static bool _forcing;
 
@@ -205,31 +198,6 @@ namespace NowOverlayer
         {
             scrPlanet p = player.planetarySystem.chosenPlanet;
             return (p.angle - p.targetExitAngle) * (player.planetarySystem.isCW ? 1.0 : -1.0);
-        }
-
-        // A web page item drew a new frame (main thread). Kept at most WebFps per item; deflated off the main thread.
-        public static void OnWebFrame(string id, int w, int h, byte[] bgra)
-        {
-            Take rec = _rec;
-            if (rec == null || !Main.Settings.ReplayWeb || string.IsNullOrEmpty(id)) return;
-            float now = Time.unscaledTime;
-            if (rec.LastFrameAt.TryGetValue(id, out float last) && now - last < 1f / WebFps) return;
-            rec.LastFrameAt[id] = now;
-            var f = new WebFrame { Id = id, Time = SongTime(), W = w, H = h };
-            Interlocked.Increment(ref rec.Pending);
-            ThreadPool.QueueUserWorkItem(_ =>
-            {
-                try
-                {
-                    f.Deflated = Deflate(bgra);
-                    lock (rec.Frames) rec.Frames.Add(f);
-                }
-                catch (Exception)
-                {
-                    // frame dropped
-                }
-                Interlocked.Decrement(ref rec.Pending);
-            });
         }
 
         private static double SongTime() => scrConductor.instance ? scrConductor.instance.songposition_minusi : 0.0;
@@ -365,25 +333,6 @@ namespace NowOverlayer
         // While hits are still to come the game must not mark misses on its own; the replay decides them.
         public static bool SuppressMiss => Playing && !_forcing && _hits != null && _next < _hits.Count;
 
-        // The recorded web frame for an item at the current song time, or null (not playing / nothing recorded).
-        public static WebFrame FrameFor(string id)
-        {
-            if (!Playing || _web == null || id == null || !_web.TryGetValue(id, out List<WebFrame> list) || list.Count == 0) return null;
-            double now = SongTime();
-            int lo = 0, hi = list.Count - 1, best = 0;
-            while (lo <= hi)
-            {
-                int mid = (lo + hi) / 2;
-                if (list[mid].Time <= now)
-                {
-                    best = mid;
-                    lo = mid + 1;
-                }
-                else hi = mid - 1;
-            }
-            return list[best];
-        }
-
         public static void StopPlaying(string why)
         {
             if (!Playing && _armedInfo == null) return;
@@ -412,13 +361,14 @@ namespace NowOverlayer
                 ReleaseKeys();
                 _hits = hits;
                 _keys = keys;
-                _web = new Dictionary<string, List<WebFrame>>();
+                var byId = new Dictionary<string, List<WebFrame>>();
                 foreach (WebFrame f in frames)
                 {
-                    if (!_web.TryGetValue(f.Id, out List<WebFrame> l)) _web[f.Id] = l = new List<WebFrame>();
-                    l.Add(f);
+                    if (!byId.TryGetValue(f.Id, out List<WebFrame> l)) byId[f.Id] = l = new List<WebFrame>();
+                    l.Add(f); // already in time order per item (encoded in order)
                 }
-                foreach (List<WebFrame> l in _web.Values) l.Sort((a, b) => a.Time.CompareTo(b.Time));
+                _web = new Dictionary<string, WebPlayer>();
+                foreach (KeyValuePair<string, List<WebFrame>> kv in byId) _web[kv.Key] = new WebPlayer(kv.Value);
                 _armedInfo = meta;
                 Playing = false;
                 Status = "재생 준비 · " + meta.Title + " 을(를) 타일 " + meta.StartFloor + "부터 시작하면 재생돼요";
@@ -504,7 +454,7 @@ namespace NowOverlayer
         {
             try
             {
-                for (int i = 0; i < 200 && Volatile.Read(ref rec.Pending) > 0; i++) Thread.Sleep(25);
+                for (int i = 0; i < 400 && Volatile.Read(ref rec.Pending) > 0; i++) Thread.Sleep(25);
                 Directory.CreateDirectory(Folder);
                 string name = rec.Meta.Date.ToString("yyyyMMdd_HHmmss") + "_" + Safe(rec.Meta.Title) + ".nrp";
                 string path = System.IO.Path.Combine(Folder, name);
@@ -549,6 +499,12 @@ namespace NowOverlayer
                         w.Write(f.Time);
                         w.Write(f.W);
                         w.Write(f.H);
+                        w.Write(f.Key);
+                        w.Write(f.Shift);
+                        w.Write(f.X);
+                        w.Write(f.Y);
+                        w.Write(f.RW);
+                        w.Write(f.RH);
                         w.Write(f.Deflated.Length);
                         w.Write(f.Deflated);
                     }
@@ -639,6 +595,21 @@ namespace NowOverlayer
                 for (int i = 0; i < m.Frames; i++)
                 {
                     var f = new WebFrame { Id = r.ReadString(), Time = r.ReadDouble(), W = r.ReadInt32(), H = r.ReadInt32() };
+                    if (version >= 3)
+                    {
+                        f.Key = r.ReadBoolean();
+                        f.Shift = r.ReadInt32();
+                        f.X = r.ReadInt32();
+                        f.Y = r.ReadInt32();
+                        f.RW = r.ReadInt32();
+                        f.RH = r.ReadInt32();
+                    }
+                    else
+                    {
+                        f.Key = true; // older files: every frame is a whole page
+                        f.RW = f.W;
+                        f.RH = f.H;
+                    }
                     f.Deflated = r.ReadBytes(r.ReadInt32());
                     frames.Add(f);
                 }
@@ -658,7 +629,7 @@ namespace NowOverlayer
         {
             using (var ms = new MemoryStream())
             {
-                using (var d = new DeflateStream(ms, System.IO.Compression.CompressionLevel.Fastest, true)) d.Write(data, 0, data.Length);
+                using (var d = new DeflateStream(ms, System.IO.Compression.CompressionLevel.Optimal, true)) d.Write(data, 0, data.Length);
                 return ms.ToArray();
             }
         }
