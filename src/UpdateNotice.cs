@@ -29,8 +29,9 @@ namespace NowOverlayer
         {
             if (Time.unscaledTime >= _nextCheck)
             {
-                _nextCheck = Time.unscaledTime + CheckEvery;
-                Updater.Check(false);
+                bool inLevel = Overlay.Instance && Overlay.Instance.Playing;
+                _nextCheck = Time.unscaledTime + (inLevel ? 30f : CheckEvery); // no network work mid-level
+                if (!inLevel) Updater.Check(false);
             }
 
             string state = Tag == null ? null : (Updater.Ready != null ? "ready " : "found ") + Tag;

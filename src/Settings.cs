@@ -34,6 +34,8 @@ namespace NowOverlayer
         public float ClearCardDelay = 3f;     // seconds after the clear before the result appears
         public float FailCardDelay;           // seconds after a death before the card flies in
 
+        public bool BoostPriority = true;     // game process at AboveNormal priority (Performance.cs)
+
         public bool ReplayRecord = true;      // record every attempt (saved on death / clear)
         public bool ReplayWeb = true;         // with the web page items' frames
         public int ReplayKeep = 30;           // newest replays kept (pinned ones not counted)
@@ -294,6 +296,17 @@ namespace NowOverlayer
 
             Ui.Section("기록");
             GUILayout.Label("시도 횟수 · " + PlayCount.Status, Ui.Sub);
+            GUILayout.EndVertical();
+
+            Ui.Section("성능");
+            bool boost = Ui.Switch("게임 우선순위 높이기", BoostPriority, "다른 프로그램보다 게임에 CPU를 먼저 줘서 프레임이 덜 흔들려요 (보통보다 한 단계 위)");
+            if (boost != BoostPriority)
+            {
+                BoostPriority = boost;
+                Performance.Apply();
+                Save(Main.Mod);
+            }
+            GUILayout.Label("오버레이는 화면 주사율 이상으로 다시 그리지 않고, 안 보이는 채팅창은 1분 뒤 꺼지고, 플레이 중엔 업데이트 확인을 쉬어요.", Ui.Sub);
             GUILayout.EndVertical();
 
             Ui.Section("업데이트");

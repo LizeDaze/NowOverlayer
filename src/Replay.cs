@@ -204,7 +204,8 @@ namespace NowOverlayer
 
         // ---- keys ----
 
-        [DllImport("user32.dll")] private static extern short GetAsyncKeyState(int vk);
+        [DllImport("user32.dll")] private static extern bool GetKeyboardState(byte[] state);
+        private static readonly byte[] KeyState = new byte[256];
         [DllImport("user32.dll")] private static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
         [DllImport("user32.dll")] private static extern uint MapVirtualKey(uint code, uint mapType);
 
@@ -217,12 +218,12 @@ namespace NowOverlayer
 
         private static void RecordKeys(Take rec)
         {
-            if (!Application.isFocused) return;
+            if (!Application.isFocused || !GetKeyboardState(KeyState)) return; // the game window's key state, all at once
             double now = SongTime();
             for (int vk = 8; vk < 255; vk++)
             {
                 if (Skipped(vk)) continue;
-                bool down = (GetAsyncKeyState(vk) & 0x8000) != 0;
+                bool down = (KeyState[vk] & 0x80) != 0;
                 if (down == rec.Held[vk]) continue;
                 rec.Held[vk] = down;
                 rec.Keys.Add(new KeyEvent { Time = now, Vk = (byte)vk, Down = down });

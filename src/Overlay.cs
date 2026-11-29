@@ -14,6 +14,7 @@ namespace NowOverlayer
         public static Overlay Instance;
 
         private const float RefreshInterval = 0.1f;
+        private const float MinRenderGap = 1f / 240f; // hits redraw at most this often (no screen shows more)
 
         public TMP_FontAsset Font;
         public Material ShadowMaterial;
@@ -545,7 +546,7 @@ namespace NowOverlayer
             Replay.OnAttemptEnd(true, 1f, d != null ? d.XAcc : 0f);
         }
 
-        private float _discordGather;
+        private float _discordGather, _lastRender = -1f;
         private string _hashKey, _title = "", _artist = "";
         private int _maxCombo;
         private float _playStart;
@@ -676,9 +677,11 @@ namespace NowOverlayer
             if (!content) return;
 
             _refreshTimer -= dt;
-            if (_dirty || _refreshTimer <= 0f)
+            bool due = _refreshTimer <= 0f || (_dirty && Time.unscaledTime - _lastRender >= MinRenderGap);
+            if (due)
             {
                 _refreshTimer = RefreshInterval;
+                _lastRender = Time.unscaledTime;
                 _dirty = false;
                 Snapshot s;
                 if (_shown && Gather())

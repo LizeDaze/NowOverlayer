@@ -2,7 +2,7 @@
   "Id": "NowOverlayer",
   "DisplayName": "NowOverlayer",
   "Author": "claude",
-  "Version": "1.28.2",
+  "Version": "1.29.0",
   "AssemblyName": "NowOverlayer.dll",
   "EntryMethod": "NowOverlayer.Main.Load"
 }

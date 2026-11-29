@@ -234,7 +234,7 @@ namespace NowOverlayer
                     Ui.DrawRect(frame, Ui.Hex("2A2A33"));
                     Ui.DrawRect(new Rect(frame.x, frame.y, frame.width, 14f), Ui.Hex("3A3A44"));
                     for (int k = 0; k < 3; k++) Ui.DrawRect(new Rect(frame.x + 6f + k * 9f, frame.y + 4f, 6f, 6f), Ui.Hex("8E8E9A"));
-                    GUI.Label(new Rect(frame.x, frame.y + 14f, frame.width, frame.height - 14f), "웹페이지", Ui.Preview);
+                    GUI.Label(new Rect(frame.x, frame.y + 14f, frame.width, frame.height - 14f), "채팅창", Ui.Preview);
                     break;
                 }
                 default:
@@ -1235,7 +1235,7 @@ namespace NowOverlayer
 
             if (c.Type == ElementType.Web)
             {
-                Ui.Section("웹페이지");
+                Ui.Section("채팅창");
                 changed |= DrawWeb(c, v);
                 GUILayout.EndVertical();
             }
@@ -1509,18 +1509,35 @@ namespace NowOverlayer
         private bool DrawWeb(ElementConfig c, ElementView v)
         {
             bool changed = false;
-            GUILayout.Label("주소", Ui.Body);
             if (_urlFor != c.Id)
             {
                 _urlFor = c.Id;
                 _urlDraft = c.Url ?? "";
             }
+            // weflab: the streamer's own chat link, copied from weflab's chat settings
+            GUILayout.Label("weflab 채팅창 연결", Ui.Body);
+            GUILayout.Label("1. 아래 버튼으로 위플랩 채팅 설정을 열고 로그인해요\n2. 채팅창 주소(링크)를 복사해요\n3. [링크 붙여넣기]를 누르면 바로 연결돼요", Ui.Sub);
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("위플랩 채팅 설정 열기", Ui.Secondary)) Application.OpenURL(WebView.WeflabChatSettings);
+            if (GUILayout.Button("링크 붙여넣기", Ui.Primary))
+            {
+                string u = WebView.NormalizeUrl(GUIUtility.systemCopyBuffer);
+                if (u.Length > 0)
+                {
+                    _urlDraft = u;
+                    c.Url = u;
+                    (v as WebView)?.Reload();
+                    changed = true;
+                }
+            }
+            GUILayout.EndHorizontal();
+            Ui.Divider();
+            GUILayout.Label("주소 (다른 방송 위젯도 돼요)", Ui.Body);
             _urlDraft = GUILayout.TextField(_urlDraft, Ui.Field, GUILayout.MinWidth(0f));
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("불러오기", Ui.Primary))
             {
-                string u = _urlDraft.Trim();
-                if (u.Length > 0 && !u.Contains("://")) u = "https://" + u;
+                string u = WebView.NormalizeUrl(_urlDraft);
                 _urlDraft = u;
                 c.Url = u;
                 (v as WebView)?.Reload();
@@ -1528,7 +1545,7 @@ namespace NowOverlayer
             }
             if (GUILayout.Button("새로고침", Ui.Ghost)) (v as WebView)?.Reload();
             GUILayout.EndHorizontal();
-            GUILayout.Label("채팅창·후원 알림 같은 방송 위젯 주소를 넣으면 돼요. 화면에 보이기만 하고 클릭은 안 돼요.", Ui.Sub);
+            GUILayout.Label("화면에 보이기만 하고 클릭은 안 돼요.", Ui.Sub);
 
             float fps = Ui.Slider("갱신 횟수 (초당)", c.Fps, 1f, 30f, "0");
             if (Mathf.Abs(fps - c.Fps) > 0.5f)

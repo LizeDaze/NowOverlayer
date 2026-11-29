@@ -695,7 +695,7 @@ namespace NowOverlayer
             bool changed = false;
             Ui.Section("녹화");
             bool rec = Ui.Switch("판마다 자동 녹화", ReplayRecord, "죽거나 클리어하면 리플레이 파일로 저장돼요 (오토 플레이 판은 빼고)");
-            bool web = Ui.Switch("웹페이지 항목도 같이 녹화", ReplayWeb, "채팅창 같은 웹페이지 화면을 초당 4장까지 같이 저장해요. 파일이 커질 수 있어요");
+            bool web = Ui.Switch("채팅창도 같이 녹화", ReplayWeb, "채팅창 화면을 초당 30장까지, 바뀐 부분만 같이 저장해요");
             if (rec != ReplayRecord || web != ReplayWeb)
             {
                 ReplayRecord = rec;

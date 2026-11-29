@@ -18,6 +18,8 @@ namespace NowOverlayer
         private readonly TextMeshProUGUI _status;
         private Texture2D _tex;
         private bool _replaying; // showing a replay's recorded page
+        private float _unwantedSince = -1f;
+        private const float QuitAfter = 60f; // seconds out of sight before the helper process is closed
 
         private Process _proc;
         private Thread _reader;
@@ -51,13 +53,25 @@ namespace NowOverlayer
             _status.alignment = TextAlignmentOptions.Center;
             _status.textWrappingMode = TextWrappingModes.Normal;
             _status.color = new Color(1f, 1f, 1f, 0.7f);
-            _status.text = "웹페이지 불러오는 중…";
+            _status.text = "채팅창 불러오는 중…";
         }
 
         // ImageConversion is looked up at runtime: its module targets netstandard 2.1, which net48 can't reference.
         private static readonly System.Reflection.MethodInfo LoadImageMethod =
             Type.GetType("UnityEngine.ImageConversion, UnityEngine.ImageConversionModule")
                 ?.GetMethod("LoadImage", new[] { typeof(Texture2D), typeof(byte[]), typeof(bool) });
+
+        public const string WeflabChatSettings = "https://weflab.com/chat";
+
+        // A pasted link or weflab key into a URL: "abc123" -> https://weflab.com/page/abc123, "weflab.com/..." -> https://...
+        public static string NormalizeUrl(string raw)
+        {
+            string u = (raw ?? "").Trim();
+            if (u.Length == 0) return "";
+            if (u.Contains("://")) return u;
+            if (u.IndexOf('.') < 0 && u.IndexOf('/') < 0 && u.IndexOf(' ') < 0) return "https://weflab.com/page/" + u;
+            return "https://" + u;
+        }
 
         public static bool LoadImageBytes(Texture2D tex, byte[] data) =>
             LoadImageMethod != null && (bool)LoadImageMethod.Invoke(null, new object[] { tex, data, false });
@@ -105,6 +119,18 @@ namespace NowOverlayer
         {
             bool want = Cfg.Visible && Overlay.Instance && Overlay.Instance.IsVisible && !string.IsNullOrEmpty(Cfg.Url);
             if (want && !_failed && (_proc == null || _proc.HasExited)) Start();
+            // out of sight for a while (menus, overlay hidden): close the browser process instead of keeping it paused
+            if (want) _unwantedSince = -1f;
+            else if (_proc != null)
+            {
+                if (_unwantedSince < 0f) _unwantedSince = Time.unscaledTime;
+                else if (Time.unscaledTime - _unwantedSince > QuitAfter)
+                {
+                    Dispose();
+                    _gotFrame = false;
+                    _unwantedSince = -1f;
+                }
+            }
             if (_proc != null && !_proc.HasExited && want == _paused)
             {
                 _paused = !want;
@@ -152,8 +178,9 @@ namespace NowOverlayer
                 }
             }
 
-            string status = _failed ? "웹페이지를 불러오지 못했어요\n" + _error
-                : !_gotFrame ? "웹페이지 불러오는 중…" : "";
+            string status = string.IsNullOrEmpty(Cfg.Url) ? "채팅창 주소가 비어 있어요\n화면 편집 → 채팅창에서 weflab 링크를 넣어 주세요"
+                : _failed ? "채팅창을 불러오지 못했어요\n" + _error
+                : !_gotFrame ? "채팅창 불러오는 중…" : "";
             if (_status.text != status) _status.text = status;
             if (!_gotFrame) _image.color = new Color(1f, 1f, 1f, 0f);
         }

@@ -94,7 +94,7 @@ namespace NowOverlayer
                 case ElementType.TileInfo: return "타일 번호";
                 case ElementType.Checkpoint: return "체크포인트";
                 case ElementType.CustomText: return "사용자 텍스트";
-                case ElementType.Web: return "웹페이지";
+                case ElementType.Web: return "채팅창";
                 case ElementType.MapBest: return "맵 최고 정확도";
                 case ElementType.FirstClear: return "첫 클리어";
                 case ElementType.Image: return "이미지 · GIF";
@@ -116,7 +116,7 @@ namespace NowOverlayer
                 case ElementType.TileInfo: return "현재 타일 / 전체 타일";
                 case ElementType.Checkpoint: return "체크포인트 사용 횟수";
                 case ElementType.CustomText: return "{토큰}을 넣어 직접 만드는 문구";
-                case ElementType.Web: return "채팅·알림 위젯 같은 웹 주소를 화면에 표시";
+                case ElementType.Web: return "weflab 채팅창 · 후원 알림 같은 방송 위젯을 화면에 표시";
                 case ElementType.MapBest: return "처음부터 깬 판 중 가장 높은 절대정확도";
                 case ElementType.FirstClear: return "이 맵을 처음 깬 날짜와 클리어 횟수";
                 case ElementType.Image: return "PNG·JPG·GIF를 화면에 표시 (움직이는 GIF도 돼요)";
@@ -159,9 +159,9 @@ namespace NowOverlayer
                     c.Height = 0f;
                     break;
                 case ElementType.Web:
-                    c.Url = "https://www.google.com";
-                    c.Width = 480f;
-                    c.Height = 270f;
+                    c.Url = ""; // the streamer's own weflab link goes here (화면 편집 → 채팅창)
+                    c.Width = 400f;
+                    c.Height = 600f;
                     break;
             }
             return c;
