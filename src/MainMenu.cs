@@ -20,6 +20,10 @@ namespace NowOverlayer
         private static MainMenu _instance;
         private const float SettleTime = 1f; // the main menu is still fading in from black right after the scene loads
 
+        // Layout from the user's UI Studio design (1920x1080 studio pixels / 1.25 = canvas units, from the centre).
+        private static readonly Vector2 HeadPos = new Vector2(-35.2f, 161.6f);
+        private const float HeadScale = 1.52f;
+
         private float _openWhen = -1f;
         private bool _dismissed;
         private Icon _icon;
@@ -38,7 +42,8 @@ namespace NowOverlayer
 
         private void BuildLayout()
         {
-            _head = Place(ElementView.NewRect("Head", Root), 0.5f, 0.5f, new Vector2(0f, 250f), 700f, 90f);
+            _head = Place(ElementView.NewRect("Head", Root), 0.5f, 0.5f, HeadPos, 700f, 90f);
+            _head.localScale = Vector3.one * HeadScale;
             _icon = new Icon(_head, 0.5f, 0.5f, new Vector2(-250f, 0f), 80f);
             TextMeshProUGUI name = Text(_head, "Name", "<color=#FF4757>ADOFAI</color>OVERLAYER", 46f, Color.white, TextAlignmentOptions.MidlineLeft, true);
             Place(name.rectTransform, 0.5f, 0.5f, new Vector2(70f, 0f), 560f, 70f);
@@ -47,8 +52,8 @@ namespace NowOverlayer
             string[] labels = { "공식 레벨", "커스텀 레벨", "레벨 에디터" };
             Action[] acts = { () => ShowList(null), () => Travel(Portal.CustomLevelsScene), () => Travel(Portal.EditorScene) };
             for (int i = 0; i < labels.Length; i++)
-                AddButton(_column, labels[i], 0.5f, 0.5f, new Vector2(0f, 130f - i * 70f), 420f, 58f, 0.15f + i * 0.06f, acts[i]);
-            _continueLabel = AddButton(_column, "계속하기", 0.5f, 0.5f, new Vector2(0f, 130f - 3 * 70f), 420f, 58f, 0.33f,
+                AddButton(_column, labels[i], 0.5f, 0.5f, new Vector2(0f, 57.6f - i * 57.6f), 420f, 57.6f, 0.15f + i * 0.06f, acts[i]);
+            _continueLabel = AddButton(_column, "계속하기", 0.5f, 0.5f, new Vector2(0f, 57.6f - 3 * 57.6f), 420f, 57.6f, 0.33f,
                 () => Travel(Portal.LastLevelPlayed), true).Label;
 
             // top right
@@ -69,10 +74,10 @@ namespace NowOverlayer
             // bottom
             Button quit = AddButton(Root, "게임 종료", 0.5f, 0f, new Vector2(0f, 96f), 220f, 46f, 0.45f, () => CloseScreen(Application.Quit), false, 17f);
             quit.Label.color = AccentA;
-            AddButton(Root, "원래 메인 화면  (Esc)", 0f, 0f, new Vector2(144f, 46f), 236f, 38f, 0.5f, Dismiss, false, 14f);
-            TextMeshProUGUI version = Text(Root, "Version", Brand.Name + " " + Main.Mod.Info.Version + "  ·  Enter 계속하기", 14f,
+            AddButton(Root, "원래 메인 화면  (Esc)", 0.5f, 0.5f, new Vector2(0f, -290.4f), 220f, 44.8f, 0.5f, Dismiss, false, 15.8f);
+            TextMeshProUGUI version = Text(Root, "Version", Brand.Name + " " + Main.Mod.Info.Version + "  ·  Enter 계속하기", 12.6f,
                 new Color(1f, 1f, 1f, 0.6f), TextAlignmentOptions.Center);
-            Place(version.rectTransform, 0.5f, 0f, new Vector2(0f, 46f), 600f, 24f);
+            Place(version.rectTransform, 0.5f, 0.5f, new Vector2(0f, -386.4f), 600f, 22.4f);
 
             // the official level list (hidden until opened)
             _list = Stretched("List");
@@ -95,17 +100,18 @@ namespace NowOverlayer
 
         // ---- recent replays (bottom right) ----
 
+        private const float RecentW = 222.4f;
         private RectTransform _recent;
         private readonly List<Button> _recentButtons = new List<Button>();
 
         private void BuildRecent()
         {
-            _recent = Place(ElementView.NewRect("Recent", Root), 1f, 0f, new Vector2(-195f, 125f), 340f, 200f);
+            _recent = Place(ElementView.NewRect("Recent", Root), 0.5f, 0.5f, new Vector2(649.6f, -288f), RecentW, 249.6f);
             RectTransform card = ElementView.NewRect("Card", _recent);
             Stretch(card);
             Glass(card);
             TextMeshProUGUI title = Text(_recent, "Title", "최근 리플레이", 16f, Color.white, TextAlignmentOptions.MidlineLeft, true);
-            Place(title.rectTransform, 0.5f, 1f, new Vector2(0f, -26f), 300f, 28f);
+            Place(title.rectTransform, 0.5f, 1f, new Vector2(0f, -26f), RecentW - 28f, 28f);
         }
 
         private void FillRecent()
@@ -121,7 +127,7 @@ namespace NowOverlayer
             for (int i = 0; i < Mathf.Min(3, list.Count); i++)
             {
                 Replay.Info r = list[i];
-                Button b = AddButton(_recent, Replay.Label(r), 0.5f, 1f, new Vector2(0f, -70f - i * 44f), 316f, 38f, 0.55f + i * 0.05f, () =>
+                Button b = AddButton(_recent, Replay.Label(r), 0.5f, 1f, new Vector2(0f, -70f - i * 50f), RecentW - 24f, 42f, 0.55f + i * 0.05f, () =>
                 {
                     string err = Replay.Arm(r);
                     Overlay.Instance?.ShowToast(err ?? "레벨을 시작하면 재생돼요 · " + r.Title);
@@ -260,7 +266,7 @@ namespace NowOverlayer
         protected override void Animate(float t, float alpha)
         {
             _icon.Tick(Time.unscaledTime);
-            _head.anchoredPosition = new Vector2(0f, 250f - 30f * (1f - Brand.Spring(t - 0.05f, 1.5f, 8f)));
+            _head.anchoredPosition = HeadPos + new Vector2(0f, -30f * (1f - Brand.Spring(t - 0.05f, 1.5f, 8f)));
             float lu = Brand.OutCubic((Time.unscaledTime - _listAt) / 0.3f);
             _list.anchoredPosition = new Vector2(30f * (1f - lu), 0f);
             _column.anchoredPosition = new Vector2(-30f * (1f - lu), 0f);
