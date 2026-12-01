@@ -50,8 +50,7 @@ namespace NowOverlayer
             go.AddComponent<OverlayEditor>();
             go.AddComponent<UpdateNotice>();
             go.AddComponent<ClientMenu>();
-            go.AddComponent<MainMenu>();
-            go.AddComponent<PauseScreen>();
+            go.AddComponent<QuickMenu>();
             Instance.Build();
         }
 

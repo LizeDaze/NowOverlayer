@@ -145,20 +145,6 @@ namespace NowOverlayer
             }
         }
 
-        // ---- client-style pause menu (PauseScreen.cs) ----
-
-        [HarmonyPatch(typeof(PauseMenu), "Show")]
-        private static class GamePause
-        {
-            private static bool Prefix(PauseMenu.Submenu submenu) => !PauseScreen.TakeOver(submenu);
-        }
-
-        [HarmonyPatch(typeof(PauseMenu), "Hide")]
-        private static class GamePauseHide
-        {
-            private static void Postfix() => PauseScreen.GameHid();
-        }
-
         // ---- replays (Replay.cs) ----
 
         // Records player one's hits; during playback lets only the replay's own hits through.

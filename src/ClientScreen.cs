@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace NowOverlayer
 {
-    // Base for the full-screen client screens (main menu, pause): a canvas of their own above everything, with text in
+    // Base for the client screens (QuickMenu): a canvas of their own above everything, with text in
     // Gmarket Sans (TMP; IMGUI cannot draw a font loaded from a file), liquid-glass buttons and cards (Glass), the screen
     // grabbed, blurred and greyed as the backdrop, and the shared motion (fade, slow zoom, buttons rising one by one,
     // hover lift). Buttons are hit-tested by hand, so no EventSystem is needed. Size follows Settings.ClientScale.
@@ -46,6 +46,11 @@ namespace NowOverlayer
 
         protected float T => Time.unscaledTime - OpenAt;
 
+        // false: the game stays visible behind the dim instead of a blurred grey copy of it.
+        protected virtual bool GrabBackdrop => true;
+
+        protected virtual float DimAlpha => 0.38f;
+
         // ---- building ----
 
         protected void BuildCanvas(string name, int order)
@@ -64,7 +69,7 @@ namespace NowOverlayer
             _backdrop = ElementView.NewRect("Backdrop", Root).gameObject.AddComponent<RawImage>();
             _backdrop.raycastTarget = false;
             Stretch(_backdrop.rectTransform);
-            Image dim = Rect(Root, "Dim", new Color(0f, 0f, 0f, 0.38f), false);
+            Image dim = Rect(Root, "Dim", new Color(0f, 0f, 0f, DimAlpha), false);
             Stretch(dim.rectTransform);
             go.SetActive(false);
         }
@@ -227,7 +232,8 @@ namespace NowOverlayer
             Root.gameObject.SetActive(true);
             _group.alpha = 0f;
             Overlay o = Overlay.Instance;
-            if (!o)
+            _backdrop.enabled = GrabBackdrop;
+            if (!o || !GrabBackdrop)
             {
                 ShotReady(null);
                 return;
@@ -254,6 +260,7 @@ namespace NowOverlayer
             _shot = bg;
             _backdrop.texture = bg;
             _backdrop.color = bg ? Color.white : new Color(0.05f, 0.05f, 0.07f, 1f);
+            if (!GrabBackdrop) _backdrop.enabled = false;
             _waitingShot = false;
             OpenAt = Time.unscaledTime;
         }

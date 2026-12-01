@@ -35,10 +35,9 @@ namespace NowOverlayer
         public float FailCardDelay;           // seconds after a death before the card flies in
 
         public bool BoostPriority = true;     // game process at AboveNormal priority (Performance.cs)
-        public bool StartScreen = true;       // the compact menu in place of the game's main menu (MainMenu.cs)
-        public bool HideUmmOnStart = true;    // UMM's window stays shut at launch (MainMenu.QuietUmm)
-        public bool ClientPause = true;       // the client-style pause menu in place of the game's (PauseScreen.cs)
-        public float ClientScale = 1f;        // size of the client screens and menu
+        public bool HideUmmOnStart = true;    // UMM's window stays shut at launch (QuickMenu.QuietUmm)
+        public float ClientScale = 1f;        // size of the quick menu (QuickMenu.cs)
+        public Hotkey HkQuick = new Hotkey(KeyCode.N, true, true); // quick menu (QuickMenu.cs)
         public Hotkey HkMenu = new Hotkey(KeyCode.M, true, true); // client menu (ClientMenu.cs)
 
         public bool ReplayRecord = true;      // record every attempt (saved on death / clear)
@@ -80,7 +79,7 @@ namespace NowOverlayer
         public ObsAction ObsOnDeath = new ObsAction { Record = 2, Delay = 1f };
 
         public Hotkey HkToggle = new Hotkey(KeyCode.O, true, true);
-        public Hotkey HkEditor = new Hotkey(KeyCode.N, true, true);
+        public Hotkey HkEditor = new Hotkey(KeyCode.E, true, true);
         public Hotkey HkNextPreset = new Hotkey(KeyCode.RightArrow, true, true);
         public Hotkey HkPrevPreset = new Hotkey(KeyCode.LeftArrow, true, true);
         public Hotkey HkCloseResult = new Hotkey();
@@ -92,7 +91,7 @@ namespace NowOverlayer
         public bool DiscordReplaceGame = true; // stop the game's own Discord presence while ours is on
 
         public int LayoutVersion;
-        private const int CurrentLayout = 4;
+        private const int CurrentLayout = 5;
 
         private static int _tab;
 
@@ -105,6 +104,9 @@ namespace NowOverlayer
             if (s.LayoutVersion < 2) s.TightenStatusLines();
             if (s.LayoutVersion < 3) s.RecordByDefault();
             if (s.LayoutVersion < 4 && s.ObsOnClear.Record == 2) s.ObsOnClear.Record = 0; // 1.9.5: keep the clear on tape until Esc
+            // 1.38: Ctrl+Shift+N opens the quick menu, so the screen editor moves from there to Ctrl+Shift+E
+            if (s.LayoutVersion < 5 && s.HkEditor != null && s.HkEditor.Key == KeyCode.N && s.HkEditor.Ctrl && s.HkEditor.Shift && !s.HkEditor.Alt)
+                s.HkEditor = new Hotkey(KeyCode.E, true, true);
             s.LayoutVersion = CurrentLayout;
             return s;
         }
@@ -336,16 +338,13 @@ namespace NowOverlayer
             GUILayout.Label("시도 횟수 · " + PlayCount.Status, Ui.Sub);
             GUILayout.EndVertical();
 
-            Ui.Section("메인 화면");
-            bool start = Ui.Switch("메인 화면 대신 간단 메뉴", StartScreen, "메인 화면 왼쪽에 계속하기 · 공식 레벨 · 커스텀 레벨 · 에디터 · 보정 메뉴를 띄워요");
-            bool pause = Ui.Switch("일시정지 메뉴도 바꾸기", ClientPause, "Esc를 누르면 같은 스타일의 일시정지 메뉴가 떠요");
+            Ui.Section("빠른 메뉴");
+            GUILayout.Label(HkQuick.Label() + " 로 열어요 (단축키 탭에서 바꿀 수 있어요)", Ui.Sub);
             bool umm = Ui.Switch("게임 켤 때 UMM 창 안 띄우기", HideUmmOnStart, "Ctrl+F10이나 메뉴의 [모드 창]으로는 그대로 열려요");
             float menuSize = Ui.Slider("메뉴 크기", ClientScale, 0.7f, 1.4f);
-            if (start != StartScreen || umm != HideUmmOnStart || pause != ClientPause || Mathf.Abs(menuSize - ClientScale) > 0.004f)
+            if (umm != HideUmmOnStart || Mathf.Abs(menuSize - ClientScale) > 0.004f)
             {
-                StartScreen = start;
                 HideUmmOnStart = umm;
-                ClientPause = pause;
                 ClientScale = Mathf.Round(menuSize * 100f) / 100f;
                 Save(Main.Mod);
             }

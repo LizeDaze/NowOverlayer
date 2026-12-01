@@ -61,7 +61,7 @@ namespace NowOverlayer
 
         private static int _releaseFrame = -1;
 
-        public static bool Blocking => OverlayEditor.Active || OverlayEditor.Opening || ClientMenu.Active || MainMenu.Active ||
+        public static bool Blocking => OverlayEditor.Active || OverlayEditor.Opening || ClientMenu.Active || QuickMenu.Active ||
                                        Time.frameCount <= _releaseFrame;
 
         // ---- pause ----
