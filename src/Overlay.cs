@@ -295,7 +295,7 @@ namespace NowOverlayer
 
         public void MarkDirty() => _dirty = true;
 
-        public static string BuiltInFont => Path.Combine(Main.Mod.Path, "Font", "Gmarket Sans Medium.ttf");
+        public static string BuiltInFont => Path.Combine(Main.Mod.Path, "Font", "Maplestory Bold.ttf");
 
         private static TMP_FontAsset CreateFont(string path)
         {
@@ -313,7 +313,7 @@ namespace NowOverlayer
             }
         }
 
-        // Switches every overlay text to the font file at path ("" = built-in Gmarket Sans Medium). Returns false if it can't load.
+        // Switches every overlay text to the font file at path ("" = built-in Maplestory). Returns false if it can't load.
         public bool SetFont(string path)
         {
             TMP_FontAsset f = CreateFont(string.IsNullOrEmpty(path) ? BuiltInFont : path);

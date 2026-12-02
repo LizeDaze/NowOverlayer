@@ -69,7 +69,7 @@ namespace NowOverlayer
             }
             GUILayout.EndVertical();
 
-            Step(4, Loc.T("글꼴"), Loc.T("지금: ") + (string.IsNullOrEmpty(FontPath) ? Loc.T("기본 (Gmarket Sans Medium)") : Path.GetFileNameWithoutExtension(FontPath)));
+            Step(4, Loc.T("글꼴"), Loc.T("지금: ") + (string.IsNullOrEmpty(FontPath) ? Loc.T("기본 (Maplestory Bold)") : Path.GetFileNameWithoutExtension(FontPath)));
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(Loc.T("글꼴 바꾸러 가기"), Ui.Secondary, GUILayout.Height(34)))
             {

@@ -6,16 +6,16 @@ namespace NowOverlayer
     // IMGUI kit, glassmorphism: translucent white cards with a light hairline over a darkened frosted backdrop,
     // a numbered side rail, red accent with a soft glow, filled slider tracks and value chips. Fills stay light enough
     // to read as glass but text sits on a dark enough base to stay readable.
-    // Text uses the skin's default font: in Unity 6 IMGUI a font from CreateDynamicFontFromOSFont drew no text
-    // (every label repeated the last string UMM drew, "Options").
+    // Text is Gmarket Sans Medium, registered with IMGUI's text engine by ImguiFont (a font from
+    // CreateDynamicFontFromOSFont drew no text in Unity 6); if that fails the skin's default font stays.
     public static class Ui
     {
         public static readonly Color PageColor = Hex("0C0C11");
         public static readonly Color CardColor = Hex("15151C");
         public static readonly Color CardStroke = Hex("24242E");
         public static readonly Color TextColor = Hex("EDEDF2");
-        public static readonly Color SubColor = Hex("8A8A99");
-        public static readonly Color FaintColor = Hex("55556A");
+        public static readonly Color SubColor = Hex("A6A6B6");
+        public static readonly Color FaintColor = Hex("70708A");
         public static readonly Color Accent = Hex("FF4757");
         public static readonly Color AccentDark = Hex("E0303F");
         public static readonly Color AccentSoft = Hex("2C151A");
@@ -139,15 +139,16 @@ namespace NowOverlayer
 
         public static void Init()
         {
+            ImguiFont.Get(); // keeps the font registered (Unity can recreate its text settings)
             if (Page != null && Page.normal.background) return;
 
             White = Solid(Color.white);
             Dot = Circle(Color.white, 16, Color.white, false);
 
             Page = Stroke(new Color(0.047f, 0.047f, 0.067f, 0.9f), new Color(1f, 1f, 1f, 0.12f), 18, new RectOffset(16, 16, 16, 16));
-            Window = Stroke(new Color(0.047f, 0.047f, 0.067f, 0.9f), new Color(1f, 1f, 1f, 0.12f), 18, new RectOffset(0, 0, 0, 0));
-            Card = Stroke(new Color(1f, 1f, 1f, 0.055f), new Color(1f, 1f, 1f, 0.13f), 14, new RectOffset(18, 18, 14, 14));
-            Card.margin = new RectOffset(0, 0, 0, 8);
+            Window = Stroke(new Color(0.055f, 0.055f, 0.075f, 0.96f), new Color(1f, 1f, 1f, 0.12f), 18, new RectOffset(0, 0, 0, 0));
+            Card = Stroke(new Color(1f, 1f, 1f, 0.055f), new Color(1f, 1f, 1f, 0.13f), 12, new RectOffset(14, 14, 10, 10));
+            Card.margin = new RectOffset(0, 0, 0, 6);
 
             Title = Text(20, TextColor, FontStyle.Bold);
             H2 = Text(15, TextColor, FontStyle.Bold);
@@ -173,7 +174,7 @@ namespace NowOverlayer
             Field.hover.background = RoundStroke(new Color(0f, 0f, 0f, 0.34f), new Color(1f, 1f, 1f, 0.22f), 9);
             Area = new GUIStyle(Field) { wordWrap = true };
 
-            Row = Box(new Color(0, 0, 0, 0), 10, new RectOffset(10, 10, 9, 9));
+            Row = Box(new Color(0, 0, 0, 0), 10, new RectOffset(10, 10, 6, 6));
             Row.fontSize = 14;
             Row.richText = true;
             Row.alignment = TextAnchor.MiddleLeft;
@@ -235,6 +236,11 @@ namespace NowOverlayer
 
             Fab = Gradient(Hex("FF5A69"), Hex("E8344A"), Hex("FF6E7B"), Color.white, 30, 28);
             Fab.padding = new RectOffset(0, 0, 0, 4);
+
+            var all = new System.Collections.Generic.List<GUIStyle>();
+            foreach (var f in typeof(Ui).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static))
+                if (f.FieldType == typeof(GUIStyle)) all.Add(f.GetValue(null) as GUIStyle);
+            ImguiFont.Apply(all);
         }
 
         private static void InitLayout()
