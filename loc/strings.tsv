@@ -378,7 +378,7 @@ Ctrl+F10이나 메뉴의 [모드 창]으로는 그대로 열려요	Ctrl+F10 or t
 기본	Default	基本
 오버레이 전체 크기예요.	The overall overlay size.	オーバーレイ全体のサイズです。
 지금: 	Now: 	現在: 
-기본 (Maplestory Bold)	Default (Maplestory Bold)	基本 (Maplestory Bold)
+기본 (Gmarket Sans Medium)	Default (Gmarket Sans Medium)	基本 (Gmarket Sans Medium)
 글꼴 바꾸러 가기	Change the font	フォントを変えに行く
 기본으로	Reset to default	基本に戻す
 위치 옮기기	Move things	位置を動かす
@@ -461,7 +461,7 @@ ttf 나 otf 파일만 쓸 수 있어요.	Only ttf or otf files work.	ttf か otf
 경로 모양이 올바르지 않아요.	That path doesn't look right.	パスの形式が正しくありません。
 파일이 없어요: 	File not found: 	ファイルがありません: 
 전체 글꼴	Global font	全体フォント
-기본 · Maplestory Bold	Default · Maplestory Bold	基本 · Maplestory Bold
+기본 · Gmarket Sans Medium	Default · Gmarket Sans Medium	基本 · Gmarket Sans Medium
 아래 목록에서 고르면 게임 화면에 바로 적용돼서 미리 볼 수 있어요. 글꼴에 없는 글자는 게임 기본 글꼴로 나와요.	Pick from the list below and it's applied to the game screen right away so you can preview it. Characters the font lacks use the game's default font.	下の一覧から選ぶとゲーム画面にすぐ適用されてプレビューできます。フォントにない文字はゲームの基本フォントで表示されます。
 고를 때 모든 항목에 적용	Apply to every item when picking	選ぶときにすべての項目へ適用
 화면 편집에서 글꼴을 따로 정한 항목까지 이 글꼴로 바꿔요	Also switches items that have their own font in Edit screen	画面編集でフォントを個別に決めた項目もこのフォントにします

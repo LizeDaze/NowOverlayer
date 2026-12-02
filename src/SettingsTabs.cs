@@ -458,7 +458,7 @@ namespace NowOverlayer
         {
             bool changed = false;
             Ui.Section(Loc.T("전체 글꼴"));
-            string current = string.IsNullOrEmpty(FontPath) ? Loc.T("기본 · Maplestory Bold") : Path.GetFileNameWithoutExtension(FontPath);
+            string current = string.IsNullOrEmpty(FontPath) ? Loc.T("기본 · Gmarket Sans Medium") : Path.GetFileNameWithoutExtension(FontPath);
             GUILayout.Label(Loc.T("지금: ") + current, Ui.H2);
             GUILayout.Label(Loc.T("아래 목록에서 고르면 게임 화면에 바로 적용돼서 미리 볼 수 있어요. 글꼴에 없는 글자는 게임 기본 글꼴로 나와요."), Ui.Sub);
             bool all = Ui.Switch(Loc.T("고를 때 모든 항목에 적용"), FontAll, Loc.T("화면 편집에서 글꼴을 따로 정한 항목까지 이 글꼴로 바꿔요"));
@@ -543,7 +543,7 @@ namespace NowOverlayer
                 _fontError = null;
                 Save(Main.Mod);
                 o.ShowPreview(4f);
-                o.ShowToast(Loc.T("글꼴 · ") + (string.IsNullOrEmpty(path) ? "Maplestory Bold" : Path.GetFileNameWithoutExtension(path)));
+                o.ShowToast(Loc.T("글꼴 · ") + (string.IsNullOrEmpty(path) ? "Gmarket Sans Medium" : Path.GetFileNameWithoutExtension(path)));
             }
             else
             {

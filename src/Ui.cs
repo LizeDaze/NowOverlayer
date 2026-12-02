@@ -3,8 +3,9 @@ using UnityEngine;
 
 namespace NowOverlayer
 {
-    // IMGUI kit, "studio console" look: near-black page, hairline-bordered cards, a numbered side rail,
-    // red accent with a soft glow, filled slider tracks and value chips.
+    // IMGUI kit, glassmorphism: translucent white cards with a light hairline over a darkened frosted backdrop,
+    // a numbered side rail, red accent with a soft glow, filled slider tracks and value chips. Fills stay light enough
+    // to read as glass but text sits on a dark enough base to stay readable.
     // Text uses the skin's default font: in Unity 6 IMGUI a font from CreateDynamicFontFromOSFont drew no text
     // (every label repeated the last string UMM drew, "Options").
     public static class Ui
@@ -143,9 +144,9 @@ namespace NowOverlayer
             White = Solid(Color.white);
             Dot = Circle(Color.white, 16, Color.white, false);
 
-            Page = Stroke(PageColor, CardStroke, 18, new RectOffset(16, 16, 16, 16));
-            Window = Stroke(PageColor, CardStroke, 18, new RectOffset(0, 0, 0, 0));
-            Card = Stroke(CardColor, CardStroke, 14, new RectOffset(18, 18, 14, 14));
+            Page = Stroke(new Color(0.047f, 0.047f, 0.067f, 0.9f), new Color(1f, 1f, 1f, 0.12f), 18, new RectOffset(16, 16, 16, 16));
+            Window = Stroke(new Color(0.047f, 0.047f, 0.067f, 0.9f), new Color(1f, 1f, 1f, 0.12f), 18, new RectOffset(0, 0, 0, 0));
+            Card = Stroke(new Color(1f, 1f, 1f, 0.055f), new Color(1f, 1f, 1f, 0.13f), 14, new RectOffset(18, 18, 14, 14));
             Card.margin = new RectOffset(0, 0, 0, 8);
 
             Title = Text(20, TextColor, FontStyle.Bold);
@@ -157,19 +158,19 @@ namespace NowOverlayer
             Sub.wordWrap = true;
 
             Primary = Gradient(Hex("FF5A69"), Hex("E8344A"), Hex("FF6E7B"), Color.white, 14, 10);
-            Secondary = Button(AccentSoft, Hex("3A1A21"), AccentText, 14, 10, Hex("4A2029"));
-            Ghost = Button(GhostColor, Hex("24242E"), Hex("C9C9D3"), 13, 10, LineColor);
+            Secondary = Button(new Color(1f, 0.28f, 0.34f, 0.16f), new Color(1f, 0.28f, 0.34f, 0.26f), AccentText, 14, 10, new Color(1f, 0.28f, 0.34f, 0.38f));
+            Ghost = Button(new Color(1f, 1f, 1f, 0.07f), new Color(1f, 1f, 1f, 0.13f), Hex("DADAE3"), 13, 10, new Color(1f, 1f, 1f, 0.12f));
             Ghost.clipping = TextClipping.Clip;
-            Danger = Button(Hex("1E1416"), Hex("2A171B"), Accent, 13, 10, Hex("3A1F24"));
-            Chip = Button(GhostColor, Hex("24242E"), Hex("C9C9D3"), 12, 8, LineColor);
+            Danger = Button(new Color(1f, 0.28f, 0.34f, 0.08f), new Color(1f, 0.28f, 0.34f, 0.16f), AccentText, 13, 10, new Color(1f, 0.28f, 0.34f, 0.28f));
+            Chip = Button(new Color(1f, 1f, 1f, 0.07f), new Color(1f, 1f, 1f, 0.13f), Hex("DADAE3"), 12, 8, new Color(1f, 1f, 1f, 0.12f));
             Chip.padding = new RectOffset(10, 10, 6, 6);
             Chip.margin = new RectOffset(0, 6, 0, 6);
 
-            Field = Stroke(Hex("101016"), LineColor, 9, new RectOffset(12, 12, 9, 9));
+            Field = Stroke(new Color(0f, 0f, 0f, 0.34f), new Color(1f, 1f, 1f, 0.13f), 9, new RectOffset(12, 12, 9, 9));
             Field.fontSize = 14;
             Field.normal.textColor = Field.focused.textColor = Field.hover.textColor = TextColor;
-            Field.focused.background = RoundStroke(Hex("15121A"), Accent, 9);
-            Field.hover.background = RoundStroke(Hex("101016"), Hex("34343F"), 9);
+            Field.focused.background = RoundStroke(new Color(0f, 0f, 0f, 0.42f), Accent, 9);
+            Field.hover.background = RoundStroke(new Color(0f, 0f, 0f, 0.34f), new Color(1f, 1f, 1f, 0.22f), 9);
             Area = new GUIStyle(Field) { wordWrap = true };
 
             Row = Box(new Color(0, 0, 0, 0), 10, new RectOffset(10, 10, 9, 9));
@@ -178,20 +179,20 @@ namespace NowOverlayer
             Row.alignment = TextAnchor.MiddleLeft;
             Row.clipping = TextClipping.Clip; // long file / device names are cut, not widening the panel
             Row.normal.textColor = TextColor;
-            Row.hover.background = Round(Hex("1D1D26"), 10);
+            Row.hover.background = Round(new Color(1f, 1f, 1f, 0.06f), 10);
             Row.hover.textColor = TextColor;
             RowOn = new GUIStyle(Row);
-            RowOn.normal.background = RowOn.hover.background = RoundStroke(AccentSoft, Hex("47202A"), 10);
+            RowOn.normal.background = RowOn.hover.background = RoundStroke(new Color(1f, 0.28f, 0.34f, 0.16f), new Color(1f, 0.28f, 0.34f, 0.36f), 10);
             RowOn.normal.textColor = RowOn.hover.textColor = AccentText;
             RowOn.fontStyle = FontStyle.Bold;
 
             // slider: the track is drawn by hand (background + red fill), the IMGUI slider only moves the knob
             Track = new GUIStyle { fixedHeight = 22, margin = new RectOffset(0, 0, 4, 8) };
-            TrackBg = Box(Hex("262630"), 3, new RectOffset(0, 0, 0, 0));
+            TrackBg = Box(new Color(1f, 1f, 1f, 0.16f), 3, new RectOffset(0, 0, 0, 0));
             TrackFill = Gradient(Hex("FF6B78"), Accent, Accent, Color.white, 12, 3);
             Thumb = new GUIStyle { fixedWidth = 18, fixedHeight = 18 };
             Thumb.normal.background = Thumb.hover.background = Thumb.active.background = Circle(Color.white, 36, Accent, true);
-            ValueChip = Box(GhostColor, 6, new RectOffset(8, 8, 3, 3));
+            ValueChip = Box(new Color(1f, 1f, 1f, 0.09f), 6, new RectOffset(8, 8, 3, 3));
             ValueChip.fontSize = 12;
             ValueChip.fontStyle = FontStyle.Bold;
             ValueChip.normal.textColor = AccentText;
@@ -207,9 +208,9 @@ namespace NowOverlayer
             Outline = new GUIStyle();
 
             // animation thumbs / gallery cards
-            ThumbBox = Stroke(GhostColor, LineColor, 12, new RectOffset(0, 0, 0, 0));
+            ThumbBox = Stroke(new Color(1f, 1f, 1f, 0.06f), new Color(1f, 1f, 1f, 0.12f), 12, new RectOffset(0, 0, 0, 0));
             ThumbBox.margin = new RectOffset(0, 8, 0, 8);
-            ThumbOn = Stroke(AccentSoft, Accent, 12, new RectOffset(0, 0, 0, 0));
+            ThumbOn = Stroke(new Color(1f, 0.28f, 0.34f, 0.16f), Accent, 12, new RectOffset(0, 0, 0, 0));
             ThumbOn.margin = ThumbBox.margin;
             AccentBox = Box(Accent, 8, new RectOffset(0, 0, 0, 0));
             ChipText = Text(14, Color.white, FontStyle.Bold);
@@ -222,9 +223,9 @@ namespace NowOverlayer
             Preview.alignment = TextAnchor.MiddleCenter;
             Preview.wordWrap = false;
 
-            Tab = Button(GhostColor, Hex("24242E"), SubColor, 13, 10, LineColor);
+            Tab = Button(new Color(1f, 1f, 1f, 0.06f), new Color(1f, 1f, 1f, 0.12f), Hex("B4B4C2"), 13, 10, new Color(1f, 1f, 1f, 0.1f));
             Tab.margin = new RectOffset(0, 6, 0, 0);
-            TabOn = Button(AccentSoft, AccentSoft, AccentText, 13, 10, Accent);
+            TabOn = Button(new Color(1f, 0.28f, 0.34f, 0.18f), new Color(1f, 0.28f, 0.34f, 0.18f), AccentText, 13, 10, Accent);
             TabOn.margin = Tab.margin;
 
             GuideText = Text(11, Hex("111116"), FontStyle.Bold);
@@ -238,19 +239,19 @@ namespace NowOverlayer
 
         private static void InitLayout()
         {
-            SegBox = Stroke(Hex("101016"), LineColor, 10, new RectOffset(3, 3, 3, 3));
+            SegBox = Stroke(new Color(0f, 0f, 0f, 0.3f), new Color(1f, 1f, 1f, 0.1f), 10, new RectOffset(3, 3, 3, 3));
             SegBox.margin = new RectOffset(0, 0, 0, 6);
-            SegOn = Button(AccentSoft, AccentSoft, AccentText, 13, 8, Hex("4A2029"));
+            SegOn = Button(new Color(1f, 0.28f, 0.34f, 0.2f), new Color(1f, 0.28f, 0.34f, 0.2f), AccentText, 13, 8, new Color(1f, 0.28f, 0.34f, 0.4f));
             SegOn.margin = new RectOffset(0, 0, 0, 0);
             SegOn.padding = new RectOffset(6, 6, 7, 7);
-            SegOff = Button(new Color(0, 0, 0, 0), Hex("1D1D26"), SubColor, 13, 8, new Color(0, 0, 0, 0));
+            SegOff = Button(new Color(0, 0, 0, 0), new Color(1f, 1f, 1f, 0.07f), Hex("A6A6B5"), 13, 8, new Color(0, 0, 0, 0));
             SegOff.margin = SegOn.margin;
             SegOff.padding = SegOn.padding;
             SegOff.fontStyle = FontStyle.Normal;
             SegOff.hover.textColor = TextColor;
             Caption = Text(12, Hex("A6A6B5"), FontStyle.Bold);
             Caption.margin = new RectOffset(0, 0, 0, 6);
-            KeyChip = Stroke(Hex("1F1F28"), Hex("34343F"), 7, new RectOffset(10, 10, 5, 6));
+            KeyChip = Stroke(new Color(1f, 1f, 1f, 0.08f), new Color(1f, 1f, 1f, 0.2f), 7, new RectOffset(10, 10, 5, 6));
             KeyChip.fontSize = 13;
             KeyChip.fontStyle = FontStyle.Bold;
             KeyChip.alignment = TextAnchor.MiddleCenter;
@@ -258,18 +259,18 @@ namespace NowOverlayer
             KeyChip.margin = new RectOffset(0, 6, 2, 2);
 
             Rail = new GUIStyle { padding = new RectOffset(12, 12, 18, 18) };
-            Rail.normal.background = RoundLeft(Hex("0F0F15"), 18);
+            Rail.normal.background = RoundLeft(new Color(0.06f, 0.06f, 0.08f, 0.85f), 18);
             Rail.border = new RectOffset(18, 2, 18, 18);
             RailItem = Box(new Color(0, 0, 0, 0), 9, new RectOffset(16, 10, 0, 0));
             RailItem.fontSize = 14;
             RailItem.richText = true;
             RailItem.alignment = TextAnchor.MiddleLeft;
             RailItem.normal.textColor = SubColor;
-            RailItem.hover.background = Round(Hex("191920"), 9);
+            RailItem.hover.background = Round(new Color(1f, 1f, 1f, 0.06f), 9);
             RailItem.hover.textColor = TextColor;
             RailItem.margin = new RectOffset(0, 0, 0, 2);
             RailOn = new GUIStyle(RailItem);
-            RailOn.normal.background = RailOn.hover.background = Round(Hex("1E1418"), 9);
+            RailOn.normal.background = RailOn.hover.background = RoundStroke(new Color(1f, 1f, 1f, 0.1f), new Color(1f, 1f, 1f, 0.16f), 9);
             RailOn.normal.textColor = RailOn.hover.textColor = Color.white;
             RailOn.fontStyle = FontStyle.Bold;
             Brand = Text(17, TextColor, FontStyle.Bold);
@@ -305,7 +306,7 @@ namespace NowOverlayer
                     GUI.color = new Color(Accent.r, Accent.g, Accent.b, 0.35f);
                     GUI.Box(new Rect(r.x - 8, r.y - 8, r.width + 16, r.height + 16), GUIContent.none, Glow);
                 }
-                GUI.color = value ? Accent : Hex("2C2C37");
+                GUI.color = value ? Accent : new Color(1f, 1f, 1f, 0.18f);
                 GUI.Box(r, GUIContent.none, Pill);
                 GUI.color = Color.white;
                 float kx = value ? r.xMax - 21 : r.x + 3;

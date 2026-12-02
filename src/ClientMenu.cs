@@ -39,6 +39,10 @@ namespace NowOverlayer
         private static Vector2 _scroll;
         private GUIStyle _brand, _nav, _navOn, _title, _sub, _caption;
 
+        // glassmorphism: the game behind, blurred in colour, shown only inside the panel (the rest stays sharp)
+        private static Texture2D _frost;
+        private static bool _grabbing;
+
         public static void Open(int page)
         {
             _page = Mathf.Clamp(page, 0, Settings.Pages.Length - 1);
@@ -48,7 +52,32 @@ namespace NowOverlayer
             _openAt = Time.unscaledTime;
             _closeAt = -1f;
             _pageAt = -10f;
+            GrabFrost();
             EditorScene.Enter();
+        }
+
+        private static void GrabFrost()
+        {
+            Overlay o = Overlay.Instance;
+            if (!o || _grabbing) return;
+            _grabbing = true;
+            o.StartCoroutine(o.GrabScreen(tex =>
+            {
+                _grabbing = false;
+                try
+                {
+                    if (tex && Active)
+                    {
+                        if (_frost) Destroy(_frost);
+                        _frost = ResultCard.BackdropOf(tex, 0.8f, false);
+                    }
+                }
+                catch (System.Exception e)
+                {
+                    Main.LogError("Settings menu backdrop failed", e);
+                }
+                if (tex) Destroy(tex);
+            }));
         }
 
         public static void Close()
@@ -73,6 +102,8 @@ namespace NowOverlayer
                 _closeAt = -1f;
                 Settings.StopCapture();
                 EditorScene.Leave();
+                if (_frost) Destroy(_frost);
+                _frost = null;
                 Main.Settings.Save(Main.Mod);
             }
         }
@@ -94,12 +125,20 @@ namespace NowOverlayer
             float slide = -(RailW + PageW) * (1f - Brand.Spring(t, 1.4f, 8.5f)) - 80f * leave;
             GUI.color = new Color(1f, 1f, 1f, a);
 
-            // backdrop: solid behind the panels, a light dim over the preview side
+            // backdrop: frosted glass behind the panels (the game blurred, darkened enough to read on), the game left
+            // sharp with only a light dim over the preview side
             float panelW = RailW + PageW + Pad;
-            Brand.Fill(new Rect(0f, 0f, sw, sh), new Color(0f, 0f, 0f, 0.25f));
-            Brand.Fill(new Rect(slide, 0f, panelW, sh), new Color(0.035f, 0.035f, 0.05f, 0.96f));
-            Brand.Fill(new Rect(slide + panelW, 0f, 2f, sh), new Color(1f, 1f, 1f, 0.06f));
-            Brand.GlowAt(new Vector2(slide + 120f, 60f), 260f, new Color(1f, 0.28f, 0.34f, 0.14f));
+            var panel = new Rect(slide, 0f, panelW, sh);
+            Brand.Fill(new Rect(0f, 0f, sw, sh), new Color(0f, 0f, 0f, 0.1f));
+            if (_frost)
+                GUI.DrawTextureWithTexCoords(panel, _frost, new Rect(slide / sw, 0f, panelW / sw, 1f));
+            Brand.Fill(panel, _frost ? new Color(0.03f, 0.03f, 0.045f, 0.58f) : new Color(0.035f, 0.035f, 0.05f, 0.92f));
+            Brand.Fill(panel, new Color(1f, 1f, 1f, 0.035f));
+            Brand.Fill(new Rect(slide, 0f, panelW, 1f), new Color(1f, 1f, 1f, 0.18f));
+            Brand.Fill(new Rect(slide + panelW - 1f, 0f, 1f, sh), new Color(1f, 1f, 1f, 0.22f));
+            Brand.Fill(new Rect(slide + RailW - 6f, 24f, 1f, sh - 48f), new Color(1f, 1f, 1f, 0.08f));
+            Brand.GlowAt(new Vector2(slide + 120f, 60f), 260f, new Color(1f, 0.28f, 0.34f, 0.16f));
+            Brand.GlowAt(new Vector2(slide + panelW - 160f, sh - 80f), 300f, new Color(0.3f, 0.5f, 1f, 0.08f));
 
             // rail: logo, name, pages, actions
             float rx = slide + 24f;

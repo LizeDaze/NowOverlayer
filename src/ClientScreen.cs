@@ -56,6 +56,11 @@ namespace NowOverlayer
 
         protected virtual float BackdropBrightness => 0.6f;
 
+        // false: the game stays sharp behind; the blurred copy is shown only inside the glass (frosted glass panels)
+        protected virtual bool ShowBackdrop => true;
+
+        private readonly List<RawImage> _frosts = new List<RawImage>();
+
         // ---- building ----
 
         protected void BuildCanvas(string name, int order)
@@ -137,8 +142,10 @@ namespace NowOverlayer
             return b;
         }
 
-        // Liquid glass over the blurred backdrop: a soft shadow, a translucent body (or the accent gradient), a sheen
-        // fading down from the top edge and a thin bright rim. Returns the body, whose colour the hover animates.
+        // Glass: a soft shadow, a body that masks (rounded), inside it the blurred game (Frost, kept lined up with the
+        // screen so it reads as frosted glass over what's behind) under a light white tint, a sheen fading down from the
+        // top edge, and a thin bright rim. The accent kind is the gradient instead. Returns the tint (the accent body),
+        // whose colour the hover animates.
         protected static Image Glass(RectTransform rt, bool accent = false)
         {
             Image shadow = Rect(rt, "Shadow", new Color(0f, 0f, 0f, 0.22f));
@@ -146,10 +153,19 @@ namespace NowOverlayer
             Stretch(shadow.rectTransform);
             shadow.rectTransform.offsetMin = new Vector2(-6f, -12f);
             shadow.rectTransform.offsetMax = new Vector2(6f, 2f);
-            Image body = Rect(rt, "Glass", accent ? Color.white : new Color(1f, 1f, 1f, 0.1f));
+            Image body = Rect(rt, "Glass", accent ? Color.white : new Color(1f, 1f, 1f, 0.03f));
             if (accent) body.sprite = AccentSprite;
             Stretch(body.rectTransform);
             body.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+            Image tint = body;
+            if (!accent)
+            {
+                RawImage frost = ElementView.NewRect("Frost", body.rectTransform).gameObject.AddComponent<RawImage>();
+                frost.raycastTarget = false;
+                frost.gameObject.SetActive(false);
+                tint = Rect(body.rectTransform, "Tint", new Color(1f, 1f, 1f, 0.1f), false);
+                Stretch(tint.rectTransform);
+            }
             RawImage sheen = ElementView.NewRect("Sheen", body.rectTransform).gameObject.AddComponent<RawImage>();
             sheen.texture = SheenTex;
             sheen.color = new Color(1f, 1f, 1f, accent ? 0.28f : 0.16f);
@@ -161,7 +177,7 @@ namespace NowOverlayer
             Image rim = Rect(rt, "Rim", new Color(1f, 1f, 1f, accent ? 0.45f : 0.3f));
             rim.sprite = RimSprite;
             Stretch(rim.rectTransform);
-            return body;
+            return tint;
         }
 
         private static Texture2D _sheen;
@@ -265,7 +281,16 @@ namespace NowOverlayer
             _shot = bg;
             _backdrop.texture = bg;
             _backdrop.color = bg ? Color.white : new Color(0.05f, 0.05f, 0.07f, 1f);
-            if (!GrabBackdrop) _backdrop.enabled = false;
+            if (!GrabBackdrop || !ShowBackdrop) _backdrop.enabled = false;
+            _frosts.Clear();
+            foreach (RawImage f in Root.GetComponentsInChildren<RawImage>(true))
+            {
+                if (f.name != "Frost") continue;
+                f.texture = bg;
+                f.gameObject.SetActive(bg);
+                if (bg) _frosts.Add(f);
+            }
+            AlignFrost();
             _waitingShot = false;
             OpenAt = Time.unscaledTime;
         }
@@ -284,6 +309,22 @@ namespace NowOverlayer
         }
 
         protected abstract void Animate(float t, float alpha);
+
+        // Each frost image covers exactly the screen, wherever its glass is, so the glass shows what's behind it.
+        private void AlignFrost()
+        {
+            var centre = new Vector3(Screen.width / 2f, Screen.height / 2f, 0f);
+            foreach (RawImage f in _frosts)
+            {
+                RectTransform r = f.rectTransform, p = (RectTransform)r.parent;
+                Vector3 ls = p.lossyScale;
+                if (ls.x <= 0f || ls.y <= 0f) continue;
+                r.anchorMin = r.anchorMax = r.pivot = new Vector2(0.5f, 0.5f);
+                r.sizeDelta = new Vector2(Screen.width / ls.x, Screen.height / ls.y);
+                r.rotation = Quaternion.identity;
+                r.position = centre;
+            }
+        }
 
         protected virtual void Update()
         {
@@ -317,6 +358,7 @@ namespace NowOverlayer
                 if (over && click && u > 0.1f) hit = b;
             }
             Animate(t, _group.alpha);
+            if (_frosts.Count > 0) AlignFrost();
             if (hit != null) hit.Act?.Invoke();
 
             if (Closing && now - CloseAt > 0.32f)

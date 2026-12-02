@@ -25,12 +25,14 @@ namespace NowOverlayer
 
         public static bool Active => _instance && _instance.IsOpen;
 
-        // liquid glass: the game blurred in its own colours behind, darkened a little
+        // glassmorphism: the game stays sharp behind, only the glass is frosted (its blurred copy, in colour)
         protected override bool BackdropGrey => false;
 
-        protected override float BackdropBrightness => 0.5f;
+        protected override float BackdropBrightness => 0.72f;
 
-        protected override float DimAlpha => 0.2f;
+        protected override bool ShowBackdrop => false;
+
+        protected override float DimAlpha => 0.12f;
 
         public static void Toggle()
         {
@@ -107,14 +109,15 @@ namespace NowOverlayer
         {
             RectTransform root = Place(ElementView.NewRect("Logo", parent), 0.5f, 0.5f, pos, s, s);
             Soft(root, Vector2.zero, s * 2.1f, new Color(AccentB.r, AccentB.g, AccentB.b, 0.22f));
-            Soft(root, new Vector2(-0.2f, -0.18f) * s, s * 1.25f, new Color(1f, 0.25f, 0.2f, 0.6f));
-            Soft(root, new Vector2(0.22f, 0.2f) * s, s * 1.15f, new Color(0.2f, 0.5f, 1f, 0.6f));
 
             RectTransform glass = ElementView.NewRect("Lens", root);
             Stretch(glass);
             Image body = Glass(glass);
             Rounded(glass, s * 0.25f);
             body.color = new Color(1f, 1f, 1f, 0.13f);
+            // red and blue light caught inside the glass (masked to it)
+            Soft(body.rectTransform, new Vector2(-0.2f, -0.18f) * s, s * 1.25f, new Color(1f, 0.25f, 0.2f, 0.45f));
+            Soft(body.rectTransform, new Vector2(0.22f, 0.2f) * s, s * 1.15f, new Color(0.2f, 0.5f, 1f, 0.45f));
             Image glint = Rect(body.rectTransform, "Glint", new Color(1f, 1f, 1f, 0.13f), false);
             Place(glint.rectTransform, 0.5f, 0.5f, new Vector2(-0.1f, 0.22f) * s, s * 1.7f, s * 0.13f);
             glint.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 35f);
