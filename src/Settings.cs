@@ -37,7 +37,7 @@ namespace NowOverlayer
         public bool BoostPriority = true;     // game process at AboveNormal priority (Performance.cs)
         public bool HideUmmOnStart = true;    // UMM's window stays shut at launch (QuickMenu.QuietUmm)
         public float ClientScale = 1f;        // size of the quick menu (QuickMenu.cs)
-        public Hotkey HkQuick = new Hotkey(KeyCode.N, true, true); // quick menu (QuickMenu.cs)
+        public Hotkey HkQuick = new Hotkey(KeyCode.N, true, false, true); // quick menu (QuickMenu.cs)
         public Hotkey HkMenu = new Hotkey(KeyCode.M, true, true); // client menu (ClientMenu.cs)
 
         public bool ReplayRecord = true;      // record every attempt (saved on death / clear)
@@ -79,7 +79,7 @@ namespace NowOverlayer
         public ObsAction ObsOnDeath = new ObsAction { Record = 2, Delay = 1f };
 
         public Hotkey HkToggle = new Hotkey(KeyCode.O, true, true);
-        public Hotkey HkEditor = new Hotkey(KeyCode.E, true, true);
+        public Hotkey HkEditor = new Hotkey(KeyCode.N, true, true);
         public Hotkey HkNextPreset = new Hotkey(KeyCode.RightArrow, true, true);
         public Hotkey HkPrevPreset = new Hotkey(KeyCode.LeftArrow, true, true);
         public Hotkey HkCloseResult = new Hotkey();
@@ -91,7 +91,7 @@ namespace NowOverlayer
         public bool DiscordReplaceGame = true; // stop the game's own Discord presence while ours is on
 
         public int LayoutVersion;
-        private const int CurrentLayout = 5;
+        private const int CurrentLayout = 6;
 
         private static int _tab;
 
@@ -104,9 +104,14 @@ namespace NowOverlayer
             if (s.LayoutVersion < 2) s.TightenStatusLines();
             if (s.LayoutVersion < 3) s.RecordByDefault();
             if (s.LayoutVersion < 4 && s.ObsOnClear.Record == 2) s.ObsOnClear.Record = 0; // 1.9.5: keep the clear on tape until Esc
-            // 1.38: Ctrl+Shift+N opens the quick menu, so the screen editor moves from there to Ctrl+Shift+E
-            if (s.LayoutVersion < 5 && s.HkEditor != null && s.HkEditor.Key == KeyCode.N && s.HkEditor.Ctrl && s.HkEditor.Shift && !s.HkEditor.Alt)
-                s.HkEditor = new Hotkey(KeyCode.E, true, true);
+            // 1.39: the quick menu moved to Ctrl+Alt+N, so 1.38's move of the screen editor to Ctrl+Shift+E is undone
+            if (s.LayoutVersion == 5)
+            {
+                if (s.HkEditor != null && s.HkEditor.Key == KeyCode.E && s.HkEditor.Ctrl && s.HkEditor.Shift && !s.HkEditor.Alt)
+                    s.HkEditor = new Hotkey(KeyCode.N, true, true);
+                if (s.HkQuick != null && s.HkQuick.Key == KeyCode.N && s.HkQuick.Ctrl && s.HkQuick.Shift && !s.HkQuick.Alt)
+                    s.HkQuick = new Hotkey(KeyCode.N, true, false, true);
+            }
             s.LayoutVersion = CurrentLayout;
             return s;
         }

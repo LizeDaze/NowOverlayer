@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace NowOverlayer
 {
-    // A small launcher over the game (Settings.HkQuick, Ctrl+Shift+N by default): our planet icon and name in the
+    // A small launcher over the game (Settings.HkQuick, Ctrl+Alt+N by default): our planet icon and name in the
     // middle, and one row under it — a square "screen edit" button, a wide "settings" button (our settings menu) and a
     // square "mod window" button (UMM). The game stays visible behind a light dim; Esc or the hotkey closes it.
     // The game takes no input while it is up (EditorScene.Blocking).
