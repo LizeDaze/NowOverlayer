@@ -80,7 +80,7 @@ namespace NowOverlayer
                 }
             }
 
-            string status = _busy ? "이미지 불러오는 중…" : _error ?? (src.Length == 0 ? "이미지를 골라 주세요" : "");
+            string status = _busy ? Loc.T("이미지 불러오는 중…") : _error ?? (src.Length == 0 ? Loc.T("이미지를 골라 주세요") : "");
             if (_status.text != status) _status.text = status;
         }
 
@@ -109,7 +109,7 @@ namespace NowOverlayer
                     if (Gif.IsGif(data))
                     {
                         Gif.Result g = Gif.Decode(data);
-                        if (g.Frames.Count == 0) throw new Exception("GIF 프레임이 없어요");
+                        if (g.Frames.Count == 0) throw new Exception(Loc.T("GIF 프레임이 없어요"));
                         _pendingGif = g;
                     }
                     else
@@ -119,7 +119,7 @@ namespace NowOverlayer
                 }
                 catch (Exception e)
                 {
-                    _error = "이미지를 불러오지 못했어요\n" + e.Message;
+                    _error = Loc.T("이미지를 불러오지 못했어요\n") + e.Message;
                     _busy = false;
                 }
             }) { IsBackground = true, Name = "NowOverlayer.Image" }.Start();
@@ -147,7 +147,7 @@ namespace NowOverlayer
                     byte[] bytes = _pendingBytes;
                     _pendingBytes = null;
                     var t = NewTex(2, 2);
-                    if (!WebView.LoadImageBytes(t, bytes)) throw new Exception("PNG / JPG / GIF만 돼요");
+                    if (!WebView.LoadImageBytes(t, bytes)) throw new Exception(Loc.T("PNG / JPG / GIF만 돼요"));
                     _frames.Add(t);
                     _delays.Add(1f);
                 }
@@ -159,7 +159,7 @@ namespace NowOverlayer
             }
             catch (Exception e)
             {
-                _error = "이미지를 불러오지 못했어요\n" + e.Message;
+                _error = Loc.T("이미지를 불러오지 못했어요\n") + e.Message;
                 Clear();
             }
             _busy = false;

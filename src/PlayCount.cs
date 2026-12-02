@@ -52,8 +52,8 @@ namespace NowOverlayer
                 try
                 {
                     LoadFile(path);
-                    Status = path == FilePath ? "NowOverlayer\\Plays.dat (" + _datas.Count + "개 맵)"
-                        : path + " 에서 가져옴 (" + _datas.Count + "개 맵)";
+                    Status = path == FilePath ? "NowOverlayer\\Plays.dat (" + _datas.Count + Loc.T("개 맵)")
+                        : path + Loc.T(" 에서 가져옴 (") + _datas.Count + Loc.T("개 맵)");
                     Main.Log("Plays loaded from " + path + ", maps " + _datas.Count);
                     return;
                 }
@@ -64,7 +64,7 @@ namespace NowOverlayer
                     _rawKeys.Clear();
                 }
             }
-            Status = "새 파일";
+            Status = Loc.T("새 파일");
         }
 
         private static void LoadFile(string path)

@@ -67,7 +67,7 @@ namespace NowOverlayer
         public string DiscordAppId = "";
         public string DiscordDetails = "{Artist} - {Title}";
         public string DiscordState = "{Progress} · XAcc {XAcc}";
-        public string DiscordIdle = "메뉴에서 쉬는 중";
+        public string DiscordIdle = Loc.T("메뉴에서 쉬는 중");
         public string DiscordImage = "";
 
         public bool ObsEnabled;
@@ -174,13 +174,13 @@ namespace NowOverlayer
             }
             GUILayout.FlexibleSpace();
             GUILayout.Space(16);
-            if (GUILayout.Button("클라이언트 메뉴", Ui.Secondary, GUILayout.Height(38))) ClientMenu.Open(SimpleMode ? 0 : _tab + 1);
+            if (GUILayout.Button(Loc.T("클라이언트 메뉴"), Ui.Secondary, GUILayout.Height(38))) ClientMenu.Open(SimpleMode ? 0 : _tab + 1);
             GUILayout.Label(HkMenu.Label(), _hintStyle ?? (_hintStyle = new GUIStyle(Ui.Sub) { alignment = TextAnchor.MiddleCenter }));
             GUILayout.Space(6);
-            if (GUILayout.Button("화면 편집", Ui.Primary, GUILayout.Height(42))) OverlayEditor.Open();
+            if (GUILayout.Button(Loc.T("화면 편집"), Ui.Primary, GUILayout.Height(42))) OverlayEditor.Open();
             GUILayout.Label(HkEditor.Label(), _hintStyle ?? (_hintStyle = new GUIStyle(Ui.Sub) { alignment = TextAnchor.MiddleCenter }));
             GUILayout.Space(8);
-            if (GUILayout.Button(SimpleMode ? "자세한 설정 보기" : "간편 설정으로", Ui.Ghost, GUILayout.Height(32)))
+            if (GUILayout.Button(SimpleMode ? Loc.T("자세한 설정 보기") : Loc.T("간편 설정으로"), Ui.Ghost, GUILayout.Height(32)))
             {
                 SimpleMode = !SimpleMode;
                 Save(Main.Mod);
@@ -190,7 +190,7 @@ namespace NowOverlayer
             // content: big page title + one-line description, then the page
             GUILayout.BeginVertical(_contentStyle ?? (_contentStyle = new GUIStyle { padding = new RectOffset(26, 24, 22, 18) }), GUILayout.Width(contentW), GUILayout.MaxWidth(contentW));
             GUILayout.Label(SimpleMode ? SimpleTabName[0] : TabNames[_tab], Ui.PageTitle);
-            GUILayout.Label(SimpleMode ? "다섯 가지만 정하면 끝나요. 더 많은 설정은 왼쪽 아래 [자세한 설정 보기]에 있어요." : TabSubs[_tab], Ui.PageSub);
+            GUILayout.Label(SimpleMode ? Loc.T("다섯 가지만 정하면 끝나요. 더 많은 설정은 왼쪽 아래 [자세한 설정 보기]에 있어요.") : TabSubs[_tab], Ui.PageSub);
 
             changed |= DrawPage(SimpleMode ? -1 : _tab);
 
@@ -202,7 +202,7 @@ namespace NowOverlayer
             if (changed) Overlay.Instance?.ApplySettings();
         }
 
-        private static readonly string[] SimpleTabName = { "간편 설정" };
+        private static string[] SimpleTabName => new[] { Loc.T("간편 설정") };
         private const string SimpleSub = "다섯 가지만 정하면 끝나요";
 
         // One settings page (-1 = 간편 설정, else a TabNames index); shared by the UMM window and the client menu.
@@ -246,19 +246,19 @@ namespace NowOverlayer
             Hotkeys.Capturing = false;
         }
 
-        private static readonly string[] TabNames = { "일반", "색 테마", "글꼴", "애니메이션", "효과", "프리셋", "단축키", "연동", "리플레이" };
+        private static string[] TabNames => new[] { Loc.T("일반"), Loc.T("색 테마"), Loc.T("글꼴"), Loc.T("애니메이션"), Loc.T("효과"), Loc.T("프리셋"), Loc.T("단축키"), Loc.T("연동"), Loc.T("리플레이") };
 
         private static readonly string[] TabSubs =
         {
-            "무엇을 화면에 띄울지 켜고 끄는 곳이에요",
-            "오버레이 전체 색을 한 번에 바꾸고, 콤보 모양을 골라요",
-            "오버레이의 모든 글자를 한 글꼴로 바꿔요",
-            "레벨을 시작할 때 오버레이가 나타나는 모습이에요",
-            "콤보 축하 효과 · 결과 화면 · 자동 캡처",
-            "지금 배치를 저장해 두고 언제든 다시 불러와요",
-            "자주 쓰는 기능을 키 하나로 실행해요",
-            "디스코드 상태 표시 · OBS 장면 전환과 녹화",
-            "지난 판을 그대로 다시 보고, 그때 채팅창도 같이 봐요"
+            Loc.T("무엇을 화면에 띄울지 켜고 끄는 곳이에요"),
+            Loc.T("오버레이 전체 색을 한 번에 바꾸고, 콤보 모양을 골라요"),
+            Loc.T("오버레이의 모든 글자를 한 글꼴로 바꿔요"),
+            Loc.T("레벨을 시작할 때 오버레이가 나타나는 모습이에요"),
+            Loc.T("콤보 축하 효과 · 결과 화면 · 자동 캡처"),
+            Loc.T("지금 배치를 저장해 두고 언제든 다시 불러와요"),
+            Loc.T("자주 쓰는 기능을 키 하나로 실행해요"),
+            Loc.T("디스코드 상태 표시 · OBS 장면 전환과 녹화"),
+            Loc.T("지난 판을 그대로 다시 보고, 그때 채팅창도 같이 봐요")
         };
 
         private static GUIStyle _verStyle, _hintStyle, _contentStyle;
@@ -269,12 +269,12 @@ namespace NowOverlayer
             Rect line = GUILayoutUtility.GetRect(1, 1, GUILayout.ExpandWidth(true));
             Ui.DrawRect(line, Ui.CardStroke);
             GUILayout.BeginHorizontal(Ui.StatusBar);
-            Ui.StatusDot(OverlayHidden ? "오버레이 숨김" : "오버레이 켜짐", OverlayHidden ? Ui.FaintColor : Ui.Good);
-            if (!string.IsNullOrEmpty(ActivePreset)) Ui.StatusDot("프리셋 " + ActivePreset, Ui.AccentText);
-            if (ObsEnabled) Ui.StatusDot("OBS " + (Obs.Connected ? Obs.Status.Contains("녹화 중") ? "녹화 중" : "연결됨" : "끊김"), Obs.Connected ? Obs.Status.Contains("녹화 중") ? Ui.Accent : Ui.Good : Ui.FaintColor);
-            if (DiscordEnabled) Ui.StatusDot("디스코드 " + (Discord.Status.StartsWith("연결됨") ? "연결됨" : "대기"), Discord.Status.StartsWith("연결됨") ? Ui.Good : Ui.FaintColor);
+            Ui.StatusDot(OverlayHidden ? Loc.T("오버레이 숨김") : Loc.T("오버레이 켜짐"), OverlayHidden ? Ui.FaintColor : Ui.Good);
+            if (!string.IsNullOrEmpty(ActivePreset)) Ui.StatusDot(Loc.T("프리셋 ") + ActivePreset, Ui.AccentText);
+            if (ObsEnabled) Ui.StatusDot("OBS " + (Obs.Connected ? Obs.Status.Contains("녹화 중") ? Loc.T("녹화 중") : Loc.T("연결됨") : Loc.T("끊김")), Obs.Connected ? Obs.Status.Contains("녹화 중") ? Ui.Accent : Ui.Good : Ui.FaintColor);
+            if (DiscordEnabled) Ui.StatusDot(Loc.T("디스코드 ") + (Discord.Status.StartsWith("연결됨") ? Loc.T("연결됨") : Loc.T("대기")), Discord.Status.StartsWith("연결됨") ? Ui.Good : Ui.FaintColor);
             GUILayout.FlexibleSpace();
-            GUILayout.Label("Ctrl+F10 으로 닫기", Ui.StatusText);
+            GUILayout.Label(Loc.T("Ctrl+F10 으로 닫기"), Ui.StatusText);
             GUILayout.EndHorizontal();
         }
 
@@ -283,16 +283,16 @@ namespace NowOverlayer
             bool changed = false;
             if (!GuideDismissed)
             {
-                Ui.Section("처음이라면 이렇게 해 보세요");
-                GUILayout.Label("1.  아래 [표시 항목]에서 화면에 띄울 것만 켜요.", Ui.Body);
-                GUILayout.Label("2.  왼쪽 아래 [화면 편집]을 누르면 게임이 멈추고, 항목을 끌어서 옮기거나 크기를 바꿀 수 있어요. Esc로 나와요.", Ui.Body);
-                GUILayout.Label("3.  [색 테마]에서 색을, [글꼴]에서 글꼴을 한 번에 바꿔요.", Ui.Body);
-                GUILayout.Label("4.  마음에 들면 [프리셋]에 저장해 두세요. 언제든 되돌릴 수 있어요.", Ui.Body);
+                Ui.Section(Loc.T("처음이라면 이렇게 해 보세요"));
+                GUILayout.Label(Loc.T("1.  아래 [표시 항목]에서 화면에 띄울 것만 켜요."), Ui.Body);
+                GUILayout.Label(Loc.T("2.  왼쪽 아래 [화면 편집]을 누르면 게임이 멈추고, 항목을 끌어서 옮기거나 크기를 바꿀 수 있어요. Esc로 나와요."), Ui.Body);
+                GUILayout.Label(Loc.T("3.  [색 테마]에서 색을, [글꼴]에서 글꼴을 한 번에 바꿔요."), Ui.Body);
+                GUILayout.Label(Loc.T("4.  마음에 들면 [프리셋]에 저장해 두세요. 언제든 되돌릴 수 있어요."), Ui.Body);
                 GUILayout.Space(6);
                 GUILayout.BeginHorizontal();
-                if (GUILayout.Button("화면 편집 열기", Ui.Primary, GUILayout.Height(36))) OverlayEditor.Open();
-                if (GUILayout.Button("색 테마로 가기", Ui.Secondary, GUILayout.Height(36))) _tab = 1;
-                if (GUILayout.Button("알겠어요, 닫기", Ui.Ghost, GUILayout.Height(36)))
+                if (GUILayout.Button(Loc.T("화면 편집 열기"), Ui.Primary, GUILayout.Height(36))) OverlayEditor.Open();
+                if (GUILayout.Button(Loc.T("색 테마로 가기"), Ui.Secondary, GUILayout.Height(36))) _tab = 1;
+                if (GUILayout.Button(Loc.T("알겠어요, 닫기"), Ui.Ghost, GUILayout.Height(36)))
                 {
                     GuideDismissed = true;
                     Save(Main.Mod);
@@ -301,8 +301,8 @@ namespace NowOverlayer
                 GUILayout.EndVertical();
             }
 
-            Ui.Section("표시 항목");
-            GUILayout.Label("켜 둔 항목만 플레이 중에 보여요. 위치 · 색 · 크기는 [화면 편집]에서 바꿔요.", Ui.Sub);
+            Ui.Section(Loc.T("표시 항목"));
+            GUILayout.Label(Loc.T("켜 둔 항목만 플레이 중에 보여요. 위치 · 색 · 크기는 [화면 편집]에서 바꿔요."), Ui.Sub);
             GUILayout.Space(4);
             foreach (ElementConfig c in Elements)
             {
@@ -317,21 +317,21 @@ namespace NowOverlayer
             }
             GUILayout.EndVertical();
 
-            Ui.Section("화면");
-            bool hide = Ui.Switch("플레이 중 오버레이 숨기기", OverlayHidden, "단축키 " + HkToggle.Label());
+            Ui.Section(Loc.T("화면"));
+            bool hide = Ui.Switch(Loc.T("플레이 중 오버레이 숨기기"), OverlayHidden, Loc.T("단축키 ") + HkToggle.Label());
             if (hide != OverlayHidden)
             {
                 OverlayHidden = hide;
                 changed = true;
             }
-            bool title = Ui.Switch("게임 기본 곡 제목 숨기기", HideGameTitle, "곡 정보 항목(또는 {Title}·{Artist}가 든 사용자 텍스트)이 켜져 있으면, 게임이 크게 띄우는 \"작곡가 - 곡\"을 숨겨요");
+            bool title = Ui.Switch(Loc.T("게임 기본 곡 제목 숨기기"), HideGameTitle, Loc.T("곡 정보 항목(또는 {Title}·{Artist}가 든 사용자 텍스트)이 켜져 있으면, 게임이 크게 띄우는 \"작곡가 - 곡\"을 숨겨요"));
             if (title != HideGameTitle)
             {
                 HideGameTitle = title;
                 changed = true;
             }
             Ui.Divider();
-            float size = Ui.Slider("모든 항목 배율", Size, 0.5f, 2f);
+            float size = Ui.Slider(Loc.T("모든 항목 배율"), Size, 0.5f, 2f);
             if (Mathf.Abs(size - Size) > 0.001f)
             {
                 Size = Mathf.Round(size * 100f) / 100f;
@@ -339,14 +339,14 @@ namespace NowOverlayer
             }
             GUILayout.EndVertical();
 
-            Ui.Section("기록");
-            GUILayout.Label("시도 횟수 · " + PlayCount.Status, Ui.Sub);
+            Ui.Section(Loc.T("기록"));
+            GUILayout.Label(Loc.T("시도 횟수 · ") + PlayCount.Status, Ui.Sub);
             GUILayout.EndVertical();
 
-            Ui.Section("빠른 메뉴");
-            GUILayout.Label(HkQuick.Label() + " 로 열어요 (단축키 탭에서 바꿀 수 있어요)", Ui.Sub);
-            bool umm = Ui.Switch("게임 켤 때 UMM 창 안 띄우기", HideUmmOnStart, "Ctrl+F10이나 메뉴의 [모드 창]으로는 그대로 열려요");
-            float menuSize = Ui.Slider("메뉴 크기", ClientScale, 0.7f, 1.4f);
+            Ui.Section(Loc.T("빠른 메뉴"));
+            GUILayout.Label(HkQuick.Label() + Loc.T(" 로 열어요 (단축키 탭에서 바꿀 수 있어요)"), Ui.Sub);
+            bool umm = Ui.Switch(Loc.T("게임 켤 때 UMM 창 안 띄우기"), HideUmmOnStart, Loc.T("Ctrl+F10이나 메뉴의 [모드 창]으로는 그대로 열려요"));
+            float menuSize = Ui.Slider(Loc.T("메뉴 크기"), ClientScale, 0.7f, 1.4f);
             if (umm != HideUmmOnStart || Mathf.Abs(menuSize - ClientScale) > 0.004f)
             {
                 HideUmmOnStart = umm;
@@ -355,20 +355,20 @@ namespace NowOverlayer
             }
             GUILayout.EndVertical();
 
-            Ui.Section("성능");
-            bool boost = Ui.Switch("게임 우선순위 높이기", BoostPriority, "다른 프로그램보다 게임에 CPU를 먼저 줘서 프레임이 덜 흔들려요 (보통보다 한 단계 위)");
+            Ui.Section(Loc.T("성능"));
+            bool boost = Ui.Switch(Loc.T("게임 우선순위 높이기"), BoostPriority, Loc.T("다른 프로그램보다 게임에 CPU를 먼저 줘서 프레임이 덜 흔들려요 (보통보다 한 단계 위)"));
             if (boost != BoostPriority)
             {
                 BoostPriority = boost;
                 Performance.Apply();
                 Save(Main.Mod);
             }
-            GUILayout.Label("오버레이는 화면 주사율 이상으로 다시 그리지 않고, 안 보이는 채팅창은 1분 뒤 꺼지고, 플레이 중엔 업데이트 확인을 쉬어요.", Ui.Sub);
+            GUILayout.Label(Loc.T("오버레이는 화면 주사율 이상으로 다시 그리지 않고, 안 보이는 채팅창은 1분 뒤 꺼지고, 플레이 중엔 업데이트 확인을 쉬어요."), Ui.Sub);
             GUILayout.EndVertical();
 
-            Ui.Section("업데이트");
-            if (GuideDismissed && GUILayout.Button("처음 안내 다시 보기", Ui.Ghost)) GuideDismissed = false;
-            bool auto = Ui.Switch("자동 업데이트", AutoUpdate, "게임 중에도 5분마다 새 버전을 찾아서 바로 받아 두고, 오른쪽 아래 알림의 [재시작]으로 적용해요");
+            Ui.Section(Loc.T("업데이트"));
+            if (GuideDismissed && GUILayout.Button(Loc.T("처음 안내 다시 보기"), Ui.Ghost)) GuideDismissed = false;
+            bool auto = Ui.Switch(Loc.T("자동 업데이트"), AutoUpdate, Loc.T("게임 중에도 5분마다 새 버전을 찾아서 바로 받아 두고, 오른쪽 아래 알림의 [재시작]으로 적용해요"));
             if (auto != AutoUpdate)
             {
                 AutoUpdate = auto;
@@ -378,7 +378,7 @@ namespace NowOverlayer
             GUILayout.Label(Updater.Status, Ui.Sub);
             GUILayout.FlexibleSpace();
             GUI.enabled = !Updater.Busy;
-            if (GUILayout.Button("지금 확인", Ui.Ghost, GUILayout.Width(90))) Updater.Check(true);
+            if (GUILayout.Button(Loc.T("지금 확인"), Ui.Ghost, GUILayout.Width(90))) Updater.Check(true);
             GUI.enabled = true;
             GUILayout.EndHorizontal();
             GUILayout.EndVertical();
@@ -389,8 +389,8 @@ namespace NowOverlayer
         public bool DrawAnimation(int columns, float thumbWidth)
         {
             bool changed = false;
-            Ui.Section("등장 방식");
-            GUILayout.Label("플레이를 시작할 때 오버레이가 나타나는 모습이에요. 항목별로 다르게 하려면 화면 편집 → 속성에서 바꿔요.", Ui.Sub);
+            Ui.Section(Loc.T("등장 방식"));
+            GUILayout.Label(Loc.T("플레이를 시작할 때 오버레이가 나타나는 모습이에요. 항목별로 다르게 하려면 화면 편집 → 속성에서 바꿔요."), Ui.Sub);
             GUILayout.Space(8);
             AnimType? picked = NowOverlayer.Anim.Grid(Anim, AnimDuration, columns, thumbWidth);
             if (picked.HasValue && picked.Value != Anim)
@@ -401,21 +401,21 @@ namespace NowOverlayer
             }
             GUILayout.EndVertical();
 
-            Ui.Section("타이밍");
-            float dur = Ui.Slider("길이 (초)", AnimDuration, 0.15f, 2f);
+            Ui.Section(Loc.T("타이밍"));
+            float dur = Ui.Slider(Loc.T("길이 (초)"), AnimDuration, 0.15f, 2f);
             if (Mathf.Abs(dur - AnimDuration) > 0.001f)
             {
                 AnimDuration = Mathf.Round(dur * 100f) / 100f;
                 changed = true;
             }
-            float stagger = Ui.Slider("항목 사이 간격 (초)", AnimStagger, 0f, 0.3f);
+            float stagger = Ui.Slider(Loc.T("항목 사이 간격 (초)"), AnimStagger, 0f, 0.3f);
             if (Mathf.Abs(stagger - AnimStagger) > 0.001f)
             {
                 AnimStagger = Mathf.Round(stagger * 100f) / 100f;
                 changed = true;
             }
             GUILayout.Space(6);
-            if (GUILayout.Button("▶  게임 화면에서 미리보기", Ui.Secondary, GUILayout.Height(42)))
+            if (GUILayout.Button(Loc.T("▶  게임 화면에서 미리보기"), Ui.Secondary, GUILayout.Height(42)))
             {
                 Overlay.Instance?.PreviewIntro();
             }

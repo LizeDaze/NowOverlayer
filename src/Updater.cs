@@ -15,7 +15,7 @@ namespace NowOverlayer
     {
         private const string Api = "https://api.github.com/repos/LizeDaze/NowOverlayer/releases/latest";
 
-        public static string Status = "아직 확인 안 함";
+        public static string Status = Loc.T("아직 확인 안 함");
         public static bool Busy;
         public static string Found; // version being downloaded right now (UpdateNotice)
         public static string Ready; // version downloaded and waiting for a restart (UpdateNotice)
@@ -44,7 +44,7 @@ namespace NowOverlayer
         private static IEnumerator Run(bool manual)
         {
             Busy = true;
-            Status = "확인 중…";
+            Status = Loc.T("확인 중…");
             JObject rel = null;
             using (UnityWebRequest req = UnityWebRequest.Get(Api))
             {
@@ -65,7 +65,7 @@ namespace NowOverlayer
                 }
                 if (rel == null)
                 {
-                    Status = "확인 실패 (" + (req.error ?? "응답을 읽지 못함") + ")";
+                    Status = Loc.T("확인 실패 (") + (req.error ?? Loc.T("응답을 읽지 못함")) + ")";
                     Busy = false;
                     yield break;
                 }
@@ -75,18 +75,18 @@ namespace NowOverlayer
             Version latest, current;
             if (!TryVersion(tag, out latest) || !TryVersion(Main.Mod.Info.Version, out current))
             {
-                Status = "버전을 알 수 없어요: " + tag;
+                Status = Loc.T("버전을 알 수 없어요: ") + tag;
                 Busy = false;
                 yield break;
             }
             if (latest <= current || _staged == tag)
             {
-                Status = _staged == tag ? "v" + tag + " 받아 둠 · 게임을 다시 켜면 적용돼요" : "최신 버전이에요 (v" + Main.Mod.Info.Version + ")";
+                Status = _staged == tag ? "v" + tag + Loc.T(" 받아 둠 · 게임을 다시 켜면 적용돼요") : Loc.T("최신 버전이에요 (v") + Main.Mod.Info.Version + ")";
                 Busy = false;
                 yield break;
             }
 
-            Status = "v" + tag + " 받는 중…";
+            Status = "v" + tag + Loc.T(" 받는 중…");
             Found = tag;
             byte[] dll = null, info = null;
             var fonts = new System.Collections.Generic.List<FontFile>();
@@ -111,7 +111,7 @@ namespace NowOverlayer
                 }
                 if (data == null || data.Length == 0)
                 {
-                    Status = "받기 실패: " + file;
+                    Status = Loc.T("받기 실패: ") + file;
                     Found = null;
                     Busy = false;
                     yield break;
@@ -124,7 +124,7 @@ namespace NowOverlayer
             // a dll must be a PE file; without both files nothing is written
             if (dll == null || info == null || dll.Length < 4096 || dll[0] != 'M' || dll[1] != 'Z')
             {
-                Status = "v" + tag + " 릴리스에 업데이트 파일이 없어요";
+                Status = "v" + tag + Loc.T(" 릴리스에 업데이트 파일이 없어요");
                 Found = null;
                 Busy = false;
                 yield break;
@@ -137,12 +137,12 @@ namespace NowOverlayer
                 Replace(Path.Combine(Main.Mod.Path, "Info.json"), info); // last: it tells UMM the version
                 _staged = tag;
                 Ready = tag;
-                Status = "v" + tag + " 받아 둠 · 게임을 다시 켜면 적용돼요";
+                Status = "v" + tag + Loc.T(" 받아 둠 · 게임을 다시 켜면 적용돼요");
                 Main.Log("Update v" + tag + " downloaded");
             }
             catch (Exception e)
             {
-                Status = "업데이트 쓰기 실패: " + e.Message;
+                Status = Loc.T("업데이트 쓰기 실패: ") + e.Message;
                 Main.LogError("Update failed", e);
             }
             Found = null;

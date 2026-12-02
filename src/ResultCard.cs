@@ -51,7 +51,7 @@ namespace NowOverlayer
             }
         }
 
-        private static bool Korean => RDString.language == SystemLanguage.Korean;
+        private static bool Korean => Loc.Lang != 1; // Korean or Japanese wording (Loc.T turns it Japanese); English otherwise
 
         private readonly Overlay _o;
         private readonly Board _board;
@@ -120,15 +120,23 @@ namespace NowOverlayer
         }
 
         // A blurred, grey and darkened copy of a screen grab that the caller owns (the main menu's background).
-        public static Texture2D BackdropOf(Texture2D src, float brightness)
+        public static Texture2D BackdropOf(Texture2D src, float brightness, bool grey = true)
         {
             Blur(src);
             var px = (Color32[])_blurPx.Clone();
             for (int i = 0; i < px.Length; i++)
             {
                 Color32 p = px[i];
-                var l = (byte)Mathf.Clamp((p.r * 3 + p.g * 6 + p.b) / 10 * brightness, 0f, 255f);
-                px[i] = new Color32(l, l, l, 255);
+                if (grey)
+                {
+                    var l = (byte)Mathf.Clamp((p.r * 3 + p.g * 6 + p.b) / 10 * brightness, 0f, 255f);
+                    px[i] = new Color32(l, l, l, 255);
+                }
+                else
+                {
+                    px[i] = new Color32((byte)Mathf.Clamp(p.r * brightness, 0f, 255f), (byte)Mathf.Clamp(p.g * brightness, 0f, 255f),
+                        (byte)Mathf.Clamp(p.b * brightness, 0f, 255f), 255);
+                }
             }
             var t = new Texture2D(_bw, _bh, TextureFormat.RGB24, false)
                 { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
@@ -534,7 +542,7 @@ namespace NowOverlayer
         {
             bool allX = c[1] + c[2] + c[3] + c[4] + c[5] + c[6] + c[7] + c[8] + c[9] == 0;
             bool fullPerfect = c[4] + c[5] + c[6] + c[7] + c[8] + c[9] == 0;
-            string type = allX ? "ALL XPERFECT" : fullPerfect ? (Korean ? "완벽한 플레이" : "PURE PERFECT") : (Korean ? "클리어" : "CLEAR");
+            string type = allX ? "ALL XPERFECT" : fullPerfect ? (Korean ? Loc.T("완벽한 플레이") : "PURE PERFECT") : (Korean ? Loc.T("클리어") : "CLEAR");
             float x = d.XAcc * 100f;
             if (allX) return new Grade { Letter = "X", Type = type, Top = Color.white, Bottom = Snapshot.Hex("6FE9FF") };
             if (x >= 99.5f) return new Grade { Letter = "SS", Type = type, Top = Snapshot.Hex("FFF3B0"), Bottom = Snapshot.Hex("FFB300") };
@@ -686,8 +694,8 @@ namespace NowOverlayer
                 int dash = title.IndexOf(" - ", StringComparison.Ordinal);
                 _title.text = dash > 0 ? title.Substring(dash + 3) : title; // no title: left empty
                 Array.Copy(counts, _counts, 10);
-                _accLabel.text = ko ? "절대정확도" : "X-Accuracy";
-                _rankLabel.text = ko ? "등급" : "Rank";
+                _accLabel.text = ko ? Loc.T("절대정확도") : "X-Accuracy";
+                _rankLabel.text = ko ? Loc.T("등급") : "Rank";
                 _acc01 = d.XAcc;
                 _rank.text = g.Letter;
                 _rank.fontSize = g.Letter.Length > 1 ? 130f : 150f;
@@ -716,9 +724,9 @@ namespace NowOverlayer
                 int[] c = _counts;
                 string N(int v, int row) => "<color=#" + RowColor(row) + "><b>" + Mathf.RoundToInt(v * k).ToString("N0") + "</b></color>";
                 const string gap = "    ";
-                _lines[0].text = (ko ? "빠름 " : "E.Perfect ") + N(c[2], 2) + gap + (ko ? "정확 " : "Perfect ") + N(c[0] + c[1], 1) + gap + (ko ? "느림 " : "L.Perfect ") + N(c[3], 3);
-                _lines[1].text = (ko ? "너무빠름 " : "Too Early ") + N(c[7], 7) + gap + (ko ? "빠름! " : "Early! ") + N(c[5], 5) + gap + (ko ? "느림! " : "Late! ") + N(c[6], 6);
-                _lines[2].text = (ko ? "과부하 " : "Overload ") + N(c[4], 4) + gap + (ko ? "놓침 " : "Miss ") + N(c[9] + c[8], 9);
+                _lines[0].text = (ko ? Loc.T("빠름 ") : "E.Perfect ") + N(c[2], 2) + gap + (ko ? Loc.T("정확 ") : "Perfect ") + N(c[0] + c[1], 1) + gap + (ko ? Loc.T("느림 ") : "L.Perfect ") + N(c[3], 3);
+                _lines[1].text = (ko ? Loc.T("너무빠름 ") : "Too Early ") + N(c[7], 7) + gap + (ko ? Loc.T("빠름! ") : "Early! ") + N(c[5], 5) + gap + (ko ? Loc.T("느림! ") : "Late! ") + N(c[6], 6);
+                _lines[2].text = (ko ? Loc.T("과부하 ") : "Overload ") + N(c[4], 4) + gap + (ko ? Loc.T("놓침 ") : "Miss ") + N(c[9] + c[8], 9);
             }
 
             private static readonly Vector3[] Corners = new Vector3[4];
@@ -844,7 +852,7 @@ namespace NowOverlayer
             private const float ScreenY = 0.2f; // card center above the screen center, as a share of the height
             private const float LandAt = 0.32f;  // when the card reaches its spot and the F pops in
 
-            private static readonly string[] ShortKo = { "X 정확", "정확", "빠름", "느림", "과부하", "빠름!", "느림!", "너무빠름", "너무느림", "놓침" };
+            private static string[] ShortKo => new[] { Loc.T("X 정확"), Loc.T("정확"), Loc.T("빠름"), Loc.T("느림"), Loc.T("과부하"), Loc.T("빠름!"), Loc.T("느림!"), Loc.T("너무빠름"), Loc.T("너무느림"), Loc.T("놓침") };
             private static readonly string[] ShortEn = { "XPerf", "Perfect", "E.Perf", "L.Perf", "Overload", "Early!", "Late!", "T.Early", "T.Late", "Miss" };
 
             public readonly RectTransform Root;
@@ -930,9 +938,9 @@ namespace NowOverlayer
                 string song, artist;
                 SplitTitle(d.Title, out song, out artist);
                 _title.text = song;
-                _type.text = ko ? "실패" : "Failed";
-                _heroLabel.text = ko ? "진행도" : "Progress";
-                _statLabels.text = ko ? "최고\n절대정확도\n콤보" : "Best\nX-Acc\nCombo";
+                _type.text = ko ? Loc.T("실패") : "Failed";
+                _heroLabel.text = ko ? Loc.T("진행도") : "Progress";
+                _statLabels.text = ko ? Loc.T("최고\n절대정확도\n콤보") : "Best\nX-Acc\nCombo";
                 _statValues.text = Pct(d.Best) + "\n" + Pct(d.XAcc) + "\n" + d.MaxCombo.ToString("N0");
                 _progress = Mathf.Clamp01(d.Progress);
                 _best.gameObject.SetActive(d.Best > 0f && d.Best < 1f);

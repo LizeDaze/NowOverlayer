@@ -42,6 +42,7 @@
     <None Remove="web\**" />
     <None Include="Info.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Font\*.ttf" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="loc/strings.tsv" LogicalName="NowOverlayer.loc.strings.tsv" />
     <EmbeddedResource Include="licenses\*.txt" LogicalName="NowOverlayer.licenses.%(Filename)%(Extension)" />
   </ItemGroup>
   <Target Name="CopyToMods" AfterTargets="Build" Condition="Exists('$(AdofaiDir)\Mods') And '$(NoCopy)' != 'true'">

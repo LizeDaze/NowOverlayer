@@ -11,7 +11,25 @@ namespace NowOverlayer
     // in from the side.
     public class ClientMenu : MonoBehaviour
     {
-        public static bool Active { get; private set; }
+        private static bool _active;
+        private static ClientMenu _self;
+
+        // the component (Update, OnGUI) is enabled only while the menu is up
+        public static bool Active
+        {
+            get => _active;
+            private set
+            {
+                _active = value;
+                if (_self) _self.enabled = value;
+            }
+        }
+
+        private void Awake()
+        {
+            _self = this;
+            enabled = _active;
+        }
         public const int ReplayPage = 9; // index into Pages
 
         private const float RailW = 250f, PageW = 780f, Pad = 34f;
@@ -105,17 +123,17 @@ namespace NowOverlayer
                 }
                 GUI.color = c;
             }
-            if (GUI.Button(new Rect(rx, sh - 182f, RailW - 48f, 38f), "모드 창 (UMM)", Ui.Secondary))
+            if (GUI.Button(new Rect(rx, sh - 182f, RailW - 48f, 38f), Loc.T("모드 창 (UMM)"), Ui.Secondary))
             {
                 Close();
                 UnityModManagerNet.UnityModManager.UI.Instance?.ToggleWindow(true);
             }
-            if (GUI.Button(new Rect(rx, sh - 132f, RailW - 48f, 44f), "화면 편집", Ui.Primary))
+            if (GUI.Button(new Rect(rx, sh - 132f, RailW - 48f, 44f), Loc.T("화면 편집"), Ui.Primary))
             {
                 Close();
                 OverlayEditor.Open();
             }
-            if (GUI.Button(new Rect(rx, sh - 80f, RailW - 48f, 38f), "닫기  (Esc)", Ui.Ghost)) Close();
+            if (GUI.Button(new Rect(rx, sh - 80f, RailW - 48f, 38f), Loc.T("닫기  (Esc)"), Ui.Ghost)) Close();
 
             // page: title + the same page as the UMM window, sliding in when switched
             float pu = Brand.OutCubic((now - _pageAt) / 0.32f);
@@ -140,9 +158,9 @@ namespace NowOverlayer
             float vx = slide + panelW + 40f, vw = sw - (slide + panelW) - 80f;
             if (vw > 260f)
             {
-                GUI.Label(new Rect(vx, 34f, vw, 30f), "실시간 미리보기", _brand);
-                GUI.Label(new Rect(vx, 64f, vw, 22f), "바꾼 설정이 뒤쪽 화면에 바로 보여요", _caption);
-                string[] demos = { "클리어 결과", "실패 결과", "등장 애니메이션", "콤보 효과" };
+                GUI.Label(new Rect(vx, 34f, vw, 30f), Loc.T("실시간 미리보기"), _brand);
+                GUI.Label(new Rect(vx, 64f, vw, 22f), Loc.T("바꾼 설정이 뒤쪽 화면에 바로 보여요"), _caption);
+                string[] demos = { Loc.T("클리어 결과"), Loc.T("실패 결과"), Loc.T("등장 애니메이션"), Loc.T("콤보 효과") };
                 float bw = Mathf.Min(170f, (vw - 30f) / 2f);
                 for (int i = 0; i < demos.Length; i++)
                 {

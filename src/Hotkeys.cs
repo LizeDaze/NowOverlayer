@@ -20,7 +20,7 @@ namespace NowOverlayer
 
         public string Label()
         {
-            if (Key == KeyCode.None) return "없음";
+            if (Key == KeyCode.None) return Loc.T("없음");
             string s = "";
             if (Ctrl) s += "Ctrl + ";
             if (Shift) s += "Shift + ";
@@ -62,21 +62,21 @@ namespace NowOverlayer
 
         public static readonly Entry[] All =
         {
-            new Entry { Name = "빠른 메뉴 열기 / 닫기", Description = "화면 편집 · 설정 · 모드 창으로 가는 작은 메뉴",
+            new Entry { Name = Loc.T("빠른 메뉴 열기 / 닫기"), Description = Loc.T("화면 편집 · 설정 · 모드 창으로 가는 작은 메뉴"),
                 Get = s => s.HkQuick, Set = (s, h) => s.HkQuick = h },
-            new Entry { Name = "클라이언트 메뉴 열기 / 닫기", Description = "설정 · 리플레이 · 미리보기가 있는 전체 화면 메뉴",
+            new Entry { Name = Loc.T("클라이언트 메뉴 열기 / 닫기"), Description = Loc.T("설정 · 리플레이 · 미리보기가 있는 전체 화면 메뉴"),
                 Get = s => s.HkMenu, Set = (s, h) => s.HkMenu = h },
-            new Entry { Name = "오버레이 보이기 / 숨기기", Description = "플레이 중 오버레이 전체를 잠깐 숨겨요",
+            new Entry { Name = Loc.T("오버레이 보이기 / 숨기기"), Description = Loc.T("플레이 중 오버레이 전체를 잠깐 숨겨요"),
                 Get = s => s.HkToggle, Set = (s, h) => s.HkToggle = h },
-            new Entry { Name = "화면 편집 열기 / 닫기", Description = "모드 창 없이 바로 편집 화면으로",
+            new Entry { Name = Loc.T("화면 편집 열기 / 닫기"), Description = Loc.T("모드 창 없이 바로 편집 화면으로"),
                 Get = s => s.HkEditor, Set = (s, h) => s.HkEditor = h },
-            new Entry { Name = "다음 프리셋", Description = "저장한 프리셋을 차례로 바꿔요",
+            new Entry { Name = Loc.T("다음 프리셋"), Description = Loc.T("저장한 프리셋을 차례로 바꿔요"),
                 Get = s => s.HkNextPreset, Set = (s, h) => s.HkNextPreset = h },
-            new Entry { Name = "이전 프리셋", Description = "",
+            new Entry { Name = Loc.T("이전 프리셋"), Description = "",
                 Get = s => s.HkPrevPreset, Set = (s, h) => s.HkPrevPreset = h },
-            new Entry { Name = "결과 카드 닫기", Description = "떠 있는 결과 카드를 바로 닫아요",
+            new Entry { Name = Loc.T("결과 카드 닫기"), Description = Loc.T("떠 있는 결과 카드를 바로 닫아요"),
                 Get = s => s.HkCloseResult, Set = (s, h) => s.HkCloseResult = h },
-            new Entry { Name = "등장 애니메이션 다시 보기", Description = "",
+            new Entry { Name = Loc.T("등장 애니메이션 다시 보기"), Description = "",
                 Get = s => s.HkReplayIntro, Set = (s, h) => s.HkReplayIntro = h }
         };
 
@@ -92,7 +92,7 @@ namespace NowOverlayer
             if (s.HkToggle.Down())
             {
                 s.OverlayHidden = !s.OverlayHidden;
-                o.ShowToast(s.OverlayHidden ? "오버레이 숨김" : "오버레이 보임");
+                o.ShowToast(s.OverlayHidden ? Loc.T("오버레이 숨김") : Loc.T("오버레이 보임"));
             }
             if (s.HkMenu.Down() && !OverlayEditor.Active && !QuickMenu.Active) ClientMenu.Toggle();
             if (s.HkQuick.Down() && !OverlayEditor.Active && !ClientMenu.Active) QuickMenu.Toggle();

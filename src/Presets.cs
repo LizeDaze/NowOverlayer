@@ -64,7 +64,7 @@ namespace NowOverlayer
             {
                 if ((p.FontPath ?? "") != (s.FontPath ?? "")) o.SetFont(p.FontPath);
                 else o.Rebuild();
-                o.ShowToast("프리셋 · " + p.Name);
+                o.ShowToast(Loc.T("프리셋 · ") + p.Name);
             }
             s.Save(Main.Mod);
         }

@@ -35,18 +35,18 @@ namespace NowOverlayer
         {
             switch (t)
             {
-                case AnimType.None: return "없음";
-                case AnimType.Fade: return "페이드";
-                case AnimType.SlideIn: return "가장자리에서 슬라이드";
-                case AnimType.RiseUp: return "아래에서 떠오르기";
-                case AnimType.DropDown: return "위에서 내려오기";
-                case AnimType.Pop: return "팝";
-                case AnimType.ZoomOut: return "줌 아웃";
-                case AnimType.Bounce: return "통통 떨어지기";
-                case AnimType.Typewriter: return "타자기";
-                case AnimType.Glitch: return "글리치";
-                case AnimType.Flip: return "펼치기";
-                case AnimType.Swing: return "흔들며 등장";
+                case AnimType.None: return Loc.T("없음");
+                case AnimType.Fade: return Loc.T("페이드");
+                case AnimType.SlideIn: return Loc.T("가장자리에서 슬라이드");
+                case AnimType.RiseUp: return Loc.T("아래에서 떠오르기");
+                case AnimType.DropDown: return Loc.T("위에서 내려오기");
+                case AnimType.Pop: return Loc.T("팝");
+                case AnimType.ZoomOut: return Loc.T("줌 아웃");
+                case AnimType.Bounce: return Loc.T("통통 떨어지기");
+                case AnimType.Typewriter: return Loc.T("타자기");
+                case AnimType.Glitch: return Loc.T("글리치");
+                case AnimType.Flip: return Loc.T("펼치기");
+                case AnimType.Swing: return Loc.T("흔들며 등장");
             }
             return t.ToString();
         }

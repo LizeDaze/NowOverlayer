@@ -1,0 +1,576 @@
+없음	None	なし
+페이드	Fade	フェード
+가장자리에서 슬라이드	Slide in from the edge	端からスライド
+아래에서 떠오르기	Rise from below	下から浮かぶ
+위에서 내려오기	Drop from above	上から降りる
+팝	Pop	ポップ
+줌 아웃	Zoom out	ズームアウト
+통통 떨어지기	Bouncy drop	ぽよんと落ちる
+타자기	Typewriter	タイプライター
+글리치	Glitch	グリッチ
+펼치기	Unfold	広げる
+흔들며 등장	Swing in	揺れて登場
+ScreenCapture 없음	ScreenCapture unavailable	ScreenCapture がありません
+캡처 저장 · 	Screenshot saved · 	キャプチャ保存 · 
+캡처 실패	Screenshot failed	キャプチャ失敗
+모드 창 (UMM)	Mod window (UMM)	MODウィンドウ (UMM)
+화면 편집	Edit screen	画面編集
+닫기  (Esc)	Close  (Esc)	閉じる  (Esc)
+실시간 미리보기	Live preview	リアルタイムプレビュー
+바꾼 설정이 뒤쪽 화면에 바로 보여요	Changes show right away on the screen behind	変更した設定が後ろの画面にすぐ表示されます
+클리어 결과	Clear result	クリア結果
+실패 결과	Fail result	失敗結果
+등장 애니메이션	Intro animation	登場アニメーション
+콤보 효과	Combo effect	コンボ演出
+꺼짐	Off	オフ
+Application ID를 넣어 주세요	Enter the Application ID	Application ID を入力してください
+디스코드가 켜져 있지 않아요	Discord isn't running	Discord が起動していません
+연결 중…	Connecting…	接続中…
+연결 실패: 	Connection failed: 	接続失敗: 
+꺼짐 · 위의 [사용]을 켜 주세요	Off · turn on [Enable] above	オフ · 上の[使用]をオンにしてください
+확인 실패: 	Check failed: 	確認失敗: 
+디스코드가 연결을 끊었어요	Discord closed the connection	Discord が接続を切りました
+연결 끊김: 	Disconnected: 	切断: 
+ · 다시 연결할게요	 · reconnecting	 · 再接続します
+연결됨 · 	Connected · 	接続済み · 
+디스코드 오류: 	Discord error: 	Discord エラー: 
+보내기 실패 (	Send failed (	送信失敗 (
+보내기 실패: 	Send failed: 	送信失敗: 
+맵 진행도	Map progress	マップ進行度
+절대정확도	X-Accuracy	絶対精度
+음악 시간	Music time	曲の時間
+판정범위	Timing scale	判定範囲
+진행 바	Progress bar	進行バー
+콤보	Combo	コンボ
+판정 개수	Judgement counts	判定数
+시도 횟수	Attempts	試行回数
+정확도	Accuracy	精度
+최고 기록	Best	最高記録
+타이밍 오차	Timing offset	タイミング誤差
+현재 시각	Clock	現在時刻
+곡 정보	Song info	曲情報
+타일 번호	Tile number	タイル番号
+체크포인트	Checkpoints	チェックポイント
+사용자 텍스트	Custom text	カスタムテキスト
+채팅창	Chat window	チャット欄
+맵 최고 정확도	Map best accuracy	マップ最高精度
+첫 클리어	First clear	初クリア
+이미지 · GIF	Image · GIF	画像 · GIF
+웹캠	Webcam	Webカメラ
+일반 정확도 %	Normal accuracy %	通常精度 %
+이 시작 위치에서의 최고 진행도	Best progress from this start point	この開始位置での最高進行度
+마지막 입력 오차(ms)와 평균	Last input offset (ms) and average	最後の入力誤差(ms)と平均
+화면 프레임	Frame rate	フレームレート
+실제 시각 (방송용)	Real time (for streams)	実際の時刻 (配信用)
+작곡가 - 곡 제목	Artist - Song title	作曲者 - 曲名
+현재 타일 / 전체 타일	Current tile / total tiles	現在のタイル / 全タイル
+체크포인트 사용 횟수	Checkpoints used	チェックポイント使用回数
+{토큰}을 넣어 직접 만드는 문구	Your own text with {tokens}	{トークン}を入れて作る自由な文言
+weflab 채팅창 · 후원 알림 같은 방송 위젯을 화면에 표시	Shows stream widgets like the weflab chat or donation alerts	weflab チャット欄や投げ銭通知などの配信ウィジェットを表示
+처음부터 깬 판 중 가장 높은 절대정확도	Highest X-Accuracy among full runs	最初からクリアした中で最も高い絶対精度
+이 맵을 처음 깬 날짜와 클리어 횟수	Date of the first clear and clear count	このマップを初めてクリアした日とクリア回数
+PNG·JPG·GIF를 화면에 표시 (움직이는 GIF도 돼요)	Shows PNG·JPG·GIF on screen (animated GIFs too)	PNG·JPG·GIF を画面に表示 (動く GIF も可)
+캠 화면을 띄워요 (모양·테두리·거울 모드·확대)	Shows your camera (shape·border·mirror·zoom)	カメラ映像を表示 (形·枠·ミラー·拡大)
+빠른 메뉴 열기 / 닫기	Open / close quick menu	クイックメニューを開く / 閉じる
+화면 편집 · 설정 · 모드 창으로 가는 작은 메뉴	Small menu to screen edit · settings · mod window	画面編集 · 設定 · MODウィンドウへの小さなメニュー
+클라이언트 메뉴 열기 / 닫기	Open / close client menu	クライアントメニューを開く / 閉じる
+설정 · 리플레이 · 미리보기가 있는 전체 화면 메뉴	Full-screen menu with settings · replays · preview	設定 · リプレイ · プレビューのある全画面メニュー
+오버레이 보이기 / 숨기기	Show / hide overlay	オーバーレイ表示 / 非表示
+플레이 중 오버레이 전체를 잠깐 숨겨요	Briefly hides the whole overlay while playing	プレイ中にオーバーレイ全体を一時的に隠します
+화면 편집 열기 / 닫기	Open / close screen edit	画面編集を開く / 閉じる
+모드 창 없이 바로 편집 화면으로	Straight to the editor without the mod window	MODウィンドウなしで直接編集画面へ
+다음 프리셋	Next preset	次のプリセット
+저장한 프리셋을 차례로 바꿔요	Cycles through your saved presets	保存したプリセットを順番に切り替えます
+이전 프리셋	Previous preset	前のプリセット
+결과 카드 닫기	Close result card	結果カードを閉じる
+떠 있는 결과 카드를 바로 닫아요	Closes the result card on screen right away	表示中の結果カードをすぐ閉じます
+등장 애니메이션 다시 보기	Replay intro animation	登場アニメーションをもう一度
+오버레이 숨김	Overlay hidden	オーバーレイ非表示
+오버레이 보임	Overlay shown	オーバーレイ表示
+이미지 불러오는 중…	Loading image…	画像を読み込み中…
+이미지를 골라 주세요	Choose an image	画像を選んでください
+GIF 프레임이 없어요	The GIF has no frames	GIF にフレームがありません
+이미지를 불러오지 못했어요\n	Couldn't load the image\n	画像を読み込めませんでした\n
+PNG / JPG / GIF만 돼요	PNG / JPG / GIF only	PNG / JPG / GIF のみ対応
+연결 안 됨	Not connected	未接続
+연결됨 · 녹화 중	Connected · recording	接続済み · 録画中
+OBS가 녹화 요청에 답하지 않아요	OBS didn't answer the record request	OBS が録画リクエストに応答しません
+연결됨 · 녹화 저장됨	Connected · recording saved	接続済み · 録画を保存しました
+오류: 	Error: 	エラー: 
+인증 중…	Authenticating…	認証中…
+비밀번호가 틀려요. OBS → 도구 → WebSocket 서버 설정 → 연결 정보 보기에서 비밀번호를 복사해 붙여넣어 주세요	Wrong password. In OBS → Tools → WebSocket Server Settings → Show Connect Info, copy the password and paste it here	パスワードが違います。OBS → ツール → WebSocket サーバー設定 → 接続情報を表示 からパスワードをコピーして貼り付けてください
+OBS WebSocket 버전이 맞지 않아요 (OBS 28 이상 필요)	OBS WebSocket version mismatch (needs OBS 28 or later)	OBS WebSocket のバージョンが合いません (OBS 28 以上が必要)
+OBS가 연결을 끊었어요 (다른 곳에서 세션을 종료)	OBS closed the connection (session ended elsewhere)	OBS が接続を切りました (別の場所でセッション終了)
+OBS가 종료됐어요	OBS has closed	OBS が終了しました
+OBS가 연결을 닫았어요 (코드 	OBS closed the connection (code 	OBS が接続を閉じました (コード 
+연결됨	Connected	接続済み
+OBS 요청 실패: 리플레이 버퍼가 꺼져 있어요 (OBS 설정 → 출력 → 리플레이 버퍼)	OBS request failed: the replay buffer is off (OBS Settings → Output → Replay Buffer)	OBS リクエスト失敗: リプレイバッファがオフです (OBS 設定 → 出力 → リプレイバッファ)
+OBS 요청 실패 (	OBS request failed (	OBS リクエスト失敗 (
+항목 추가	Add item	項目を追加
+눌러서 화면 가운데에 추가해요. 추가한 뒤 드래그로 옮기면 돼요.	Click to add it at the center of the screen, then drag it into place.	クリックで画面中央に追加します。追加後にドラッグで移動できます。
+닫기	Close	閉じる
+자르기  ←	Crop  ←	切り抜き  ←
+텍스트	Text	テキスト
+선택한 항목	Selection	選択中の項目
+개 선택	 selected	個選択
+복제	Duplicate	複製
+삭제	Delete	削除
+정렬	Align	整列
+왼쪽	Left	左
+가운데	Center	中央
+오른쪽	Right	右
+위	Top	上
+아래	Bottom	下
+간격 똑같이	Space evenly	等間隔
+가로	Horizontal	横
+세로	Vertical	縦
+크기 · 표시	Size · display	サイズ · 表示
+−  작게	−  Smaller	−  小さく
++  크게	+  Bigger	+  大きく
+모서리 점을 끌거나 마우스 휠로도 한꺼번에 바꿀 수 있어요.	You can also drag the corner points or use the mouse wheel to resize them all at once.	角の点をドラッグするかマウスホイールでもまとめて変えられます。
+투명도	Opacity	不透明度
+모두 숨기기	Hide all	すべて隠す
+선택한 항목 없음	Nothing selected	選択中の項目なし
+화면에서 항목을 클릭하면 여기서 위치·크기·색·애니메이션을 바꿀 수 있어요.	Click an item on screen to change its position·size·color·animation here.	画面の項目をクリックすると、ここで位置·サイズ·色·アニメーションを変えられます。
+· 도구: V 이동 · M 선택 윤곽 · T 텍스트 · C 자르기(웹캠)\n· 상자의 모서리 4개 · 가장자리 4개 점으로 크기 (Shift 비율 유지, Alt 가운데 기준)\n· 빈 곳을 끌면 여러 개 선택, Shift / Ctrl + 클릭으로 추가·빼기, Ctrl+A 전체\n· 방향키 1px, Shift+방향키 10px 이동\n· Ctrl+Z 실행 취소, Ctrl+Shift+Z 다시, Ctrl+D 복제, Delete 삭제\n· Tab 패널 숨기기 · Esc 선택 해제, 한 번 더 누르면 편집 끝	· Tools: V move · M marquee · T text · C crop (webcam)\n· Resize with the 4 corner and 4 edge points (Shift keeps ratio, Alt from center)\n· Drag empty space to select several, Shift / Ctrl + click to add·remove, Ctrl+A all\n· Arrow keys move 1px, Shift+arrows 10px\n· Ctrl+Z undo, Ctrl+Shift+Z redo, Ctrl+D duplicate, Delete removes\n· Tab hides panels · Esc deselects, press again to finish editing	· ツール: V 移動 · M 範囲選択 · T テキスト · C 切り抜き(Webカメラ)\n· 角4つ · 辺4つの点でサイズ変更 (Shift 比率維持、Alt 中央基準)\n· 空いた所をドラッグで複数選択、Shift / Ctrl + クリックで追加·解除、Ctrl+A 全選択\n· 矢印キー 1px、Shift+矢印キー 10px 移動\n· Ctrl+Z 元に戻す、Ctrl+Shift+Z やり直し、Ctrl+D 複製、Delete 削除\n· Tab パネルを隠す · Esc 選択解除、もう一度で編集終了
+참고	Note	参考
+편집 중에도 게임 입력이 같이 들어갈 수 있어요. 레벨 선택 화면이나 일시정지 상태에서 편집하는 걸 추천해요.	Game input can still go through while editing. Editing on the level select screen or while paused is recommended.	編集中もゲームの入力が入ることがあります。レベル選択画面か一時停止中の編集をおすすめします。
+화면에 표시	Show on screen	画面に表示
+위치 · 크기	Position · size	位置 · サイズ
+크기	Size	サイズ
+너비	Width	幅
+두께	Thickness	太さ
+높이	Height	高さ
+Combo 글자 색	Combo text color	Combo 文字の色
+색 입히기	Tint	色を付ける
+테두리 색	Border color	枠の色
+글자	Text	文字
+글자 크기	Text size	文字サイズ
+콤보 숫자 색	Combo number color	コンボ数字の色
+콤보 모양	Combo layout	コンボの形
+제목 위	Title on top	タイトルが上
+숫자 위	Number on top	数字が上
+한 줄	One line	一行
+제목과 숫자 간격	Title–number spacing	タイトルと数字の間隔
+왼쪽으로 끌면 더 붙어요 · 0이 기본	Drag left to tighten · 0 is default	左にドラッグでより詰まります · 0 が基本
+내용	Content	内容
+눌러서 넣기	Click to insert	クリックで挿入
+이미지	Image	画像
+효과	Effects	効果
+전체 글꼴 따르기	Follow the global font	全体フォントに合わせる
+글꼴	Font	フォント
+파일 경로로 불러오기 (ttf · otf)	Load from a file path (ttf · otf)	ファイルパスから読み込む (ttf · otf)
+붙여넣기	Paste	貼り付け
+이 경로로 불러오기	Load this path	このパスを読み込む
+글꼴로 읽을 수 없는 파일이에요: 	This file can't be read as a font: 	フォントとして読めないファイルです: 
+목록에서 찾기	Find in list	一覧から探す
+불러올 수 없는 글꼴이에요: 	This font can't be loaded: 	読み込めないフォントです: 
+12개까지 보여요. 이름으로 찾아 주세요.	Shows up to 12. Search by name.	12個まで表示されます。名前で探してください。
+전체 설정 (	Global setting (	全体設定 (
+전체 설정 따르기	Follow global setting	全体設定に合わせる
+▶  미리보기	▶  Preview	▶  プレビュー
+카메라	Camera	カメラ
+↻ 다시 찾기	↻ Search again	↻ 再検索
+연결된 카메라를 찾지 못했어요.	No connected camera found.	接続されたカメラが見つかりません。
+모양	Shape	形
+사각형	Rectangle	四角形
+둥근 모서리	Rounded	角丸
+원	Circle	円
+방향	Rotation	向き
+↺  왼쪽으로	↺  Left	↺  左へ
+↻  오른쪽으로	↻  Right	↻  右へ
+상하 반전	Flip vertically	上下反転
+거울 모드 (좌우 반전)	Mirror (flip horizontally)	ミラーモード (左右反転)
+확대	Zoom	拡大
+테두리 두께	Border width	枠の太さ
+자르기	Crop	切り抜き
+자르기 도구 끄기	Turn off crop tool	切り抜きツールをオフ
+화면에서 자르기 (C)	Crop on screen (C)	画面上で切り抜き (C)
+자르기 없애기	Remove crop	切り抜きを解除
+자른 만큼 남은 부분이 상자를 꽉 채워요. 자르기 도구로는 상자 가장자리를 끌어서 잘라요.	What's left after cropping fills the box. With the crop tool, drag the box edges to crop.	切り抜いた残りが枠いっぱいに広がります。切り抜きツールでは枠の端をドラッグして切ります。
+캠은 화면에 보일 때만 켜지고, 오버레이가 5초 넘게 꺼져 있으면 꺼져요.	The camera is only on while it's visible, and turns off when the overlay is off for over 5 seconds.	カメラは画面に表示中だけオンになり、オーバーレイが5秒以上オフだとオフになります。
+파일 이름, 파일 경로, 또는 https:// 주소	File name, file path, or https:// address	ファイル名、ファイルパス、または https:// アドレス
+불러오기	Load	読み込む
+원본 크기로	Original size	元のサイズに
+Images 폴더	Images folder	Images フォルダ
+폴더에 PNG · JPG · GIF를 넣으면 여기 나와요.	Put PNG · JPG · GIF files in the folder and they show up here.	フォルダに PNG · JPG · GIF を入れるとここに表示されます。
+Images 폴더 열기	Open Images folder	Images フォルダを開く
+weflab 채팅창 연결	Connect weflab chat	weflab チャット欄を接続
+1. 아래 버튼으로 위플랩 채팅 설정을 열고 로그인해요\n2. 채팅창 주소(링크)를 복사해요\n3. [링크 붙여넣기]를 누르면 바로 연결돼요	1. Open the weflab chat settings with the button below and log in\n2. Copy the chat window address (link)\n3. Press [Paste link] and it connects right away	1. 下のボタンで weflab のチャット設定を開いてログインします\n2. チャット欄のアドレス(リンク)をコピーします\n3. [リンクを貼り付け]を押すとすぐ接続されます
+위플랩 채팅 설정 열기	Open weflab chat settings	weflab チャット設定を開く
+링크 붙여넣기	Paste link	リンクを貼り付け
+주소 (다른 방송 위젯도 돼요)	Address (other stream widgets work too)	アドレス (他の配信ウィジェットも可)
+새로고침	Reload	再読み込み
+화면에 보이기만 하고 클릭은 안 돼요.	Display only; it can't be clicked.	表示のみで、クリックはできません。
+갱신 횟수 (초당)	Refreshes (per second)	更新回数 (毎秒)
+소리 끄기	Mute	ミュート
+자석	Snap	スナップ
+자석 켜기	Snapping on	スナップをオン
+드래그 중 Alt를 누르면 잠깐 꺼져요	Hold Alt while dragging to turn it off for a moment	ドラッグ中に Alt を押すと一時的にオフ
+화면 가장자리 · 가운데	Screen edges · center	画面の端 · 中央
+분홍 선	Pink lines	ピンクの線
+다른 항목 가장자리 · 가운데	Other items' edges · centers	他の項目の端 · 中央
+청록 선	Teal lines	青緑の線
+같은 간격 맞추기	Match spacing	同じ間隔に揃える
+노란 선 · 두 항목 사이 간격을 그대로 반복	Yellow lines · repeats the gap between two items	黄色の線 · 2つの項目の間隔をそのまま繰り返す
+끌어당기는 거리 (px)	Snap distance (px)	吸着距離 (px)
+화면 가장자리 여백	Screen edge margin	画面端の余白
+이동 도구	Move tool	移動ツール
+선택 윤곽 도구	Marquee tool	範囲選択ツール
+텍스트 도구	Text tool	テキストツール
+자르기 도구	Crop tool	切り抜きツール
+클릭 선택 · 드래그 이동 · 빈 곳 드래그로 여러 개 · 모서리/가장자리 점으로 크기	Click to select · drag to move · drag empty space for several · corner/edge points to resize	クリックで選択 · ドラッグで移動 · 空いた所をドラッグで複数 · 角/辺の点でサイズ
+드래그한 사각형 안의 항목을 모두 선택해요 (항목 위에서 시작해도 선택만)	Selects every item inside the dragged box (starting on an item only selects too)	ドラッグした四角の中の項目をすべて選択します (項目の上から始めても選択のみ)
+화면을 클릭한 자리에 새 텍스트를 넣어요	Adds new text where you click on the screen	画面をクリックした所に新しいテキストを入れます
+웹캠을 고르고 가장자리를 안쪽으로 끌면 그만큼 잘라요	Pick a webcam and drag its edges inward to crop that much	Webカメラを選んで端を内側にドラッグすると、その分切り抜きます
+자석 켬	Snap on	スナップ オン
+자석 끔	Snap off	スナップ オフ
+중앙	Center	中央
+실행 취소	Undo	元に戻す
+다시	Redo	やり直し
+맞춤 (F)	Fit (F)	フィット (F)
+화면 맞춤 켬 (F)	Fit to screen on (F)	画面フィット オン (F)
+화면 맞춤 끔 (F)	Fit to screen off (F)	画面フィット オフ (F)
+다시 찍기	Retake	撮り直し
+배경 다시 찍기	Retake background	背景を撮り直す
+패널	Panels	パネル
+패널 보기 (Shift+Tab)	Show panels (Shift+Tab)	パネルを表示 (Shift+Tab)
+패널 숨기기 (Shift+Tab)	Hide panels (Shift+Tab)	パネルを隠す (Shift+Tab)
+완료	Done	完了
+      화면 	      Screen 	      画面 
+  ·  배율 	  ·  Scale 	  ·  倍率 
+<color=#FF8792>Tab 도구 다시 보기</color> · 	<color=#FF8792>Tab show tools again</color> · 	<color=#FF8792>Tab ツールを再表示</color> · 
+Tab 모두 숨기기 · 	Tab hide all · 	Tab すべて隠す · 
+Ctrl+Z 실행 취소 · Ctrl+C/V 복사·붙여넣기 · Del 삭제 · Shift 비율 유지 · Alt 가운데 기준 · Esc 끝	Ctrl+Z undo · Ctrl+C/V copy·paste · Del delete · Shift keep ratio · Alt from center · Esc finish	Ctrl+Z 元に戻す · Ctrl+C/V コピー·貼り付け · Del 削除 · Shift 比率維持 · Alt 中央基準 · Esc 終了
+속성	Properties	プロパティ
+애니메이션	Animation	アニメーション
+레이어	Layers	レイヤー
++ 추가	+ Add	+ 追加
+한 번 더: 초기화	Once more: reset	もう一度: 初期化
+기본 배치	Default layout	基本配置
+개 맵)	 maps)	マップ)
+ 에서 가져옴 (	 imported (	 から読み込み (
+새 파일	New file	新しいファイル
+프리셋 · 	Preset · 	プリセット · 
+설정	Settings	設定
+오버레이 설정	Overlay settings	オーバーレイ設定
+재생 중 · 	Playing · 	再生中 · 
+리플레이 재생 · 	Replay playback · 	リプレイ再生 · 
+리플레이와 다른 판이에요 · 	This run doesn't match the replay · 	リプレイと違うプレイです · 
+재생 끝 · 클리어	Playback ended · clear	再生終了 · クリア
+재생 끝	Playback ended	再生終了
+재생 멈춤	Playback stopped	再生停止
+다른 레벨	Different level	別のレベル
+시작 타일 	Start from tile 	タイル 
+에서 시작해 주세요		 から開始してください
+판정 	Set the difficulty to 	判定を 
+로 맞춰 주세요		 に合わせてください
+배속 	Set the speed to 	速度を 
+x로 맞춰 주세요	x	x に合わせてください
+리플레이가 어긋나서 멈췄어요 (타일 	The replay went out of sync and stopped (tile 	リプレイがずれたため停止しました (タイル 
+리플레이 재생 오류	Replay playback error	リプレイ再生エラー
+리플레이를 읽을 수 없어요	Can't read the replay	リプレイを読み込めません
+재생 준비 · 	Ready to play · 	再生準備 · 
+ 을(를) 타일 	 plays when you start from tile 	 をタイル 
+부터 시작하면 재생돼요		 から始めると再生されます
+ 판	 run	 のプレイ
+클리어 	Clear 	クリア 
+완벽한 플레이	Pure Perfect	完璧なプレイ
+클리어	Clear	クリア
+등급	Rank	ランク
+빠름 	Early 	速い 
+정확 	Perfect 	正確 
+느림 	Late 	遅い 
+너무빠름 	Too early 	速すぎ 
+빠름! 	Early! 	速い! 
+느림! 	Late! 	遅い! 
+과부하 	Overload 	過負荷 
+놓침 	Miss 	ミス 
+X 정확	X Perfect	X 正確
+정확	Perfect	正確
+빠름	Early	速い
+느림	Late	遅い
+과부하	Overload	過負荷
+빠름!	Early!	速い!
+느림!	Late!	遅い!
+너무빠름	Too early	速すぎ
+너무느림	Too late	遅すぎ
+놓침	Miss	ミス
+실패	Fail	失敗
+진행도	Progress	進行度
+최고\n절대정확도\n콤보	Best\nX-Acc\nCombo	最高\n絶対精度\nコンボ
+메뉴에서 쉬는 중	Resting in the menu	メニューで休憩中
+클라이언트 메뉴	Client menu	クライアントメニュー
+자세한 설정 보기	Show detailed settings	詳細設定を見る
+간편 설정으로	Back to simple settings	かんたん設定へ
+다섯 가지만 정하면 끝나요. 더 많은 설정은 왼쪽 아래 [자세한 설정 보기]에 있어요.	Just five choices and you're done. More settings are under [Show detailed settings] at the bottom left.	5つ決めるだけで完了です。その他の設定は左下の[詳細設定を見る]にあります。
+간편 설정	Simple settings	かんたん設定
+다섯 가지만 정하면 끝나요	Just five choices and you're done	5つ決めるだけで完了です
+일반	General	一般
+색 테마	Color theme	カラーテーマ
+프리셋	Presets	プリセット
+단축키	Hotkeys	ショートカット
+연동	Integrations	連携
+리플레이	Replays	リプレイ
+무엇을 화면에 띄울지 켜고 끄는 곳이에요	Turn on and off what shows on screen	画面に何を表示するかをオン/オフします
+오버레이 전체 색을 한 번에 바꾸고, 콤보 모양을 골라요	Change the whole overlay's colors at once and pick a combo layout	オーバーレイ全体の色を一度に変え、コンボの形を選びます
+오버레이의 모든 글자를 한 글꼴로 바꿔요	Switch every overlay text to one font	オーバーレイのすべての文字を一つのフォントにします
+레벨을 시작할 때 오버레이가 나타나는 모습이에요	How the overlay appears when a level starts	レベル開始時にオーバーレイが現れる演出です
+콤보 축하 효과 · 결과 화면 · 자동 캡처	Combo effects · result screen · auto screenshot	コンボ演出 · 結果画面 · 自動キャプチャ
+지금 배치를 저장해 두고 언제든 다시 불러와요	Save the current layout and load it back any time	今の配置を保存して、いつでも呼び出せます
+자주 쓰는 기능을 키 하나로 실행해요	Run common features with a single key	よく使う機能をキー一つで実行します
+디스코드 상태 표시 · OBS 장면 전환과 녹화	Discord status · OBS scene switching and recording	Discord ステータス · OBS のシーン切替と録画
+지난 판을 그대로 다시 보고, 그때 채팅창도 같이 봐요	Watch past runs again, with the chat from that time	過去のプレイをそのまま見直し、当時のチャット欄も一緒に見られます
+오버레이 켜짐	Overlay on	オーバーレイ オン
+프리셋 	Preset 	プリセット 
+녹화 중	Recording	録画中
+끊김	Disconnected	切断
+디스코드 	Discord 	Discord 
+대기	Waiting	待機
+Ctrl+F10 으로 닫기	Close with Ctrl+F10	Ctrl+F10 で閉じる
+처음이라면 이렇게 해 보세요	New here? Try this	はじめての方はこうしてみてください
+1.  아래 [표시 항목]에서 화면에 띄울 것만 켜요.	1.  Under [Shown items] below, turn on only what you want on screen.	1.  下の[表示項目]で、画面に出したいものだけオンにします。
+2.  왼쪽 아래 [화면 편집]을 누르면 게임이 멈추고, 항목을 끌어서 옮기거나 크기를 바꿀 수 있어요. Esc로 나와요.	2.  Press [Edit screen] at the bottom left: the game pauses and you can drag items around or resize them. Esc to exit.	2.  左下の[画面編集]を押すとゲームが止まり、項目をドラッグで動かしたりサイズを変えたりできます。Esc で終了します。
+3.  [색 테마]에서 색을, [글꼴]에서 글꼴을 한 번에 바꿔요.	3.  Change colors in [Color theme] and fonts in [Font], all at once.	3.  [カラーテーマ]で色を、[フォント]でフォントを一度に変えます。
+4.  마음에 들면 [프리셋]에 저장해 두세요. 언제든 되돌릴 수 있어요.	4.  When you like it, save it under [Presets]. You can always go back.	4.  気に入ったら[プリセット]に保存しておきましょう。いつでも戻せます。
+화면 편집 열기	Open screen edit	画面編集を開く
+색 테마로 가기	Go to color theme	カラーテーマへ
+알겠어요, 닫기	Got it, close	わかりました、閉じる
+표시 항목	Shown items	表示項目
+켜 둔 항목만 플레이 중에 보여요. 위치 · 색 · 크기는 [화면 편집]에서 바꿔요.	Only items that are on show while playing. Change position · color · size in [Edit screen].	オンにした項目だけがプレイ中に表示されます。位置 · 色 · サイズは[画面編集]で変えます。
+화면	Screen	画面
+플레이 중 오버레이 숨기기	Hide overlay while playing	プレイ中にオーバーレイを隠す
+단축키 	Hotkey 	ショートカット 
+게임 기본 곡 제목 숨기기	Hide the game's song title	ゲーム標準の曲名を隠す
+곡 정보 항목(또는 {Title}·{Artist}가 든 사용자 텍스트)이 켜져 있으면, 게임이 크게 띄우는 "작곡가 - 곡"을 숨겨요	When the song info item (or custom text with {Title}·{Artist}) is on, hides the game's big "Artist - Song" caption	曲情報の項目({Title}·{Artist}を含むカスタムテキストも)がオンなら、ゲームが大きく表示する「作曲者 - 曲」を隠します
+모든 항목 배율	Scale of all items	全項目の倍率
+기록	Records	記録
+시도 횟수 · 	Attempts · 	試行回数 · 
+빠른 메뉴	Quick menu	クイックメニュー
+ 로 열어요 (단축키 탭에서 바꿀 수 있어요)	 opens it (change it in the Hotkeys tab)	 で開きます (ショートカットタブで変更できます)
+게임 켤 때 UMM 창 안 띄우기	Don't open the UMM window at launch	ゲーム起動時に UMM ウィンドウを開かない
+Ctrl+F10이나 메뉴의 [모드 창]으로는 그대로 열려요	Ctrl+F10 or the menu's [Mod window] still open it	Ctrl+F10 やメニューの[MODウィンドウ]からは通常どおり開きます
+메뉴 크기	Menu size	メニューのサイズ
+성능	Performance	パフォーマンス
+게임 우선순위 높이기	Raise game priority	ゲームの優先度を上げる
+다른 프로그램보다 게임에 CPU를 먼저 줘서 프레임이 덜 흔들려요 (보통보다 한 단계 위)	Gives the game CPU before other programs so frames stutter less (one step above normal)	他のプログラムより先にゲームへ CPU を回し、フレームが揺れにくくなります (通常より一段階上)
+오버레이는 화면 주사율 이상으로 다시 그리지 않고, 안 보이는 채팅창은 1분 뒤 꺼지고, 플레이 중엔 업데이트 확인을 쉬어요.	The overlay never redraws faster than the screen refresh rate, hidden chat windows shut down after a minute, and update checks pause while playing.	オーバーレイは画面のリフレッシュレート以上に再描画せず、見えないチャット欄は1分後に終了し、プレイ中は更新確認を休みます。
+업데이트	Updates	アップデート
+처음 안내 다시 보기	Show the intro guide again	はじめの案内をもう一度見る
+자동 업데이트	Auto update	自動アップデート
+게임 중에도 5분마다 새 버전을 찾아서 바로 받아 두고, 오른쪽 아래 알림의 [재시작]으로 적용해요	Looks for a new version every 5 minutes, even in game, downloads it, and applies it with [Restart] on the notice at the bottom right	ゲーム中も5分ごとに新しいバージョンを探してすぐ受け取り、右下の通知の[再起動]で適用します
+지금 확인	Check now	今すぐ確認
+등장 방식	Entrance style	登場方法
+플레이를 시작할 때 오버레이가 나타나는 모습이에요. 항목별로 다르게 하려면 화면 편집 → 속성에서 바꿔요.	How the overlay appears when you start playing. To set it per item, change it in Edit screen → Properties.	プレイ開始時にオーバーレイが現れる演出です。項目ごとに変えるには画面編集 → プロパティで変更します。
+타이밍	Timing	タイミング
+길이 (초)	Length (s)	長さ (秒)
+항목 사이 간격 (초)	Gap between items (s)	項目間の間隔 (秒)
+▶  게임 화면에서 미리보기	▶  Preview on the game screen	▶  ゲーム画面でプレビュー
+작게	Small	小
+보통	Normal	普通
+크게	Large	大
+숫자에만	Numbers only	数字のみ
+글자까지 전부	Text too	文字まで全部
+화면에 띄울 것 고르기	Choose what to show	表示するものを選ぶ
+켠 것만 플레이 중에 보여요.	Only what's on shows while playing.	オンにしたものだけがプレイ中に表示されます。
+색 고르기	Pick a color	色を選ぶ
+누르면 바로 바뀌어요. 맨 앞 [기본]은 원래 색이에요.	Changes right away. [Default] at the front is the original color.	押すとすぐ変わります。先頭の[基本]は元の色です。
+기본	Default	基本
+오버레이 전체 크기예요.	The overall overlay size.	オーバーレイ全体のサイズです。
+지금: 	Now: 	現在: 
+기본 (Maplestory Bold)	Default (Maplestory Bold)	基本 (Maplestory Bold)
+글꼴 바꾸러 가기	Change the font	フォントを変えに行く
+기본으로	Reset to default	基本に戻す
+위치 옮기기	Move things	位置を動かす
+게임이 잠깐 멈추고, 항목을 끌어서 옮기거나 크기를 바꿀 수 있어요. 다 했으면 Esc.	The game pauses briefly and you can drag items or resize them. Press Esc when done.	ゲームが一時停止し、項目をドラッグで動かしたりサイズを変えたりできます。終わったら Esc。
+업데이트 · 	Update · 	アップデート · 
+그대로	Keep	そのまま
+녹화 시작	Start recording	録画開始
+녹화 중지	Stop recording	録画停止
+콤보 마일스톤 효과	Combo milestone effect	コンボ節目の演出
+정해 둔 콤보에 닿으면 숫자가 크게 튀고, 금빛 링이 퍼지고, 제목이 "100 COMBO!"로 바뀌어요.	When you reach a set combo, the number pops big, a golden ring spreads, and the title turns into "100 COMBO!".	決めたコンボに達すると数字が大きく弾み、金色のリングが広がり、タイトルが「100 COMBO!」に変わります。
+사용	Enable	使用
+효과를 낼 콤보 (쉼표로 구분)	Combos that trigger it (comma separated)	演出を出すコンボ (カンマ区切り)
+그 뒤로는 매	After that, every	その後は
+콤보마다 (0 = 안 함)	combo (0 = never)	コンボごと (0 = なし)
+효과 색	Effect color	演出の色
+결과 카드	Result card	結果カード
+클리어하면 오른쪽에 유리 패널이 비스듬히 들어오며 판정 수 · 절대정확도 · 등급을 보여 주고, 죽으면 오른쪽에서 작은 유리 카드가 날아와요.	On a clear, a glass panel slides in diagonally on the right with judgements · X-Accuracy · rank; on a death, a small glass card flies in from the right.	クリアすると右側にガラスパネルが斜めに入って判定数 · 絶対精度 · ランクを表示し、死ぬと右から小さなガラスカードが飛んできます。
+클리어했을 때	On clear	クリアしたとき
+죽었을 때	On death	死んだとき
+얼불춤 기본 결과창 대신 띄우기	Show instead of the game's result screen	ゲーム標準の結果画面の代わりに表示
+"축하합니다!"와 판정 글자를 숨기고, 오른쪽에 유리 결과창을 띄워요. 다음 판을 시작할 때까지 떠 있어요	Hides "Congratulations!" and the judgement text and shows a glass result panel on the right. It stays until the next run starts	「おめでとうございます!」と判定の文字を隠し、右側にガラスの結果画面を出します。次のプレイを始めるまで表示されます
+유리 패널 불투명도	Glass panel opacity	ガラスパネルの不透明度
+클리어 후 나타나기까지 (초)	Delay after a clear (s)	クリア後に表示されるまで (秒)
+실패 후 나타나기까지 (초)	Delay after a fail (s)	失敗後に表示されるまで (秒)
+결과 효과음	Result sound	結果の効果音
+클리어 결과창이 뜰 때 짧은 효과음을 내요	Plays a short sound when the clear result appears	クリア結果が出るときに短い効果音を鳴らします
+효과음 크기	Sound volume	効果音の音量
+보여 주는 시간 · 다시 시작할 때까지	Shown for · until restart	表示時間 · 再開まで
+보여 주는 시간 (초)	Shown for (s)	表示時間 (秒)
+크기 (실패 결과만)	Size (fail result only)	サイズ (失敗結果のみ)
+▶  클리어 미리보기	▶  Preview clear	▶  クリアをプレビュー
+▶  실패 미리보기	▶  Preview fail	▶  失敗をプレビュー
+자동 캡처	Auto screenshot	自動キャプチャ
+결과 카드가 뜬 뒤 화면을 PNG로 저장해요. 파일 이름에 날짜·곡 제목·CLEAR/FAIL이 붙어요.	Saves the screen as PNG after the result card appears. The file name gets the date·song title·CLEAR/FAIL.	結果カードが出た後に画面を PNG で保存します。ファイル名に日付·曲名·CLEAR/FAIL が付きます。
+기록을 깼을 때만	Only when breaking a record	記録を更新したときだけ
+첫 클리어 · 최고 정확도 · 최고 진행도	First clear · best accuracy · best progress	初クリア · 最高精度 · 最高進行度
+결과 카드가 뜨고 나서 (초)	After the result card appears (s)	結果カードが出てから (秒)
+저장 폴더 (비워 두면 기본 폴더)	Save folder (empty = default folder)	保存フォルダ (空欄なら基本フォルダ)
+캡처 폴더 열기	Open screenshot folder	キャプチャフォルダを開く
+디스코드 상태 표시	Discord status	Discord ステータス表示
+디스코드 프로필에 "플레이 중"으로 곡 이름과 진행도를 보여 줘요.	Shows the song name and progress on your Discord profile as "Playing".	Discord プロフィールに「プレイ中」として曲名と進行度を表示します。
+1. discord.com/developers/applications 에서 [New Application] (이름이 "플레이 중" 옆에 보여요)\n2. 만든 앱의 Application ID를 아래에 붙여 넣기	1. [New Application] at discord.com/developers/applications (its name shows next to "Playing")\n2. Paste the app's Application ID below	1. discord.com/developers/applications で [New Application] (名前が「プレイ中」の横に表示されます)\n2. 作ったアプリの Application ID を下に貼り付け
+게임 기본 디스코드 상태 끄기	Turn off the game's own Discord status	ゲーム標準の Discord ステータスをオフ
+얼불춤이 직접 띄우는 "커스텀 레벨 플레이 중"이 내 상태를 가리지 않게 해요	Keeps the game's own "Playing a custom level" from covering your status	ゲームが出す「カスタムレベルをプレイ中」で自分のステータスが隠れないようにします
+첫 줄 (플레이 중)	First line (playing)	1行目 (プレイ中)
+둘째 줄 (플레이 중)	Second line (playing)	2行目 (プレイ中)
+메뉴에 있을 때	In the menu	メニューにいるとき
+큰 이미지 키 (앱의 Rich Presence → Art Assets에 올린 이름, 비워도 돼요)	Large image key (name uploaded under the app's Rich Presence → Art Assets, optional)	大きい画像のキー (アプリの Rich Presence → Art Assets に上げた名前、空欄可)
+{Title} {Artist} {Progress} {XAcc} {Combo} {Attempt} 같은 토큰을 쓸 수 있어요. 5초마다 갱신돼요.	You can use tokens like {Title} {Artist} {Progress} {XAcc} {Combo} {Attempt}. Updates every 5 seconds.	{Title} {Artist} {Progress} {XAcc} {Combo} {Attempt} などのトークンが使えます。5秒ごとに更新されます。
+디스코드 연결 상태	Discord connection	Discord 接続状態
+오류	Error	エラー
+끊	Disconn	切
+아직 확인 안 함	Not checked yet	まだ確認していません
+응답 	Reply 	応答 
+응답 기다리는 중… · 	Waiting for a reply… · 	応答待ち… · 
+확인: 	Check: 	確認: 
+마지막으로 보낸 상태: 	Last status sent: 	最後に送ったステータス: 
+↻  새로고침	↻  Reload	↻  再読み込み
+상태 확인	Check status	状態確認
+새로고침은 연결을 새로 맺고 상태를 바로 다시 보내요. 상태 확인은 디스코드에 신호를 보내 살아 있는지 봐요.	Reload reconnects and resends your status right away. Check status pings Discord to see if it's alive.	再読み込みは接続し直してステータスをすぐ再送します。状態確認は Discord に信号を送って生きているか確かめます。
+방금	just now	たった今
+초 전	s ago	秒前
+분 전	m ago	分前
+제목 위 · 숫자 아래	Title above · number below	タイトルが上 · 数字が下
+숫자 위 · 제목 아래	Number above · title below	数字が上 · タイトルが下
+한 줄 (Combo | 257)	One line (Combo | 257)	一行 (Combo | 257)
+고른 색을 오버레이에 한 번에 입혀요. 어디에 입힐지 먼저 골라 주세요.	Applies the chosen color to the overlay at once. First choose where to apply it.	選んだ色をオーバーレイに一度に適用します。先にどこに適用するか選んでください。
+테마 색	Theme color	テーマカラー
+직접 입력  #	Enter manually  #	直接入力  #
+미리보기	Preview	プレビュー
+판정 개수는 판정마다 정해진 색 그대로 보여요.	Judgement counts keep each judgement's own color.	判定数は判定ごとに決まった色のまま表示されます。
+콤보 글자와 숫자를 어떻게 놓을지 골라요. 화면에 있는 모든 콤보에 적용돼요. 하나만 바꾸려면 화면 편집에서 콤보를 눌러요.	Choose how the combo text and number are laid out. Applies to every combo on screen. To change just one, click the combo in Edit screen.	コンボの文字と数字の並べ方を選びます。画面のすべてのコンボに適用されます。一つだけ変えるには画面編集でコンボをクリックします。
+콤보 항목이 없어요. [화면 편집] → + 에서 추가할 수 있어요.	There's no combo item. Add one in [Edit screen] → +.	コンボの項目がありません。[画面編集] → + で追加できます。
+왼쪽으로 끌면 Combo 글자와 숫자가 더 붙어요 · 0이 기본	Drag left to bring the Combo text and number closer · 0 is default	左にドラッグで Combo 文字と数字がより詰まります · 0 が基本
+Combo 글자 색은 [화면 편집]에서 콤보를 누르면 바꿀 수 있어요.	Change the Combo text color by clicking the combo in [Edit screen].	Combo 文字の色は[画面編集]でコンボをクリックすると変えられます。
+● 기본 · 콤보가 쌓일수록 진해지는 빨강	● Default · a red that deepens as the combo grows	● 基本 · コンボが積み重なるほど濃くなる赤
+기본 색으로 되돌리기	Back to default color	基本の色に戻す
+글꼴 파일 경로를 넣어 주세요.	Enter a font file path.	フォントファイルのパスを入力してください。
+ttf 나 otf 파일만 쓸 수 있어요.	Only ttf or otf files work.	ttf か otf ファイルのみ使えます。
+경로 모양이 올바르지 않아요.	That path doesn't look right.	パスの形式が正しくありません。
+파일이 없어요: 	File not found: 	ファイルがありません: 
+전체 글꼴	Global font	全体フォント
+기본 · Maplestory Bold	Default · Maplestory Bold	基本 · Maplestory Bold
+아래 목록에서 고르면 게임 화면에 바로 적용돼서 미리 볼 수 있어요. 글꼴에 없는 글자는 게임 기본 글꼴로 나와요.	Pick from the list below and it's applied to the game screen right away so you can preview it. Characters the font lacks use the game's default font.	下の一覧から選ぶとゲーム画面にすぐ適用されてプレビューできます。フォントにない文字はゲームの基本フォントで表示されます。
+고를 때 모든 항목에 적용	Apply to every item when picking	選ぶときにすべての項目へ適用
+화면 편집에서 글꼴을 따로 정한 항목까지 이 글꼴로 바꿔요	Also switches items that have their own font in Edit screen	画面編集でフォントを個別に決めた項目もこのフォントにします
+따로 정한 글꼴을 쓰는 항목: 	Items with their own font: 	個別フォントを使う項目: 
+이 항목들도 전체 글꼴로 맞추기	Match these to the global font too	これらの項目も全体フォントに揃える
+모든 항목 · 	All items · 	全項目 · 
+Font 폴더 열기	Open Font folder	Font フォルダを開く
+ttf / otf 파일을 Font 폴더에 넣으면 목록 맨 위에 나와요.	Put ttf / otf files in the Font folder and they show at the top of the list.	ttf / otf ファイルを Font フォルダに入れると一覧の一番上に表示されます。
+파일 경로로 불러오기	Load from a file path	ファイルパスから読み込む
+설치하지 않은 글꼴도 파일 경로만 있으면 돼요. 예: D:\\Fonts\\MyFont.ttf  (탐색기에서 Shift+우클릭 → 경로로 복사)	Fonts that aren't installed work too, given a file path. e.g. D:\\Fonts\\MyFont.ttf  (in Explorer, Shift+right-click → Copy as path)	インストールしていないフォントもファイルパスがあれば使えます。例: D:\\Fonts\\MyFont.ttf  (エクスプローラーで Shift+右クリック → パスのコピー)
+검색	Search	検索
+  <color=#8E8E9A>모드 폴더</color>	  <color=#8E8E9A>mod folder</color>	  <color=#8E8E9A>MODフォルダ</color>
+40개까지만 보여요. 검색어로 좁혀 주세요.	Shows up to 40. Narrow it with a search.	40個まで表示されます。検索で絞り込んでください。
+찾는 글꼴이 없어요.	No matching font.	該当するフォントがありません。
+글꼴 · 	Font · 	フォント · 
+이 글꼴은 불러올 수 없어요: 	This font can't be loaded: 	このフォントは読み込めません: 
+지금 배치를 프리셋으로 저장	Save the current layout as a preset	今の配置をプリセットとして保存
+항목 배치, 크기, 등장 애니메이션, 글꼴을 함께 저장해요. 방송용 / 연습용처럼 나눠 두고 단축키로 바꿀 수 있어요.	Saves item layout, size, intro animation, and font together. Keep separate ones for streaming / practice and switch with a hotkey.	項目の配置、サイズ、登場アニメーション、フォントをまとめて保存します。配信用 / 練習用のように分けておき、ショートカットで切り替えられます。
+저장	Save	保存
+프리셋 저장 · 	Preset saved · 	プリセット保存 · 
+아직 저장한 프리셋이 없어요.	No saved presets yet.	保存したプリセットはまだありません。
+ · 항목 	 · 	 · 項目 
+개	 items	個
+적용	Apply	適用
+덮어쓰기	Overwrite	上書き
+프리셋 덮어씀 · 	Preset overwritten · 	プリセットを上書き · 
+정말?	Sure?	本当に?
+[변경]을 누른 뒤 원하는 키를 Ctrl·Shift·Alt와 함께 눌러요. Esc는 취소예요.	Press [Change], then press the key you want together with Ctrl·Shift·Alt. Esc cancels.	[変更]を押してから、使いたいキーを Ctrl·Shift·Alt と一緒に押します。Esc でキャンセル。
+키를 누르세요…	Press a key…	キーを押してください…
+취소	Cancel	キャンセル
+변경	Change	変更
+지우기	Clear	消去
+프리셋 바로 바꾸기	Quick preset switch	プリセットをすぐ切り替え
+아래 키와 숫자 1~9를 같이 누르면 프리셋 목록 순서대로 바뀌어요.	Press the keys below with a number 1–9 to switch to that preset in list order.	下のキーと数字 1~9 を一緒に押すと、プリセット一覧の順に切り替わります。
+예: 	e.g. 	例: 
+  (조합키 없이 숫자만 누르면 게임 입력과 겹칠 수 있어요)	  (numbers alone without modifiers can clash with game input)	  (修飾キーなしで数字だけだとゲーム入力と重なることがあります)
+녹화	Recording	録画
+판마다 자동 녹화	Record every run automatically	プレイごとに自動録画
+죽거나 클리어하면 리플레이 파일로 저장돼요 (오토 플레이 판은 빼고)	Saved as a replay file when you die or clear (autoplay runs excluded)	死ぬかクリアするとリプレイファイルとして保存されます (オートプレイは除く)
+채팅창도 같이 녹화	Record the chat window too	チャット欄も一緒に録画
+채팅창 화면을 초당 30장까지, 바뀐 부분만 같이 저장해요	Saves the chat window at up to 30 frames per second, only the parts that changed	チャット欄の画面を毎秒30枚まで、変わった部分だけ一緒に保存します
+보관 개수 (고정한 건 빼고)	Replays to keep (pinned ones excluded)	保存数 (固定したものは除く)
+리플레이 폴더 열기	Open replay folder	リプレイフォルダを開く
+재생	Play	再生
+재생 중에는 키 입력이 막혀요. 레벨을 다시 시작하면 처음부터 다시 재생돼요.	Key input is blocked during playback. Restarting the level plays it again from the start.	再生中はキー入力がブロックされます。レベルをやり直すと最初から再生されます。
+재생 취소	Cancel playback	再生をキャンセル
+리플레이 취소	Cancel replay	リプレイをキャンセル
+아래에서 [재생]을 누르고, 그 레벨을 같은 타일 · 판정 · 배속으로 시작하면 재생돼요.	Press [Play] below, then start that level from the same tile · difficulty · speed and it plays.	下で[再生]を押し、そのレベルを同じタイル · 判定 · 速度で始めると再生されます。
+목록	List	一覧
+아직 리플레이가 없어요. 한 판 하고 나면 여기 생겨요.	No replays yet. They appear here after you play a run.	リプレイはまだありません。一度プレイするとここに表示されます。
+ · 타일 	 · from tile 	 · タイル 
+부터 · 	 · 	から · 
+ · 웹 	 · web 	 · Web 
+장	 frames	枚
+레벨을 시작하면 재생돼요 · 	Plays when you start the level · 	レベルを始めると再生されます · 
+고정 해제	Unpin	固定解除
+고정	Pin	固定
+정말 삭제	Really delete	本当に削除
+OBS 연동	OBS integration	OBS 連携
+OBS → 도구 → WebSocket 서버 설정에서 "WebSocket 서버 사용"을 켜 주세요. 서버 비밀번호를 켰다면 아래에 같은 비밀번호를 넣어요.	In OBS → Tools → WebSocket Server Settings, turn on "Enable WebSocket server". If you set a server password, enter the same password below.	OBS → ツール → WebSocket サーバー設定で「WebSocket サーバーを有効にする」をオンにしてください。サーバーパスワードを設定した場合は下に同じパスワードを入れます。
+주소	Address	アドレス
+포트	Port	ポート
+비밀번호	Password	パスワード
+숨기기	Hide	隠す
+보기	Show	表示
+다시 연결	Reconnect	再接続
+연결	Connect	接続
+장면 목록 새로고침	Reload scene list	シーン一覧を再読み込み
+연결 실패	Connection failed	接続失敗
+OBS 요청	OBS request	OBS リクエスト
+상태: <color=#	Status: <color=#	状態: <color=#
+비밀번호는 모드 폴더의 Settings.xml에 그대로 저장돼요.	The password is saved as is in Settings.xml in the mod folder.	パスワードは MOD フォルダの Settings.xml にそのまま保存されます。
+플레이를 시작할 때	When play starts	プレイ開始時
+장면 바꾸기	Switch scene	シーン切替
+바꾸지 않음	Don't switch	切り替えない
+OBS에 연결하면 장면 목록이 나와요. 직접 적어도 돼요.	Connect to OBS to see the scene list. You can also type one in.	OBS に接続するとシーン一覧が出ます。直接入力してもかまいません。
+모드가 시작한 녹화는 Esc로 레벨에서 나가거나 재시작할 때 멈춰요.	Recordings the mod started stop when you leave the level with Esc or restart.	MOD が始めた録画は、Esc でレベルを出るかやり直すと止まります。
+리플레이 버퍼 저장	Save replay buffer	リプレイバッファを保存
+연결할 때 리플레이 버퍼를 자동으로 켜요	Turn on the replay buffer automatically when connecting	接続時にリプレイバッファを自動でオンにする
+기다렸다가 실행 (초)	Wait before running (s)	待ってから実行 (秒)
+음악 시간 | 	Music time | 	曲の時間 | 
+아직 클리어 기록 없음	No clear yet	まだクリア記録なし
+첫 클리어 	First clear 	初クリア 
+회	 clears	回
+끄기	Off	オフ
+숫자만	Numbers only	数字のみ
+글자만	Labels only	文字のみ
+전체	All	すべて
+항목마다 원래 색 그대로예요	Each item keeps its own color	項目ごとの元の色のままです
+숫자에만 테마 색을 입혀요 · 예: Progress | <b>42.1%</b>	Theme color on numbers only · e.g. Progress | <b>42.1%</b>	数字だけにテーマカラー · 例: Progress | <b>42.1%</b>
+글자에만 테마 색을 입혀요 · 예: <b>Progress |</b> 42.1%	Theme color on labels only · e.g. <b>Progress |</b> 42.1%	文字だけにテーマカラー · 例: <b>Progress |</b> 42.1%
+글자와 숫자 모두, 진행 바도 테마 색이에요	Both labels and numbers, and the progress bar, in the theme color	文字も数字も、進行バーもテーマカラーです
+업데이트 준비 완료	Update ready	アップデート準備完了
+업데이트 발견	Update found	アップデート発見
+ · 재시작하면 적용돼요	 · applies when you restart	 · 再起動すると適用されます
+ 받는 중…	 downloading…	 ダウンロード中…
+재시작	Restart	再起動
+자동 재시작 실패 · 게임을 직접 다시 켜 주세요	Auto restart failed · please restart the game yourself	自動再起動に失敗 · ゲームを手動で起動し直してください
+확인 중…	Checking…	確認中…
+확인 실패 (	Check failed (	確認失敗 (
+응답을 읽지 못함	Couldn't read the response	応答を読み取れません
+버전을 알 수 없어요: 	Unknown version: 	バージョンが不明です: 
+ 받아 둠 · 게임을 다시 켜면 적용돼요	 downloaded · applies when you restart the game	 ダウンロード済み · ゲームを起動し直すと適用されます
+최신 버전이에요 (v	You're on the latest version (v	最新バージョンです (v
+받기 실패: 	Download failed: 	ダウンロード失敗: 
+ 릴리스에 업데이트 파일이 없어요	 release has no update file	 のリリースに更新ファイルがありません
+업데이트 쓰기 실패: 	Couldn't write the update: 	更新の書き込みに失敗: 
+채팅창 불러오는 중…	Loading chat window…	チャット欄を読み込み中…
+채팅창 주소가 비어 있어요\n화면 편집 → 채팅창에서 weflab 링크를 넣어 주세요	The chat window address is empty\nAdd a weflab link in Edit screen → Chat window	チャット欄のアドレスが空です\n画面編集 → チャット欄で weflab のリンクを入れてください
+채팅창을 불러오지 못했어요\n	Couldn't load the chat window\n	チャット欄を読み込めませんでした\n
+Web\\NowOverlayer.Web.exe 없음	Web\\NowOverlayer.Web.exe missing	Web\\NowOverlayer.Web.exe がありません
+Edge WebView2 런타임을 확인해 주세요	Check the Edge WebView2 runtime	Edge WebView2 ランタイムを確認してください

@@ -49,7 +49,7 @@ namespace NowOverlayer
                 case ElementType.Accuracy:
                     return "Accuracy | " + Col(Acc >= 1f ? "FFDA45" : "FF8787", Pct(Acc));
                 case ElementType.MusicTime:
-                    return "음악 시간 | " + TimeStr(Now, Total >= 3600f) + "~" + TimeStr(Total, Total >= 3600f);
+                    return Loc.T("음악 시간 | ") + TimeStr(Now, Total >= 3600f) + "~" + TimeStr(Total, Total >= 3600f);
                 case ElementType.TimingScale:
                     return "TimingScale : " + Math.Round(Margin * 100.0, 2) + "%";
                 case ElementType.Bpm:
@@ -81,7 +81,7 @@ namespace NowOverlayer
                 case ElementType.MapBest:
                     return "Best XAcc | " + (MapBestXAcc < 0f ? "-" : Col("FFDA45", Pct(MapBestXAcc)));
                 case ElementType.FirstClear:
-                    return FirstClear == null ? "아직 클리어 기록 없음" : "첫 클리어 " + FirstClear + " · " + Clears + "회";
+                    return FirstClear == null ? Loc.T("아직 클리어 기록 없음") : Loc.T("첫 클리어 ") + FirstClear + " · " + Clears + Loc.T("회");
             }
             return "";
         }

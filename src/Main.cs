@@ -33,6 +33,7 @@ namespace NowOverlayer
                 Updater.Check(false);
                 _harmony = new Harmony(mod.Info.Id);
                 Patches.Apply(_harmony);
+                Loc.Patch(_harmony);
             }
             else
             {

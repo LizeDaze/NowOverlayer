@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
@@ -10,7 +10,25 @@ namespace NowOverlayer
     // docked panels): click or box-select, drag to move, 8-handle transform box, crop tool for the webcam, undo.
     public partial class OverlayEditor : MonoBehaviour
     {
-        public static bool Active { get; private set; }
+        private static bool _active;
+        private static OverlayEditor _self;
+
+        // the component (and so its OnGUI) is enabled only while the editor is up
+        public static bool Active
+        {
+            get => _active;
+            private set
+            {
+                _active = value;
+                if (_self) _self.enabled = value;
+            }
+        }
+
+        private void Awake()
+        {
+            _self = this;
+            enabled = _active;
+        }
 
         private const float Handle = 9f;
 
@@ -148,11 +166,11 @@ namespace NowOverlayer
             GUILayout.BeginVertical(Ui.Page, GUILayout.ExpandHeight(true));
             GUILayout.BeginHorizontal();
             GUILayout.BeginVertical();
-            GUILayout.Label("항목 추가", Ui.Title);
-            GUILayout.Label("눌러서 화면 가운데에 추가해요. 추가한 뒤 드래그로 옮기면 돼요.", Ui.Sub);
+            GUILayout.Label(Loc.T("항목 추가"), Ui.Title);
+            GUILayout.Label(Loc.T("눌러서 화면 가운데에 추가해요. 추가한 뒤 드래그로 옮기면 돼요."), Ui.Sub);
             GUILayout.EndVertical();
             GUILayout.FlexibleSpace();
-            if (GUILayout.Button("닫기", Ui.Ghost, GUILayout.Width(80))) _gallery = false;
+            if (GUILayout.Button(Loc.T("닫기"), Ui.Ghost, GUILayout.Width(80))) _gallery = false;
             GUILayout.EndHorizontal();
             GUILayout.Space(10);
 
@@ -234,7 +252,7 @@ namespace NowOverlayer
                     Ui.DrawRect(frame, Ui.Hex("2A2A33"));
                     Ui.DrawRect(new Rect(frame.x, frame.y, frame.width, 14f), Ui.Hex("3A3A44"));
                     for (int k = 0; k < 3; k++) Ui.DrawRect(new Rect(frame.x + 6f + k * 9f, frame.y + 4f, 6f, 6f), Ui.Hex("8E8E9A"));
-                    GUI.Label(new Rect(frame.x, frame.y + 14f, frame.width, frame.height - 14f), "채팅창", Ui.Preview);
+                    GUI.Label(new Rect(frame.x, frame.y + 14f, frame.width, frame.height - 14f), Loc.T("채팅창"), Ui.Preview);
                     break;
                 }
                 default:
@@ -378,7 +396,7 @@ namespace NowOverlayer
         private string CropInfo()
         {
             ElementConfig c = _sel.Cfg;
-            return "자르기  ←" + Mathf.Round(c.CropL * 100f) + "%  →" + Mathf.Round(c.CropR * 100f) + "%  ↑" + Mathf.Round(c.CropT * 100f) + "%  ↓" + Mathf.Round(c.CropB * 100f) + "%";
+            return Loc.T("자르기  ←") + Mathf.Round(c.CropL * 100f) + "%  →" + Mathf.Round(c.CropR * 100f) + "%  ↑" + Mathf.Round(c.CropT * 100f) + "%  ↓" + Mathf.Round(c.CropB * 100f) + "%";
         }
 
         private void DrawGuides()
@@ -640,7 +658,7 @@ namespace NowOverlayer
         {
             Checkpoint();
             ElementConfig c = ElementConfig.Create(ElementType.CustomText);
-            c.Template = "텍스트";
+            c.Template = Loc.T("텍스트");
             c.AnchorX = c.AnchorY = 0f;
             c.PivotX = 0f;
             c.PivotY = 1f;
@@ -913,13 +931,13 @@ namespace NowOverlayer
             List<ElementView> s = Selected();
             float k = K;
 
-            GUILayout.Label("선택한 항목", Ui.Caption);
+            GUILayout.Label(Loc.T("선택한 항목"), Ui.Caption);
             GUILayout.BeginVertical(Ui.Card);
             GUILayout.BeginHorizontal();
-            GUILayout.Label(s.Count + "개 선택", Ui.H2);
+            GUILayout.Label(s.Count + Loc.T("개 선택"), Ui.H2);
             GUILayout.FlexibleSpace();
-            if (GUILayout.Button("복제", Ui.Chip)) DuplicateSelected();
-            if (GUILayout.Button("삭제", Ui.Danger, GUILayout.Height(28)))
+            if (GUILayout.Button(Loc.T("복제"), Ui.Chip)) DuplicateSelected();
+            if (GUILayout.Button(Loc.T("삭제"), Ui.Danger, GUILayout.Height(28)))
             {
                 DeleteSelected();
                 GUILayout.EndHorizontal();
@@ -932,35 +950,35 @@ namespace NowOverlayer
             GUILayout.Label(string.Join(" · ", names.ToArray()), Ui.Sub);
             GUILayout.EndVertical();
 
-            Ui.Section("정렬");
+            Ui.Section(Loc.T("정렬"));
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("왼쪽", Ui.Ghost)) AlignX(0, k);
-            if (GUILayout.Button("가운데", Ui.Ghost)) AlignX(1, k);
-            if (GUILayout.Button("오른쪽", Ui.Ghost)) AlignX(2, k);
+            if (GUILayout.Button(Loc.T("왼쪽"), Ui.Ghost)) AlignX(0, k);
+            if (GUILayout.Button(Loc.T("가운데"), Ui.Ghost)) AlignX(1, k);
+            if (GUILayout.Button(Loc.T("오른쪽"), Ui.Ghost)) AlignX(2, k);
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("위", Ui.Ghost)) AlignY(0, k);
-            if (GUILayout.Button("가운데", Ui.Ghost)) AlignY(1, k);
-            if (GUILayout.Button("아래", Ui.Ghost)) AlignY(2, k);
+            if (GUILayout.Button(Loc.T("위"), Ui.Ghost)) AlignY(0, k);
+            if (GUILayout.Button(Loc.T("가운데"), Ui.Ghost)) AlignY(1, k);
+            if (GUILayout.Button(Loc.T("아래"), Ui.Ghost)) AlignY(2, k);
             GUILayout.EndHorizontal();
             if (s.Count >= 3)
             {
-                GUILayout.Label("간격 똑같이", Ui.Body);
+                GUILayout.Label(Loc.T("간격 똑같이"), Ui.Body);
                 GUILayout.BeginHorizontal();
-                if (GUILayout.Button("가로", Ui.Secondary)) Distribute(true, k);
-                if (GUILayout.Button("세로", Ui.Secondary)) Distribute(false, k);
+                if (GUILayout.Button(Loc.T("가로"), Ui.Secondary)) Distribute(true, k);
+                if (GUILayout.Button(Loc.T("세로"), Ui.Secondary)) Distribute(false, k);
                 GUILayout.EndHorizontal();
             }
             GUILayout.EndVertical();
 
-            Ui.Section("크기 · 표시");
+            Ui.Section(Loc.T("크기 · 표시"));
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("−  작게", Ui.Ghost)) GroupScale(1f / 1.1f, k);
-            if (GUILayout.Button("+  크게", Ui.Ghost)) GroupScale(1.1f, k);
+            if (GUILayout.Button(Loc.T("−  작게"), Ui.Ghost)) GroupScale(1f / 1.1f, k);
+            if (GUILayout.Button(Loc.T("+  크게"), Ui.Ghost)) GroupScale(1.1f, k);
             GUILayout.EndHorizontal();
-            GUILayout.Label("모서리 점을 끌거나 마우스 휠로도 한꺼번에 바꿀 수 있어요.", Ui.Sub);
+            GUILayout.Label(Loc.T("모서리 점을 끌거나 마우스 휠로도 한꺼번에 바꿀 수 있어요."), Ui.Sub);
             Ui.Divider();
-            float op = Ui.Slider("투명도", s[0].Cfg.Opacity, 0.1f, 1f);
+            float op = Ui.Slider(Loc.T("투명도"), s[0].Cfg.Opacity, 0.1f, 1f);
             if (Mathf.Abs(op - s[0].Cfg.Opacity) > 0.001f)
             {
                 foreach (ElementView v in s)
@@ -969,7 +987,7 @@ namespace NowOverlayer
                     Apply(v.Cfg);
                 }
             }
-            if (GUILayout.Button("모두 숨기기", Ui.Ghost))
+            if (GUILayout.Button(Loc.T("모두 숨기기"), Ui.Ghost))
             {
                 foreach (ElementView v in s)
                 {
@@ -1060,13 +1078,13 @@ namespace NowOverlayer
 
         private void DrawEmpty()
         {
-            Ui.Section("선택한 항목 없음");
-            GUILayout.Label("화면에서 항목을 클릭하면 여기서 위치·크기·색·애니메이션을 바꿀 수 있어요.", Ui.Sub);
+            Ui.Section(Loc.T("선택한 항목 없음"));
+            GUILayout.Label(Loc.T("화면에서 항목을 클릭하면 여기서 위치·크기·색·애니메이션을 바꿀 수 있어요."), Ui.Sub);
             GUILayout.Space(6);
-            GUILayout.Label("· 도구: V 이동 · M 선택 윤곽 · T 텍스트 · C 자르기(웹캠)\n· 상자의 모서리 4개 · 가장자리 4개 점으로 크기 (Shift 비율 유지, Alt 가운데 기준)\n· 빈 곳을 끌면 여러 개 선택, Shift / Ctrl + 클릭으로 추가·빼기, Ctrl+A 전체\n· 방향키 1px, Shift+방향키 10px 이동\n· Ctrl+Z 실행 취소, Ctrl+Shift+Z 다시, Ctrl+D 복제, Delete 삭제\n· Tab 패널 숨기기 · Esc 선택 해제, 한 번 더 누르면 편집 끝", Ui.Sub);
+            GUILayout.Label(Loc.T("· 도구: V 이동 · M 선택 윤곽 · T 텍스트 · C 자르기(웹캠)\n· 상자의 모서리 4개 · 가장자리 4개 점으로 크기 (Shift 비율 유지, Alt 가운데 기준)\n· 빈 곳을 끌면 여러 개 선택, Shift / Ctrl + 클릭으로 추가·빼기, Ctrl+A 전체\n· 방향키 1px, Shift+방향키 10px 이동\n· Ctrl+Z 실행 취소, Ctrl+Shift+Z 다시, Ctrl+D 복제, Delete 삭제\n· Tab 패널 숨기기 · Esc 선택 해제, 한 번 더 누르면 편집 끝"), Ui.Sub);
             GUILayout.EndVertical();
-            Ui.Section("참고");
-            GUILayout.Label("편집 중에도 게임 입력이 같이 들어갈 수 있어요. 레벨 선택 화면이나 일시정지 상태에서 편집하는 걸 추천해요.", Ui.Sub);
+            Ui.Section(Loc.T("참고"));
+            GUILayout.Label(Loc.T("편집 중에도 게임 입력이 같이 들어갈 수 있어요. 레벨 선택 화면이나 일시정지 상태에서 편집하는 걸 추천해요."), Ui.Sub);
             GUILayout.EndVertical();
         }
 
@@ -1076,15 +1094,15 @@ namespace NowOverlayer
             bool changed = false;
 
             // header: name, visibility, duplicate / delete
-            GUILayout.Label("선택한 항목", Ui.Caption);
+            GUILayout.Label(Loc.T("선택한 항목"), Ui.Caption);
             GUILayout.BeginVertical(Ui.Card);
             GUILayout.BeginHorizontal();
             GUILayout.Label(ElementConfig.DisplayName(c.Type), Ui.H2);
             GUILayout.FlexibleSpace();
-            if (GUILayout.Button("복제", Ui.Chip)) Duplicate(v);
-            if (GUILayout.Button("삭제", Ui.Danger, GUILayout.Height(28))) Delete(v);
+            if (GUILayout.Button(Loc.T("복제"), Ui.Chip)) Duplicate(v);
+            if (GUILayout.Button(Loc.T("삭제"), Ui.Danger, GUILayout.Height(28))) Delete(v);
             GUILayout.EndHorizontal();
-            bool vis = Ui.Switch("화면에 표시", c.Visible);
+            bool vis = Ui.Switch(Loc.T("화면에 표시"), c.Visible);
             if (vis != c.Visible)
             {
                 c.Visible = vis;
@@ -1093,7 +1111,7 @@ namespace NowOverlayer
             GUILayout.EndVertical();
             if (_sel != v) return; // deleted
 
-            Ui.Section("위치 · 크기");
+            Ui.Section(Loc.T("위치 · 크기"));
             GUILayout.BeginHorizontal();
             float x = Ui.NumberField("X", c.X);
             GUILayout.Space(8);
@@ -1105,7 +1123,7 @@ namespace NowOverlayer
                 c.Y = y;
                 changed = true;
             }
-            float scale = Ui.Slider("크기", c.Scale, 0.2f, 4f);
+            float scale = Ui.Slider(Loc.T("크기"), c.Scale, 0.2f, 4f);
             if (Mathf.Abs(scale - c.Scale) > 0.001f)
             {
                 c.Scale = Mathf.Round(scale * 100f) / 100f;
@@ -1115,8 +1133,8 @@ namespace NowOverlayer
             if (c.Type == ElementType.ProgressBar || c.Type == ElementType.Web || c.Type == ElementType.Image || c.Type == ElementType.Webcam)
             {
                 float maxH = c.Type == ElementType.ProgressBar ? 40f : 1080f;
-                float w = Ui.Slider("너비", c.Width, 100f, 1920f, "0");
-                float h = Ui.Slider(c.Type == ElementType.ProgressBar ? "두께" : "높이", c.Height, 2f, maxH, "0");
+                float w = Ui.Slider(Loc.T("너비"), c.Width, 100f, 1920f, "0");
+                float h = Ui.Slider(c.Type == ElementType.ProgressBar ? Loc.T("두께") : Loc.T("높이"), c.Height, 2f, maxH, "0");
                 if (Mathf.Abs(w - c.Width) > 0.5f || Mathf.Abs(h - c.Height) > 0.1f)
                 {
                     c.Width = Mathf.Round(w);
@@ -1128,11 +1146,11 @@ namespace NowOverlayer
 
             if (c.Type != ElementType.ProgressBar && c.Type != ElementType.Web)
             {
-                Ui.Section(c.Type == ElementType.Combo ? "Combo 글자 색" : c.Type == ElementType.Image ? "색 입히기" : c.Type == ElementType.Webcam ? "테두리 색" : "글자");
+                Ui.Section(c.Type == ElementType.Combo ? Loc.T("Combo 글자 색") : c.Type == ElementType.Image ? Loc.T("색 입히기") : c.Type == ElementType.Webcam ? Loc.T("테두리 색") : Loc.T("글자"));
                 if (ElementConfig.IsText(c.Type) || c.Type == ElementType.Combo) changed |= DrawItemFont(c);
                 if (ElementConfig.IsText(c.Type))
                 {
-                    float fs = Ui.Slider("글자 크기", c.FontSize, 10f, 120f, "0");
+                    float fs = Ui.Slider(Loc.T("글자 크기"), c.FontSize, 10f, 120f, "0");
                     if (Mathf.Abs(fs - c.FontSize) > 0.01f)
                     {
                         c.FontSize = Mathf.Round(fs);
@@ -1164,7 +1182,7 @@ namespace NowOverlayer
 
             if (c.Type == ElementType.Combo)
             {
-                Ui.Section("콤보 숫자 색");
+                Ui.Section(Loc.T("콤보 숫자 색"));
                 string nc = Settings.NumberColorPicker(c.NumberColor);
                 if (nc != c.NumberColor)
                 {
@@ -1173,9 +1191,9 @@ namespace NowOverlayer
                 }
                 GUILayout.EndVertical();
 
-                Ui.Section("콤보 모양");
+                Ui.Section(Loc.T("콤보 모양"));
                 int layout = c.ComboLayout;
-                if (Ui.Segmented(ref layout, "제목 위", "숫자 위", "한 줄"))
+                if (Ui.Segmented(ref layout, Loc.T("제목 위"), Loc.T("숫자 위"), Loc.T("한 줄")))
                 {
                     c.ComboLayout = layout;
                     changed = true;
@@ -1183,27 +1201,27 @@ namespace NowOverlayer
                 GUILayout.Label(Settings.ComboLook(c, layout), Ui.Body);
                 if (layout != 2)
                 {
-                    float gap = Ui.Slider("제목과 숫자 간격", c.ComboGap, -40f, 40f, "0");
+                    float gap = Ui.Slider(Loc.T("제목과 숫자 간격"), c.ComboGap, -40f, 40f, "0");
                     if (Mathf.Abs(gap - c.ComboGap) > 0.5f)
                     {
                         c.ComboGap = Mathf.Round(gap);
                         changed = true;
                     }
-                    GUILayout.Label("왼쪽으로 끌면 더 붙어요 · 0이 기본", Ui.Sub);
+                    GUILayout.Label(Loc.T("왼쪽으로 끌면 더 붙어요 · 0이 기본"), Ui.Sub);
                 }
                 GUILayout.EndVertical();
             }
 
             if (c.Type == ElementType.CustomText)
             {
-                Ui.Section("내용");
+                Ui.Section(Loc.T("내용"));
                 string t = GUILayout.TextArea(c.Template ?? "", Ui.Area, GUILayout.MinHeight(60));
                 if (t != c.Template)
                 {
                     c.Template = t;
                     changed = true;
                 }
-                GUILayout.Label("눌러서 넣기", Ui.Sub);
+                GUILayout.Label(Loc.T("눌러서 넣기"), Ui.Sub);
                 Ui.FlowBegin();
                 foreach (string token in Snapshot.Tokens)
                 {
@@ -1221,27 +1239,27 @@ namespace NowOverlayer
 
             if (c.Type == ElementType.Webcam)
             {
-                Ui.Section("웹캠");
+                Ui.Section(Loc.T("웹캠"));
                 changed |= DrawWebcam(c);
                 GUILayout.EndVertical();
             }
 
             if (c.Type == ElementType.Image)
             {
-                Ui.Section("이미지");
+                Ui.Section(Loc.T("이미지"));
                 changed |= DrawImage(c, v);
                 GUILayout.EndVertical();
             }
 
             if (c.Type == ElementType.Web)
             {
-                Ui.Section("채팅창");
+                Ui.Section(Loc.T("채팅창"));
                 changed |= DrawWeb(c, v);
                 GUILayout.EndVertical();
             }
 
-            Ui.Section("효과");
-            float op = Ui.Slider("투명도", c.Opacity, 0.1f, 1f);
+            Ui.Section(Loc.T("효과"));
+            float op = Ui.Slider(Loc.T("투명도"), c.Opacity, 0.1f, 1f);
             if (Mathf.Abs(op - c.Opacity) > 0.001f)
             {
                 c.Opacity = Mathf.Round(op * 100f) / 100f;
@@ -1261,14 +1279,14 @@ namespace NowOverlayer
         private bool DrawItemFont(ElementConfig c)
         {
             bool changed = false;
-            string name = string.IsNullOrEmpty(c.Font) ? "전체 글꼴 따르기" : Path.GetFileNameWithoutExtension(c.Font);
+            string name = string.IsNullOrEmpty(c.Font) ? Loc.T("전체 글꼴 따르기") : Path.GetFileNameWithoutExtension(c.Font);
             GUILayout.BeginHorizontal();
-            GUILayout.Label("글꼴", Ui.Body, GUILayout.Width(40));
+            GUILayout.Label(Loc.T("글꼴"), Ui.Body, GUILayout.Width(40));
             if (GUILayout.Button(name + (_fontOpen ? "   ▲" : "   ▼"), Ui.Ghost, GUILayout.MinWidth(0f))) _fontOpen = !_fontOpen;
             GUILayout.EndHorizontal();
             if (!_fontOpen) return false;
 
-            if (GUILayout.Button("전체 글꼴 따르기", string.IsNullOrEmpty(c.Font) ? Ui.RowOn : Ui.Row, GUILayout.MinWidth(0f)) && !string.IsNullOrEmpty(c.Font))
+            if (GUILayout.Button(Loc.T("전체 글꼴 따르기"), string.IsNullOrEmpty(c.Font) ? Ui.RowOn : Ui.Row, GUILayout.MinWidth(0f)) && !string.IsNullOrEmpty(c.Font))
             {
                 c.Font = "";
                 _fontFail = null;
@@ -1276,16 +1294,16 @@ namespace NowOverlayer
             }
 
             // any ttf / otf on disk, e.g. one that was never installed to Windows
-            GUILayout.Label("파일 경로로 불러오기 (ttf · otf)", Ui.Sub);
+            GUILayout.Label(Loc.T("파일 경로로 불러오기 (ttf · otf)"), Ui.Sub);
             GUILayout.BeginHorizontal();
             _fontPathDraft = GUILayout.TextField(_fontPathDraft, Ui.Field, GUILayout.MinWidth(0f));
-            if (GUILayout.Button("붙여넣기", Ui.Chip)) _fontPathDraft = (GUIUtility.systemCopyBuffer ?? "").Trim();
+            if (GUILayout.Button(Loc.T("붙여넣기"), Ui.Chip)) _fontPathDraft = (GUIUtility.systemCopyBuffer ?? "").Trim();
             GUILayout.EndHorizontal();
-            if (GUILayout.Button("이 경로로 불러오기", Ui.Ghost))
+            if (GUILayout.Button(Loc.T("이 경로로 불러오기"), Ui.Ghost))
             {
                 string p;
                 string err = Settings.CheckFontPath(_fontPathDraft, out p);
-                if (err == null && !(Overlay.Instance && Overlay.Instance.FontLoads(p))) err = "글꼴로 읽을 수 없는 파일이에요: " + Path.GetFileName(p);
+                if (err == null && !(Overlay.Instance && Overlay.Instance.FontLoads(p))) err = Loc.T("글꼴로 읽을 수 없는 파일이에요: ") + Path.GetFileName(p);
                 if (err == null)
                 {
                     c.Font = p;
@@ -1298,7 +1316,7 @@ namespace NowOverlayer
                 }
             }
 
-            GUILayout.Label("목록에서 찾기", Ui.Sub);
+            GUILayout.Label(Loc.T("목록에서 찾기"), Ui.Sub);
             _fontFind = GUILayout.TextField(_fontFind, Ui.Field, GUILayout.MinWidth(0f));
             int shown = 0;
             foreach (string f in Settings.AllFonts())
@@ -1319,11 +1337,11 @@ namespace NowOverlayer
                     }
                     else
                     {
-                        _fontFail = "불러올 수 없는 글꼴이에요: " + n;
+                        _fontFail = Loc.T("불러올 수 없는 글꼴이에요: ") + n;
                     }
                 }
             }
-            if (shown > 12) GUILayout.Label("12개까지 보여요. 이름으로 찾아 주세요.", Ui.Sub);
+            if (shown > 12) GUILayout.Label(Loc.T("12개까지 보여요. 이름으로 찾아 주세요."), Ui.Sub);
             if (_fontFail != null) GUILayout.Label("<color=#FF6B6B>" + _fontFail + "</color>", Ui.Sub);
             Ui.Divider();
             return changed;
@@ -1334,14 +1352,14 @@ namespace NowOverlayer
             bool changed = false;
             Ui.Divider();
             GUILayout.BeginHorizontal();
-            GUILayout.Label("등장 애니메이션", Ui.Body);
+            GUILayout.Label(Loc.T("등장 애니메이션"), Ui.Body);
             GUILayout.FlexibleSpace();
-            string cur = c.Anim < 0 ? "전체 설정 (" + Anim.Name(Main.Settings.Anim) + ")" : Anim.Name((AnimType)c.Anim);
+            string cur = c.Anim < 0 ? Loc.T("전체 설정 (") + Anim.Name(Main.Settings.Anim) + ")" : Anim.Name((AnimType)c.Anim);
             if (GUILayout.Button(cur + (_animOpen ? "  ▲" : "  ▼"), Ui.Chip)) _animOpen = !_animOpen;
             GUILayout.EndHorizontal();
             if (!_animOpen) return false;
 
-            if (GUILayout.Button("전체 설정 따르기", c.Anim < 0 ? Ui.TabOn : Ui.Tab))
+            if (GUILayout.Button(Loc.T("전체 설정 따르기"), c.Anim < 0 ? Ui.TabOn : Ui.Tab))
             {
                 c.Anim = -1;
                 changed = true;
@@ -1353,7 +1371,7 @@ namespace NowOverlayer
                 c.Anim = (int)picked.Value;
                 changed = true;
             }
-            if (GUILayout.Button("▶  미리보기", Ui.Secondary)) Overlay.Instance.PreviewIntro();
+            if (GUILayout.Button(Loc.T("▶  미리보기"), Ui.Secondary)) Overlay.Instance.PreviewIntro();
             if (changed) Overlay.Instance.PreviewIntro();
             return changed;
         }
@@ -1362,12 +1380,12 @@ namespace NowOverlayer
         {
             bool changed = false;
             GUILayout.BeginHorizontal();
-            GUILayout.Label("카메라", Ui.Body);
+            GUILayout.Label(Loc.T("카메라"), Ui.Body);
             GUILayout.FlexibleSpace();
-            bool rescan = GUILayout.Button("↻ 다시 찾기", Ui.Chip);
+            bool rescan = GUILayout.Button(Loc.T("↻ 다시 찾기"), Ui.Chip);
             GUILayout.EndHorizontal();
             string[] names = WebcamView.DeviceNames(rescan);
-            if (names.Length == 0) GUILayout.Label("연결된 카메라를 찾지 못했어요.", Ui.Sub);
+            if (names.Length == 0) GUILayout.Label(Loc.T("연결된 카메라를 찾지 못했어요."), Ui.Sub);
             for (int i = 0; i < names.Length; i++)
             {
                 bool on = c.Url == names[i] || (string.IsNullOrEmpty(c.Url) && i == 0);
@@ -1378,16 +1396,16 @@ namespace NowOverlayer
                 }
             }
             Ui.Divider();
-            GUILayout.Label("모양", Ui.Body);
+            GUILayout.Label(Loc.T("모양"), Ui.Body);
             int shape = c.Shape;
-            Ui.Segmented(ref shape, "사각형", "둥근 모서리", "원");
+            Ui.Segmented(ref shape, Loc.T("사각형"), Loc.T("둥근 모서리"), Loc.T("원"));
             if (shape != c.Shape)
             {
                 c.Shape = shape;
                 if (shape == 2) c.Height = c.Width; // a circle wants a square box
                 changed = true;
             }
-            GUILayout.Label("방향", Ui.Body);
+            GUILayout.Label(Loc.T("방향"), Ui.Body);
             int rot = ((c.Rotation % 360) + 360) % 360 / 90;
             if (Ui.Segmented(ref rot, "0°", "90°", "180°", "270°"))
             {
@@ -1395,26 +1413,26 @@ namespace NowOverlayer
                 changed = true;
             }
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("↺  왼쪽으로", Ui.Ghost))
+            if (GUILayout.Button(Loc.T("↺  왼쪽으로"), Ui.Ghost))
             {
                 c.Rotation = (c.Rotation + 270) % 360;
                 changed = true;
             }
-            if (GUILayout.Button("↻  오른쪽으로", Ui.Ghost))
+            if (GUILayout.Button(Loc.T("↻  오른쪽으로"), Ui.Ghost))
             {
                 c.Rotation = (c.Rotation + 90) % 360;
                 changed = true;
             }
             GUILayout.EndHorizontal();
-            bool flipV = Ui.Switch("상하 반전", c.FlipV);
+            bool flipV = Ui.Switch(Loc.T("상하 반전"), c.FlipV);
             if (flipV != c.FlipV)
             {
                 c.FlipV = flipV;
                 changed = true;
             }
-            bool mirror = Ui.Switch("거울 모드 (좌우 반전)", c.Mirror);
-            float zoom = Ui.Slider("확대", c.Zoom, 1f, 3f);
-            float border = Ui.Slider("테두리 두께", c.Border, 0f, 16f, "0");
+            bool mirror = Ui.Switch(Loc.T("거울 모드 (좌우 반전)"), c.Mirror);
+            float zoom = Ui.Slider(Loc.T("확대"), c.Zoom, 1f, 3f);
+            float border = Ui.Slider(Loc.T("테두리 두께"), c.Border, 0f, 16f, "0");
             if (mirror != c.Mirror || Mathf.Abs(zoom - c.Zoom) > 0.004f || Mathf.Abs(border - c.Border) > 0.4f)
             {
                 c.Mirror = mirror;
@@ -1424,14 +1442,14 @@ namespace NowOverlayer
             }
             Ui.Divider();
             GUILayout.BeginHorizontal();
-            GUILayout.Label("자르기", Ui.Body);
+            GUILayout.Label(Loc.T("자르기"), Ui.Body);
             GUILayout.FlexibleSpace();
-            if (GUILayout.Button(_tool == Tool.Crop ? "자르기 도구 끄기" : "화면에서 자르기 (C)", _tool == Tool.Crop ? Ui.Secondary : Ui.Chip)) _tool = _tool == Tool.Crop ? Tool.Move : Tool.Crop;
+            if (GUILayout.Button(_tool == Tool.Crop ? Loc.T("자르기 도구 끄기") : Loc.T("화면에서 자르기 (C)"), _tool == Tool.Crop ? Ui.Secondary : Ui.Chip)) _tool = _tool == Tool.Crop ? Tool.Move : Tool.Crop;
             GUILayout.EndHorizontal();
-            float cl = Ui.Slider("왼쪽", c.CropL * 100f, 0f, 45f, "0'%'") / 100f;
-            float cr = Ui.Slider("오른쪽", c.CropR * 100f, 0f, 45f, "0'%'") / 100f;
-            float ct = Ui.Slider("위", c.CropT * 100f, 0f, 45f, "0'%'") / 100f;
-            float cb = Ui.Slider("아래", c.CropB * 100f, 0f, 45f, "0'%'") / 100f;
+            float cl = Ui.Slider(Loc.T("왼쪽"), c.CropL * 100f, 0f, 45f, "0'%'") / 100f;
+            float cr = Ui.Slider(Loc.T("오른쪽"), c.CropR * 100f, 0f, 45f, "0'%'") / 100f;
+            float ct = Ui.Slider(Loc.T("위"), c.CropT * 100f, 0f, 45f, "0'%'") / 100f;
+            float cb = Ui.Slider(Loc.T("아래"), c.CropB * 100f, 0f, 45f, "0'%'") / 100f;
             if (Mathf.Abs(cl - c.CropL) + Mathf.Abs(cr - c.CropR) + Mathf.Abs(ct - c.CropT) + Mathf.Abs(cb - c.CropB) > 0.001f)
             {
                 c.CropL = Mathf.Round(cl * 200f) / 200f;
@@ -1440,13 +1458,13 @@ namespace NowOverlayer
                 c.CropB = Mathf.Round(cb * 200f) / 200f;
                 changed = true;
             }
-            if (c.CropL + c.CropR + c.CropT + c.CropB > 0f && GUILayout.Button("자르기 없애기", Ui.Ghost))
+            if (c.CropL + c.CropR + c.CropT + c.CropB > 0f && GUILayout.Button(Loc.T("자르기 없애기"), Ui.Ghost))
             {
                 c.CropL = c.CropR = c.CropT = c.CropB = 0f;
                 changed = true;
             }
-            GUILayout.Label("자른 만큼 남은 부분이 상자를 꽉 채워요. 자르기 도구로는 상자 가장자리를 끌어서 잘라요.", Ui.Sub);
-            GUILayout.Label("캠은 화면에 보일 때만 켜지고, 오버레이가 5초 넘게 꺼져 있으면 꺼져요.", Ui.Sub);
+            GUILayout.Label(Loc.T("자른 만큼 남은 부분이 상자를 꽉 채워요. 자르기 도구로는 상자 가장자리를 끌어서 잘라요."), Ui.Sub);
+            GUILayout.Label(Loc.T("캠은 화면에 보일 때만 켜지고, 오버레이가 5초 넘게 꺼져 있으면 꺼져요."), Ui.Sub);
             return changed;
         }
 
@@ -1461,20 +1479,20 @@ namespace NowOverlayer
                 _imgFor = c.Id;
                 _imgDraft = c.Url ?? "";
             }
-            GUILayout.Label("파일 이름, 파일 경로, 또는 https:// 주소", Ui.Sub);
+            GUILayout.Label(Loc.T("파일 이름, 파일 경로, 또는 https:// 주소"), Ui.Sub);
             _imgDraft = GUILayout.TextField(_imgDraft, Ui.Field, GUILayout.MinWidth(0f));
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("불러오기", Ui.Primary))
+            if (GUILayout.Button(Loc.T("불러오기"), Ui.Primary))
             {
                 c.Url = _imgDraft.Trim().Trim('"');
                 c.Width = c.Height = 0f; // size to the new picture
                 iv?.Reload();
                 changed = true;
             }
-            if (GUILayout.Button("원본 크기로", Ui.Ghost)) iv?.FitNative();
+            if (GUILayout.Button(Loc.T("원본 크기로"), Ui.Ghost)) iv?.FitNative();
             GUILayout.EndHorizontal();
 
-            GUILayout.Label("Images 폴더", Ui.Body);
+            GUILayout.Label(Loc.T("Images 폴더"), Ui.Body);
             string folder = ImageView.Folder;
             string[] files = new string[0];
             try
@@ -1501,8 +1519,8 @@ namespace NowOverlayer
                     changed = true;
                 }
             }
-            if (shown == 0) GUILayout.Label("폴더에 PNG · JPG · GIF를 넣으면 여기 나와요.", Ui.Sub);
-            if (GUILayout.Button("Images 폴더 열기", Ui.Ghost)) Application.OpenURL("file:///" + folder.Replace('\\', '/'));
+            if (shown == 0) GUILayout.Label(Loc.T("폴더에 PNG · JPG · GIF를 넣으면 여기 나와요."), Ui.Sub);
+            if (GUILayout.Button(Loc.T("Images 폴더 열기"), Ui.Ghost)) Application.OpenURL("file:///" + folder.Replace('\\', '/'));
             return changed;
         }
 
@@ -1515,11 +1533,11 @@ namespace NowOverlayer
                 _urlDraft = c.Url ?? "";
             }
             // weflab: the streamer's own chat link, copied from weflab's chat settings
-            GUILayout.Label("weflab 채팅창 연결", Ui.Body);
-            GUILayout.Label("1. 아래 버튼으로 위플랩 채팅 설정을 열고 로그인해요\n2. 채팅창 주소(링크)를 복사해요\n3. [링크 붙여넣기]를 누르면 바로 연결돼요", Ui.Sub);
+            GUILayout.Label(Loc.T("weflab 채팅창 연결"), Ui.Body);
+            GUILayout.Label(Loc.T("1. 아래 버튼으로 위플랩 채팅 설정을 열고 로그인해요\n2. 채팅창 주소(링크)를 복사해요\n3. [링크 붙여넣기]를 누르면 바로 연결돼요"), Ui.Sub);
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("위플랩 채팅 설정 열기", Ui.Secondary)) Application.OpenURL(WebView.WeflabChatSettings);
-            if (GUILayout.Button("링크 붙여넣기", Ui.Primary))
+            if (GUILayout.Button(Loc.T("위플랩 채팅 설정 열기"), Ui.Secondary)) Application.OpenURL(WebView.WeflabChatSettings);
+            if (GUILayout.Button(Loc.T("링크 붙여넣기"), Ui.Primary))
             {
                 string u = WebView.NormalizeUrl(GUIUtility.systemCopyBuffer);
                 if (u.Length > 0)
@@ -1532,10 +1550,10 @@ namespace NowOverlayer
             }
             GUILayout.EndHorizontal();
             Ui.Divider();
-            GUILayout.Label("주소 (다른 방송 위젯도 돼요)", Ui.Body);
+            GUILayout.Label(Loc.T("주소 (다른 방송 위젯도 돼요)"), Ui.Body);
             _urlDraft = GUILayout.TextField(_urlDraft, Ui.Field, GUILayout.MinWidth(0f));
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("불러오기", Ui.Primary))
+            if (GUILayout.Button(Loc.T("불러오기"), Ui.Primary))
             {
                 string u = WebView.NormalizeUrl(_urlDraft);
                 _urlDraft = u;
@@ -1543,17 +1561,17 @@ namespace NowOverlayer
                 (v as WebView)?.Reload();
                 changed = true;
             }
-            if (GUILayout.Button("새로고침", Ui.Ghost)) (v as WebView)?.Reload();
+            if (GUILayout.Button(Loc.T("새로고침"), Ui.Ghost)) (v as WebView)?.Reload();
             GUILayout.EndHorizontal();
-            GUILayout.Label("화면에 보이기만 하고 클릭은 안 돼요.", Ui.Sub);
+            GUILayout.Label(Loc.T("화면에 보이기만 하고 클릭은 안 돼요."), Ui.Sub);
 
-            float fps = Ui.Slider("갱신 횟수 (초당)", c.Fps, 1f, 30f, "0");
+            float fps = Ui.Slider(Loc.T("갱신 횟수 (초당)"), c.Fps, 1f, 30f, "0");
             if (Mathf.Abs(fps - c.Fps) > 0.5f)
             {
                 c.Fps = Mathf.Round(fps);
                 changed = true;
             }
-            bool muted = Ui.Switch("소리 끄기", c.Muted);
+            bool muted = Ui.Switch(Loc.T("소리 끄기"), c.Muted);
             if (muted != c.Muted)
             {
                 c.Muted = muted;
@@ -1565,10 +1583,10 @@ namespace NowOverlayer
         // Changing the pivot keeps the element where it is on screen.
         private static bool DrawAlign(ElementConfig c, ElementView v)
         {
-            GUILayout.Label("정렬", Ui.Body);
+            GUILayout.Label(Loc.T("정렬"), Ui.Body);
             GUILayout.BeginHorizontal();
             float[] pivots = { 0f, 0.5f, 1f };
-            string[] names = { "왼쪽", "가운데", "오른쪽" };
+            string[] names = { Loc.T("왼쪽"), Loc.T("가운데"), Loc.T("오른쪽") };
             bool changed = false;
             for (int i = 0; i < 3; i++)
             {
@@ -1588,22 +1606,22 @@ namespace NowOverlayer
         private void DrawMagnet()
         {
             Settings s = Main.Settings;
-            Ui.Section("자석");
+            Ui.Section(Loc.T("자석"));
             bool changed = false;
-            bool on = Ui.Switch("자석 켜기", s.Magnet, "드래그 중 Alt를 누르면 잠깐 꺼져요");
+            bool on = Ui.Switch(Loc.T("자석 켜기"), s.Magnet, Loc.T("드래그 중 Alt를 누르면 잠깐 꺼져요"));
             changed |= on != s.Magnet;
             s.Magnet = on;
             if (s.Magnet)
             {
-                bool a = Ui.Switch("화면 가장자리 · 가운데", s.MagnetScreen, "분홍 선");
-                bool b = Ui.Switch("다른 항목 가장자리 · 가운데", s.MagnetElements, "청록 선");
-                bool g = Ui.Switch("같은 간격 맞추기", s.MagnetSpacing, "노란 선 · 두 항목 사이 간격을 그대로 반복");
+                bool a = Ui.Switch(Loc.T("화면 가장자리 · 가운데"), s.MagnetScreen, Loc.T("분홍 선"));
+                bool b = Ui.Switch(Loc.T("다른 항목 가장자리 · 가운데"), s.MagnetElements, Loc.T("청록 선"));
+                bool g = Ui.Switch(Loc.T("같은 간격 맞추기"), s.MagnetSpacing, Loc.T("노란 선 · 두 항목 사이 간격을 그대로 반복"));
                 changed |= a != s.MagnetScreen || b != s.MagnetElements || g != s.MagnetSpacing;
                 s.MagnetScreen = a;
                 s.MagnetElements = b;
                 s.MagnetSpacing = g;
-                float range = Ui.Slider("끌어당기는 거리 (px)", s.MagnetRange, 2f, 24f, "0");
-                float margin = Ui.Slider("화면 가장자리 여백", s.MagnetMargin, 0f, 64f, "0");
+                float range = Ui.Slider(Loc.T("끌어당기는 거리 (px)"), s.MagnetRange, 2f, 24f, "0");
+                float margin = Ui.Slider(Loc.T("화면 가장자리 여백"), s.MagnetMargin, 0f, 64f, "0");
                 if (Mathf.Abs(range - s.MagnetRange) > 0.4f || Mathf.Abs(margin - s.MagnetMargin) > 0.4f)
                 {
                     s.MagnetRange = Mathf.Round(range);

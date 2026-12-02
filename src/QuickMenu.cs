@@ -14,7 +14,7 @@ namespace NowOverlayer
         private static QuickMenu _instance;
 
         private RectTransform _head;
-        private TextMeshProUGUI _tip, _over;
+        private TextMeshProUGUI _tip;
         private TextMeshProUGUI[] _stamps;
         private RectTransform _underline;
         private Vector2 _wordPos;
@@ -25,15 +25,22 @@ namespace NowOverlayer
 
         public static bool Active => _instance && _instance.IsOpen;
 
-        protected override bool GrabBackdrop => false;
+        // liquid glass: the game blurred in its own colours behind, darkened a little
+        protected override bool BackdropGrey => false;
 
-        protected override float DimAlpha => 0.62f;
+        protected override float BackdropBrightness => 0.5f;
+
+        protected override float DimAlpha => 0.2f;
 
         public static void Toggle()
         {
             if (!_instance) return;
             if (_instance.IsOpen && !_instance.Closing) _instance.CloseScreen();
-            else _instance.OpenScreen();
+            else
+            {
+                _instance._settings.Label.text = Loc.T("설정"); // the game's language may have changed since Awake
+                _instance.OpenScreen();
+            }
         }
 
         private void Awake()
@@ -47,73 +54,97 @@ namespace NowOverlayer
 
             _edit = AddButton(Root, "", 0.5f, 0.5f, new Vector2(-206f, Row), 82f, 82f, 0.12f, () => CloseScreen(OverlayEditor.Open));
             EditGlyph(_edit.Rt, 1.35f);
-            _settings = AddButton(Root, "설정", 0.5f, 0.5f, new Vector2(0f, Row), 310f, 82f, 0.08f, () => CloseScreen(() => ClientMenu.Open(0)), false, 28f);
+            _settings = AddButton(Root, Loc.T("설정"), 0.5f, 0.5f, new Vector2(0f, Row), 310f, 82f, 0.08f, () => CloseScreen(() => ClientMenu.Open(0)), false, 28f);
             _settings.Label.characterSpacing = 4f;
             _mods = AddButton(Root, "", 0.5f, 0.5f, new Vector2(206f, Row), 82f, 82f, 0.16f, () => CloseScreen(OpenModWindow));
             ModsGlyph(_mods.Rt, 1.35f);
+            foreach (Button b in new[] { _edit, _settings, _mods }) Rounded(b.Rt, 22f);
 
             _tip = Text(Root, "Tip", "", 19f, new Color(1f, 1f, 1f, 0.72f), TextAlignmentOptions.Center);
             Place(_tip.rectTransform, 0.5f, 0.5f, new Vector2(0f, Row - 72f), 360f, 30f);
         }
 
-        // "ADOFAI" heavy and white, "OVERLAYER" lighter and spaced, side by side and centred together, with a short
-        // accent bar under ADOFAI. The font has no bold face (and the SDF bold doesn't show), so ADOFAI is stamped a few
-        // times a pixel apart. Text can only be measured once the canvas is live, so the row is placed on first show.
+        private const string Name = "ADOFAI OVERLAYER";
+
+        // The whole name heavy and white, with a short accent bar under its middle. The font has no bold face (and the
+        // SDF bold doesn't show), so it is stamped a few times a pixel apart. Text can only be measured once the canvas
+        // is live, so it is placed on first show.
         private void Wordmark(RectTransform parent, Vector2 pos)
         {
             _wordPos = pos;
             _stamps = new TextMeshProUGUI[5];
             for (int i = 0; i < _stamps.Length; i++)
             {
-                _stamps[i] = Text(parent, "Adofai", "ADOFAI", 46f, Color.white, TextAlignmentOptions.Center);
-                _stamps[i].characterSpacing = 1f;
+                _stamps[i] = Text(parent, "Name", Name, 46f, Color.white, TextAlignmentOptions.Center);
+                _stamps[i].characterSpacing = 3f;
             }
-            _over = Text(parent, "Overlayer", "OVERLAYER", 46f, new Color(1f, 1f, 1f, 0.72f), TextAlignmentOptions.Center);
-            _over.characterSpacing = 6f;
             _underline = Rect(parent, "Underline", AccentA, false).rectTransform;
         }
 
         private void PlaceWordmark()
         {
-            const float gap = 16f;
-            float wa = _stamps[0].GetPreferredValues("ADOFAI").x + 2f, wb = _over.GetPreferredValues("OVERLAYER").x + 2f;
-            float left = -(wa + gap + wb) / 2f;
-            Vector2 ca = _wordPos + new Vector2(left + wa / 2f, 0f);
+            float w = _stamps[0].GetPreferredValues(Name).x + 10f;
             Vector2[] off = { Vector2.zero, new Vector2(1.1f, 0f), new Vector2(-1.1f, 0f), new Vector2(0.55f, 0.6f), new Vector2(-0.55f, -0.6f) };
-            for (int i = 0; i < _stamps.Length; i++) Place(_stamps[i].rectTransform, 0.5f, 0.5f, ca + off[i], wa + 8f, 60f);
-            Place(_over.rectTransform, 0.5f, 0.5f, _wordPos + new Vector2(left + wa + gap + wb / 2f, 0f), wb + 8f, 60f);
-            Place(_underline, 0.5f, 0.5f, ca + new Vector2(0f, -33f), wa * 0.5f, 4f);
+            for (int i = 0; i < _stamps.Length; i++) Place(_stamps[i].rectTransform, 0.5f, 0.5f, _wordPos + off[i], w, 60f);
+            Place(_underline, 0.5f, 0.5f, _wordPos + new Vector2(0f, -34f), w * 0.22f, 4f);
         }
 
-        // The app mark, standing still: a dark tile with a diagonal run of four floor tiles, the red planet resting on
-        // the middle one and the blue planet on the next, tied by a thin arm, a pink glow behind and a few small stars.
+        // Re-rounds a Glass() block to radius r (Glass bakes in the small button corner).
+        private static void Rounded(RectTransform rt, float r)
+        {
+            foreach (Image img in rt.GetComponentsInChildren<Image>(true))
+            {
+                if (img.name == "Shadow") img.pixelsPerUnitMultiplier = 24f / (r + 10f);
+                else if (img.name == "Glass") img.pixelsPerUnitMultiplier = 24f / r;
+                else if (img.name == "Rim") img.pixelsPerUnitMultiplier = 15f / r;
+            }
+        }
+
+        // The app mark as a piece of liquid glass, standing still: red and blue light behind a clear rounded tile (it
+        // shows through, tinted), a soft sheen and a diagonal glint across the glass, and on it a diagonal run of glass
+        // floor tiles with the red planet on one and the blue planet on the next, tied by a thin arm, each planet glossy.
         private static void Logo(RectTransform parent, Vector2 pos, float s)
         {
             RectTransform root = Place(ElementView.NewRect("Logo", parent), 0.5f, 0.5f, pos, s, s);
-            Soft(root, Vector2.zero, s * 1.9f, new Color(AccentB.r, AccentB.g, AccentB.b, 0.28f));
-            RawImage tile = ElementView.NewRect("Tile", root).gameObject.AddComponent<RawImage>();
-            tile.texture = Brand.IconTile;
-            tile.raycastTarget = false;
-            Stretch(tile.rectTransform);
+            Soft(root, Vector2.zero, s * 2.1f, new Color(AccentB.r, AccentB.g, AccentB.b, 0.22f));
+            Soft(root, new Vector2(-0.2f, -0.18f) * s, s * 1.25f, new Color(1f, 0.25f, 0.2f, 0.6f));
+            Soft(root, new Vector2(0.22f, 0.2f) * s, s * 1.15f, new Color(0.2f, 0.5f, 1f, 0.6f));
+
+            RectTransform glass = ElementView.NewRect("Lens", root);
+            Stretch(glass);
+            Image body = Glass(glass);
+            Rounded(glass, s * 0.25f);
+            body.color = new Color(1f, 1f, 1f, 0.13f);
+            Image glint = Rect(body.rectTransform, "Glint", new Color(1f, 1f, 1f, 0.13f), false);
+            Place(glint.rectTransform, 0.5f, 0.5f, new Vector2(-0.1f, 0.22f) * s, s * 1.7f, s * 0.13f);
+            glint.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 35f);
+            Image glint2 = Rect(body.rectTransform, "Glint", new Color(1f, 1f, 1f, 0.08f), false);
+            Place(glint2.rectTransform, 0.5f, 0.5f, new Vector2(0.02f, 0.05f) * s, s * 1.7f, s * 0.035f);
+            glint2.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 35f);
 
             Vector2 step = new Vector2(0.2f, 0.2f) * s, start = new Vector2(-0.1f, -0.1f) * s;
             for (int i = -1; i <= 2; i++)
             {
-                Image floor = Rect(root, "Floor", new Color(1f, 1f, 1f, i == 0 || i == 1 ? 0.22f : 0.14f));
-                floor.pixelsPerUnitMultiplier = 24f / (s * 0.04f);
+                Image floor = Rect(root, "Floor", new Color(1f, 1f, 1f, i == 0 || i == 1 ? 0.24f : 0.13f));
+                floor.pixelsPerUnitMultiplier = 24f / (s * 0.045f);
                 Place(floor.rectTransform, 0.5f, 0.5f, start + step * i, s * 0.17f, s * 0.17f);
             }
             Vector2 fire = start, ice = start + step;
-            Image arm = Rect(root, "Arm", new Color(1f, 1f, 1f, 0.55f), false);
+            Image arm = Rect(root, "Arm", new Color(1f, 1f, 1f, 0.6f), false);
             Place(arm.rectTransform, 0.5f, 0.5f, (fire + ice) / 2f, step.magnitude, s * 0.022f);
             arm.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
-            Soft(root, fire, s * 0.62f, new Color(1f, 0.27f, 0.22f, 0.55f));
-            Soft(root, ice, s * 0.56f, new Color(0.25f, 0.58f, 1f, 0.55f));
-            Disc(root, fire, s * 0.2f, new Color(1f, 0.3f, 0.25f));
-            Disc(root, ice, s * 0.17f, new Color(0.3f, 0.62f, 1f));
-            Disc(root, new Vector2(-0.27f, 0.25f) * s, s * 0.035f, new Color(1f, 1f, 1f, 0.85f));
-            Disc(root, new Vector2(-0.15f, 0.32f) * s, s * 0.022f, new Color(1f, 1f, 1f, 0.6f));
-            Disc(root, new Vector2(0.3f, -0.26f) * s, s * 0.026f, new Color(1f, 1f, 1f, 0.5f));
+            Planet(root, fire, s * 0.2f, new Color(1f, 0.3f, 0.25f));
+            Planet(root, ice, s * 0.17f, new Color(0.3f, 0.62f, 1f));
+            Disc(root, new Vector2(-0.26f, 0.27f) * s, s * 0.03f, new Color(1f, 1f, 1f, 0.8f));
+            Disc(root, new Vector2(0.3f, -0.27f) * s, s * 0.024f, new Color(1f, 1f, 1f, 0.5f));
+        }
+
+        // A glossy ball: glow, body, and a small white highlight up and to the left.
+        private static void Planet(RectTransform p, Vector2 pos, float size, Color c)
+        {
+            Soft(p, pos, size * 3f, new Color(c.r, c.g, c.b, 0.55f));
+            Disc(p, pos, size, c);
+            Disc(p, pos + new Vector2(-0.22f, 0.22f) * size, size * 0.34f, new Color(1f, 1f, 1f, 0.75f));
         }
 
         private static void Soft(RectTransform p, Vector2 pos, float size, Color c)
@@ -189,7 +220,7 @@ namespace NowOverlayer
             float s = 0.94f + 0.06f * Brand.Spring(t, 1.6f, 8f);
             _head.localScale = new Vector3(s, s, 1f);
             _head.anchoredPosition = new Vector2(0f, HeadY - 18f * (1f - Brand.Spring(t, 1.5f, 8f)));
-            string tip = _edit.Hover > 0.5f ? "화면 편집" : _mods.Hover > 0.5f ? "모드 창 (UMM)" : _settings.Hover > 0.5f ? "오버레이 설정" : "";
+            string tip = _edit.Hover > 0.5f ? Loc.T("화면 편집") : _mods.Hover > 0.5f ? Loc.T("모드 창 (UMM)") : _settings.Hover > 0.5f ? Loc.T("오버레이 설정") : "";
             if (_tip.text != tip) _tip.text = tip;
         }
 

@@ -51,6 +51,11 @@ namespace NowOverlayer
 
         protected virtual float DimAlpha => 0.38f;
 
+        // false: the blurred backdrop keeps its colours (liquid glass over the game) instead of going grey.
+        protected virtual bool BackdropGrey => true;
+
+        protected virtual float BackdropBrightness => 0.6f;
+
         // ---- building ----
 
         protected void BuildCanvas(string name, int order)
@@ -243,7 +248,7 @@ namespace NowOverlayer
                 Texture2D bg = null;
                 try
                 {
-                    if (tex) bg = ResultCard.BackdropOf(tex, 0.6f);
+                    if (tex) bg = ResultCard.BackdropOf(tex, BackdropBrightness, BackdropGrey);
                 }
                 catch (Exception e)
                 {

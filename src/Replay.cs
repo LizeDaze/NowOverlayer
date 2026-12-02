@@ -101,11 +101,11 @@ namespace NowOverlayer
                     Playing = true;
                     _next = 0;
                     _nextKey = 0;
-                    Status = "재생 중 · " + _armedInfo.Title;
-                    Overlay.Instance?.ShowToast("리플레이 재생 · " + Label(_armedInfo));
+                    Status = Loc.T("재생 중 · ") + _armedInfo.Title;
+                    Overlay.Instance?.ShowToast(Loc.T("리플레이 재생 · ") + Label(_armedInfo));
                     return;
                 }
-                Overlay.Instance?.ShowToast("리플레이와 다른 판이에요 · " + why);
+                Overlay.Instance?.ShowToast(Loc.T("리플레이와 다른 판이에요 · ") + why);
             }
             if (!Main.Settings.ReplayRecord || RDC.auto) return;
             _rec = new Take
@@ -122,7 +122,7 @@ namespace NowOverlayer
         {
             if (Playing)
             {
-                StopPlaying(cleared ? "재생 끝 · 클리어" : "재생 끝");
+                StopPlaying(cleared ? Loc.T("재생 끝 · 클리어") : Loc.T("재생 끝"));
                 return;
             }
             Take rec = _rec;
@@ -138,17 +138,17 @@ namespace NowOverlayer
         public static void OnLeave()
         {
             _rec = null;
-            if (Playing) StopPlaying("재생 멈춤");
+            if (Playing) StopPlaying(Loc.T("재생 멈춤"));
         }
 
         private static float CurrentSpeed() => GCS.speedTrialMode || GCS.practiceMode ? GCS.currentSpeedTrial : 1f;
 
         private static string Mismatch(Info r, int floor, string hashKey)
         {
-            if (!string.IsNullOrEmpty(r.HashKey) && r.HashKey != hashKey) return "다른 레벨";
-            if (r.StartFloor != floor) return "시작 타일 " + r.StartFloor + "에서 시작해 주세요";
-            if (r.Difficulty != GCS.difficulty.ToString()) return "판정 " + r.Difficulty + "로 맞춰 주세요";
-            if (Mathf.Abs(r.Speed - CurrentSpeed()) > 0.001f) return "배속 " + r.Speed + "x로 맞춰 주세요";
+            if (!string.IsNullOrEmpty(r.HashKey) && r.HashKey != hashKey) return Loc.T("다른 레벨");
+            if (r.StartFloor != floor) return Loc.T("시작 타일 ") + r.StartFloor + Loc.T("에서 시작해 주세요");
+            if (r.Difficulty != GCS.difficulty.ToString()) return Loc.T("판정 ") + r.Difficulty + Loc.T("로 맞춰 주세요");
+            if (Mathf.Abs(r.Speed - CurrentSpeed()) > 0.001f) return Loc.T("배속 ") + r.Speed + Loc.T("x로 맞춰 주세요");
             return null;
         }
 
@@ -277,7 +277,7 @@ namespace NowOverlayer
                     int floor = ctrl.currFloor.seqID;
                     if (floor > h.Floor)
                     {
-                        StopPlaying("리플레이가 어긋나서 멈췄어요 (타일 " + h.Floor + ")");
+                        StopPlaying(Loc.T("리플레이가 어긋나서 멈췄어요 (타일 ") + h.Floor + ")");
                         return;
                     }
                     if (floor < h.Floor || Turned(player) < h.Turned) return;
@@ -288,7 +288,7 @@ namespace NowOverlayer
             catch (Exception e)
             {
                 Main.LogError("Replay playback failed", e);
-                StopPlaying("리플레이 재생 오류");
+                StopPlaying(Loc.T("리플레이 재생 오류"));
             }
         }
 
@@ -358,7 +358,7 @@ namespace NowOverlayer
                 List<WebFrame> frames;
                 List<KeyEvent> keys;
                 Info meta = Read(info.Path, true, out hits, out frames, out keys);
-                if (meta == null || hits.Count == 0) return "리플레이를 읽을 수 없어요";
+                if (meta == null || hits.Count == 0) return Loc.T("리플레이를 읽을 수 없어요");
                 ReleaseKeys();
                 _hits = hits;
                 _keys = keys;
@@ -372,18 +372,18 @@ namespace NowOverlayer
                 foreach (KeyValuePair<string, List<WebFrame>> kv in byId) _web[kv.Key] = new WebPlayer(kv.Value);
                 _armedInfo = meta;
                 Playing = false;
-                Status = "재생 준비 · " + meta.Title + " 을(를) 타일 " + meta.StartFloor + "부터 시작하면 재생돼요";
+                Status = Loc.T("재생 준비 · ") + meta.Title + Loc.T(" 을(를) 타일 ") + meta.StartFloor + Loc.T("부터 시작하면 재생돼요");
                 return null;
             }
             catch (Exception e)
             {
                 Main.LogError("Replay load failed", e);
-                return "리플레이를 읽을 수 없어요";
+                return Loc.T("리플레이를 읽을 수 없어요");
             }
         }
 
         public static string Label(Info r) =>
-            (string.IsNullOrEmpty(r.Title) ? r.Date.ToString("MM/dd HH:mm") + " 판" : r.Title) + " · " + (r.Cleared ? "클리어 " + Pct(r.XAcc) : Pct(r.Progress));
+            (string.IsNullOrEmpty(r.Title) ? r.Date.ToString("MM/dd HH:mm") + Loc.T(" 판") : r.Title) + " · " + (r.Cleared ? Loc.T("클리어 ") + Pct(r.XAcc) : Pct(r.Progress));
 
         private static string Pct(float v) => (Math.Round(v * 100f, 2)).ToString("0.00") + "%";
 

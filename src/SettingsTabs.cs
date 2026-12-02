@@ -10,20 +10,20 @@ namespace NowOverlayer
     {
         private static readonly string[] MilestoneSwatches = { "FFD54A", "FFFFFF", "FF6D6D", "60FF4E", "4FC3FF", "D958FF" };
         private static bool _showObsPw;
-        private static readonly string[] ObsRecordLabels = { "그대로", "녹화 시작", "녹화 중지" };
+        private static string[] ObsRecordLabels => new[] { Loc.T("그대로"), Loc.T("녹화 시작"), Loc.T("녹화 중지") };
 
 
         private bool DrawEffects()
         {
             bool changed = false;
 
-            Ui.Section("콤보 마일스톤 효과");
-            GUILayout.Label("정해 둔 콤보에 닿으면 숫자가 크게 튀고, 금빛 링이 퍼지고, 제목이 \"100 COMBO!\"로 바뀌어요.", Ui.Sub);
-            bool on = Ui.Switch("사용", MilestoneEnabled);
+            Ui.Section(Loc.T("콤보 마일스톤 효과"));
+            GUILayout.Label(Loc.T("정해 둔 콤보에 닿으면 숫자가 크게 튀고, 금빛 링이 퍼지고, 제목이 \"100 COMBO!\"로 바뀌어요."), Ui.Sub);
+            bool on = Ui.Switch(Loc.T("사용"), MilestoneEnabled);
             changed |= on != MilestoneEnabled;
             MilestoneEnabled = on;
 
-            GUILayout.Label("효과를 낼 콤보 (쉼표로 구분)", Ui.Body);
+            GUILayout.Label(Loc.T("효과를 낼 콤보 (쉼표로 구분)"), Ui.Body);
             string ms = GUILayout.TextField(Milestones ?? "", Ui.Field);
             if (ms != Milestones)
             {
@@ -31,16 +31,16 @@ namespace NowOverlayer
                 changed = true;
             }
             GUILayout.BeginHorizontal();
-            GUILayout.Label("그 뒤로는 매", Ui.Body, GUILayout.Width(90));
+            GUILayout.Label(Loc.T("그 뒤로는 매"), Ui.Body, GUILayout.Width(90));
             string every = GUILayout.TextField(MilestoneEvery.ToString(), Ui.Field, GUILayout.Width(90));
-            GUILayout.Label("콤보마다 (0 = 안 함)", Ui.Body);
+            GUILayout.Label(Loc.T("콤보마다 (0 = 안 함)"), Ui.Body);
             GUILayout.EndHorizontal();
             if (int.TryParse(every, out int ev) && ev != MilestoneEvery && ev >= 0)
             {
                 MilestoneEvery = ev;
                 changed = true;
             }
-            GUILayout.Label("효과 색", Ui.Body);
+            GUILayout.Label(Loc.T("효과 색"), Ui.Body);
             GUILayout.BeginHorizontal();
             foreach (string hex in MilestoneSwatches)
             {
@@ -51,14 +51,14 @@ namespace NowOverlayer
                 }
             }
             GUILayout.EndHorizontal();
-            if (GUILayout.Button("▶  미리보기", Ui.Secondary)) Overlay.Instance?.PreviewMilestone();
+            if (GUILayout.Button(Loc.T("▶  미리보기"), Ui.Secondary)) Overlay.Instance?.PreviewMilestone();
             GUILayout.EndVertical();
 
-            Ui.Section("결과 카드");
-            GUILayout.Label("클리어하면 오른쪽에 유리 패널이 비스듬히 들어오며 판정 수 · 절대정확도 · 등급을 보여 주고, 죽으면 오른쪽에서 작은 유리 카드가 날아와요.", Ui.Sub);
-            bool c1 = Ui.Switch("클리어했을 때", ResultOnClear);
-            bool c2 = Ui.Switch("죽었을 때", ResultOnDeath);
-            bool c3 = ResultOnClear && Ui.Switch("얼불춤 기본 결과창 대신 띄우기", ReplaceGameResult, "\"축하합니다!\"와 판정 글자를 숨기고, 오른쪽에 유리 결과창을 띄워요. 다음 판을 시작할 때까지 떠 있어요");
+            Ui.Section(Loc.T("결과 카드"));
+            GUILayout.Label(Loc.T("클리어하면 오른쪽에 유리 패널이 비스듬히 들어오며 판정 수 · 절대정확도 · 등급을 보여 주고, 죽으면 오른쪽에서 작은 유리 카드가 날아와요."), Ui.Sub);
+            bool c1 = Ui.Switch(Loc.T("클리어했을 때"), ResultOnClear);
+            bool c2 = Ui.Switch(Loc.T("죽었을 때"), ResultOnDeath);
+            bool c3 = ResultOnClear && Ui.Switch(Loc.T("얼불춤 기본 결과창 대신 띄우기"), ReplaceGameResult, Loc.T("\"축하합니다!\"와 판정 글자를 숨기고, 오른쪽에 유리 결과창을 띄워요. 다음 판을 시작할 때까지 떠 있어요"));
             changed |= c1 != ResultOnClear || c2 != ResultOnDeath;
             if (ResultOnClear && c3 != ReplaceGameResult)
             {
@@ -69,7 +69,7 @@ namespace NowOverlayer
             ResultOnDeath = c2;
             if (ResultOnClear || ResultOnDeath)
             {
-                float bg = Ui.Slider("유리 패널 불투명도", ResultPanelAlpha, 0f, 1f);
+                float bg = Ui.Slider(Loc.T("유리 패널 불투명도"), ResultPanelAlpha, 0f, 1f);
                 if (Mathf.Abs(bg - ResultPanelAlpha) > 0.004f)
                 {
                     ResultPanelAlpha = Mathf.Round(bg * 100f) / 100f;
@@ -78,7 +78,7 @@ namespace NowOverlayer
             }
             if (ResultOnClear)
             {
-                float cd = Ui.Slider("클리어 후 나타나기까지 (초)", ClearCardDelay, 0f, 10f, "0.0");
+                float cd = Ui.Slider(Loc.T("클리어 후 나타나기까지 (초)"), ClearCardDelay, 0f, 10f, "0.0");
                 if (Mathf.Abs(cd - ClearCardDelay) > 0.04f)
                 {
                     ClearCardDelay = Mathf.Round(cd * 2f) / 2f;
@@ -87,14 +87,14 @@ namespace NowOverlayer
             }
             if (ResultOnDeath)
             {
-                float fd = Ui.Slider("실패 후 나타나기까지 (초)", FailCardDelay, 0f, 5f, "0.0");
+                float fd = Ui.Slider(Loc.T("실패 후 나타나기까지 (초)"), FailCardDelay, 0f, 5f, "0.0");
                 if (Mathf.Abs(fd - FailCardDelay) > 0.04f)
                 {
                     FailCardDelay = Mathf.Round(fd * 4f) / 4f;
                     changed = true;
                 }
             }
-            bool snd = Ui.Switch("결과 효과음", ResultSound, "클리어 결과창이 뜰 때 짧은 효과음을 내요");
+            bool snd = Ui.Switch(Loc.T("결과 효과음"), ResultSound, Loc.T("클리어 결과창이 뜰 때 짧은 효과음을 내요"));
             if (snd != ResultSound)
             {
                 ResultSound = snd;
@@ -102,15 +102,15 @@ namespace NowOverlayer
             }
             if (ResultSound)
             {
-                float vol = Ui.Slider("효과음 크기", ResultSoundVolume, 0f, 1f);
+                float vol = Ui.Slider(Loc.T("효과음 크기"), ResultSoundVolume, 0f, 1f);
                 if (Mathf.Abs(vol - ResultSoundVolume) > 0.004f)
                 {
                     ResultSoundVolume = Mathf.Round(vol * 100f) / 100f;
                     changed = true;
                 }
             }
-            float sec = Ui.Slider(ResultSeconds <= 0.05f ? "보여 주는 시간 · 다시 시작할 때까지" : "보여 주는 시간 (초)", ResultSeconds, 0f, 15f, "0");
-            float sc = Ui.Slider(ResultOnClear && ReplaceGameResult ? "크기 (실패 결과만)" : "크기", ResultScale, 0.5f, 1.5f);
+            float sec = Ui.Slider(ResultSeconds <= 0.05f ? Loc.T("보여 주는 시간 · 다시 시작할 때까지") : Loc.T("보여 주는 시간 (초)"), ResultSeconds, 0f, 15f, "0");
+            float sc = Ui.Slider(ResultOnClear && ReplaceGameResult ? Loc.T("크기 (실패 결과만)") : Loc.T("크기"), ResultScale, 0.5f, 1.5f);
             if (Mathf.Abs(sec - ResultSeconds) > 0.4f || Mathf.Abs(sc - ResultScale) > 0.004f)
             {
                 ResultSeconds = Mathf.Round(sec);
@@ -118,8 +118,8 @@ namespace NowOverlayer
                 changed = true;
             }
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("▶  클리어 미리보기", Ui.Secondary)) Overlay.Instance?.PreviewResult(true);
-            if (GUILayout.Button("▶  실패 미리보기", Ui.Ghost)) Overlay.Instance?.PreviewResult(false);
+            if (GUILayout.Button(Loc.T("▶  클리어 미리보기"), Ui.Secondary)) Overlay.Instance?.PreviewResult(true);
+            if (GUILayout.Button(Loc.T("▶  실패 미리보기"), Ui.Ghost)) Overlay.Instance?.PreviewResult(false);
             GUILayout.EndHorizontal();
             GUILayout.EndVertical();
 
@@ -130,23 +130,23 @@ namespace NowOverlayer
         private bool DrawCapture()
         {
             bool changed = false;
-            Ui.Section("자동 캡처");
-            GUILayout.Label("결과 카드가 뜬 뒤 화면을 PNG로 저장해요. 파일 이름에 날짜·곡 제목·CLEAR/FAIL이 붙어요.", Ui.Sub);
-            bool a = Ui.Switch("클리어했을 때", CaptureOnClear);
-            bool b = Ui.Switch("죽었을 때", CaptureOnDeath);
-            bool r = Ui.Switch("기록을 깼을 때만", CaptureOnlyRecords, "첫 클리어 · 최고 정확도 · 최고 진행도");
+            Ui.Section(Loc.T("자동 캡처"));
+            GUILayout.Label(Loc.T("결과 카드가 뜬 뒤 화면을 PNG로 저장해요. 파일 이름에 날짜·곡 제목·CLEAR/FAIL이 붙어요."), Ui.Sub);
+            bool a = Ui.Switch(Loc.T("클리어했을 때"), CaptureOnClear);
+            bool b = Ui.Switch(Loc.T("죽었을 때"), CaptureOnDeath);
+            bool r = Ui.Switch(Loc.T("기록을 깼을 때만"), CaptureOnlyRecords, Loc.T("첫 클리어 · 최고 정확도 · 최고 진행도"));
             changed |= a != CaptureOnClear || b != CaptureOnDeath || r != CaptureOnlyRecords;
             CaptureOnClear = a;
             CaptureOnDeath = b;
             CaptureOnlyRecords = r;
-            float delay = Ui.Slider("결과 카드가 뜨고 나서 (초)", CaptureDelay, 0.2f, 3f, "0.0");
+            float delay = Ui.Slider(Loc.T("결과 카드가 뜨고 나서 (초)"), CaptureDelay, 0.2f, 3f, "0.0");
             if (Mathf.Abs(delay - CaptureDelay) > 0.04f)
             {
                 CaptureDelay = Mathf.Round(delay * 10f) / 10f;
                 changed = true;
             }
             Ui.Divider();
-            GUILayout.Label("저장 폴더 (비워 두면 기본 폴더)", Ui.Body);
+            GUILayout.Label(Loc.T("저장 폴더 (비워 두면 기본 폴더)"), Ui.Body);
             string folder = GUILayout.TextField(CaptureFolder ?? "", Ui.Field);
             if (folder != CaptureFolder)
             {
@@ -154,7 +154,7 @@ namespace NowOverlayer
                 changed = true;
             }
             GUILayout.Label(Capture.Folder, Ui.Sub);
-            if (GUILayout.Button("캡처 폴더 열기", Ui.Ghost))
+            if (GUILayout.Button(Loc.T("캡처 폴더 열기"), Ui.Ghost))
             {
                 Directory.CreateDirectory(Capture.Folder);
                 Application.OpenURL("file:///" + Capture.Folder.Replace('\\', '/'));
@@ -166,10 +166,10 @@ namespace NowOverlayer
         private bool DrawDiscord()
         {
             bool changed = false;
-            Ui.Section("디스코드 상태 표시");
-            GUILayout.Label("디스코드 프로필에 \"플레이 중\"으로 곡 이름과 진행도를 보여 줘요.", Ui.Sub);
-            GUILayout.Label("1. discord.com/developers/applications 에서 [New Application] (이름이 \"플레이 중\" 옆에 보여요)\n2. 만든 앱의 Application ID를 아래에 붙여 넣기", Ui.Sub);
-            bool on = Ui.Switch("사용", DiscordEnabled);
+            Ui.Section(Loc.T("디스코드 상태 표시"));
+            GUILayout.Label(Loc.T("디스코드 프로필에 \"플레이 중\"으로 곡 이름과 진행도를 보여 줘요."), Ui.Sub);
+            GUILayout.Label(Loc.T("1. discord.com/developers/applications 에서 [New Application] (이름이 \"플레이 중\" 옆에 보여요)\n2. 만든 앱의 Application ID를 아래에 붙여 넣기"), Ui.Sub);
+            bool on = Ui.Switch(Loc.T("사용"), DiscordEnabled);
             if (on != DiscordEnabled)
             {
                 DiscordEnabled = on;
@@ -177,7 +177,7 @@ namespace NowOverlayer
                 if (!on) Discord.Close();
                 Patches.RefreshGamePresence();
             }
-            bool replace = Ui.Switch("게임 기본 디스코드 상태 끄기", DiscordReplaceGame, "얼불춤이 직접 띄우는 \"커스텀 레벨 플레이 중\"이 내 상태를 가리지 않게 해요");
+            bool replace = Ui.Switch(Loc.T("게임 기본 디스코드 상태 끄기"), DiscordReplaceGame, Loc.T("얼불춤이 직접 띄우는 \"커스텀 레벨 플레이 중\"이 내 상태를 가리지 않게 해요"));
             if (replace != DiscordReplaceGame)
             {
                 DiscordReplaceGame = replace;
@@ -191,13 +191,13 @@ namespace NowOverlayer
                 DiscordAppId = id.Trim();
                 changed = true;
             }
-            GUILayout.Label("첫 줄 (플레이 중)", Ui.Body);
+            GUILayout.Label(Loc.T("첫 줄 (플레이 중)"), Ui.Body);
             string det = GUILayout.TextField(DiscordDetails ?? "", Ui.Field);
-            GUILayout.Label("둘째 줄 (플레이 중)", Ui.Body);
+            GUILayout.Label(Loc.T("둘째 줄 (플레이 중)"), Ui.Body);
             string st = GUILayout.TextField(DiscordState ?? "", Ui.Field);
-            GUILayout.Label("메뉴에 있을 때", Ui.Body);
+            GUILayout.Label(Loc.T("메뉴에 있을 때"), Ui.Body);
             string idle = GUILayout.TextField(DiscordIdle ?? "", Ui.Field);
-            GUILayout.Label("큰 이미지 키 (앱의 Rich Presence → Art Assets에 올린 이름, 비워도 돼요)", Ui.Body);
+            GUILayout.Label(Loc.T("큰 이미지 키 (앱의 Rich Presence → Art Assets에 올린 이름, 비워도 돼요)"), Ui.Body);
             string img = GUILayout.TextField(DiscordImage ?? "", Ui.Field);
             if (det != DiscordDetails || st != DiscordState || idle != DiscordIdle || img != DiscordImage)
             {
@@ -207,26 +207,26 @@ namespace NowOverlayer
                 DiscordImage = img.Trim();
                 changed = true;
             }
-            GUILayout.Label("{Title} {Artist} {Progress} {XAcc} {Combo} {Attempt} 같은 토큰을 쓸 수 있어요. 5초마다 갱신돼요.", Ui.Sub);
+            GUILayout.Label(Loc.T("{Title} {Artist} {Progress} {XAcc} {Combo} {Attempt} 같은 토큰을 쓸 수 있어요. 5초마다 갱신돼요."), Ui.Sub);
             GUILayout.EndVertical();
 
-            Ui.Section("디스코드 연결 상태");
+            Ui.Section(Loc.T("디스코드 연결 상태"));
             bool ok = Discord.Status.StartsWith("연결됨");
             bool bad = Discord.Status.Contains("오류") || Discord.Status.Contains("실패") || Discord.Status.Contains("끊");
             string color = ok ? "3DDC84" : bad ? "FF6B6B" : "8A8A99";
             GUILayout.Label("<color=#" + color + ">●</color>  " + Discord.Status, Ui.H2);
-            string ping = Discord.LastCheckAt == default(DateTime) ? "아직 확인 안 함"
-                : Discord.PingMs >= 0 ? "응답 " + Discord.PingMs + "ms · " + Ago(Discord.LastCheckAt)
-                : "응답 기다리는 중… · " + Ago(Discord.LastCheckAt);
-            GUILayout.Label("확인: " + ping, Ui.Sub);
-            GUILayout.Label("마지막으로 보낸 상태: " + (Discord.LastSentAt == default(DateTime) ? "없음"
+            string ping = Discord.LastCheckAt == default(DateTime) ? Loc.T("아직 확인 안 함")
+                : Discord.PingMs >= 0 ? Loc.T("응답 ") + Discord.PingMs + "ms · " + Ago(Discord.LastCheckAt)
+                : Loc.T("응답 기다리는 중… · ") + Ago(Discord.LastCheckAt);
+            GUILayout.Label(Loc.T("확인: ") + ping, Ui.Sub);
+            GUILayout.Label(Loc.T("마지막으로 보낸 상태: ") + (Discord.LastSentAt == default(DateTime) ? Loc.T("없음")
                 : Ago(Discord.LastSentAt) + " · " + Discord.LastActivity), Ui.Sub);
             GUILayout.Space(4);
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("↻  새로고침", Ui.Primary, GUILayout.Height(38))) Discord.Refresh();
-            if (GUILayout.Button("상태 확인", Ui.Ghost, GUILayout.Height(38))) Discord.Check();
+            if (GUILayout.Button(Loc.T("↻  새로고침"), Ui.Primary, GUILayout.Height(38))) Discord.Refresh();
+            if (GUILayout.Button(Loc.T("상태 확인"), Ui.Ghost, GUILayout.Height(38))) Discord.Check();
             GUILayout.EndHorizontal();
-            GUILayout.Label("새로고침은 연결을 새로 맺고 상태를 바로 다시 보내요. 상태 확인은 디스코드에 신호를 보내 살아 있는지 봐요.", Ui.Sub);
+            GUILayout.Label(Loc.T("새로고침은 연결을 새로 맺고 상태를 바로 다시 보내요. 상태 확인은 디스코드에 신호를 보내 살아 있는지 봐요."), Ui.Sub);
             GUILayout.EndVertical();
             return changed;
         }
@@ -234,7 +234,7 @@ namespace NowOverlayer
         private static string Ago(DateTime t)
         {
             double s = (DateTime.Now - t).TotalSeconds;
-            return s < 5 ? "방금" : s < 60 ? (int)s + "초 전" : (int)(s / 60) + "분 전";
+            return s < 5 ? Loc.T("방금") : s < 60 ? (int)s + Loc.T("초 전") : (int)(s / 60) + Loc.T("분 전");
         }
 
         // ---- color theme · combo layout ----
@@ -242,15 +242,15 @@ namespace NowOverlayer
         private static readonly string[] ThemeSwatches =
             { "FF4757", "FF6D6D", "FFDA45", "FF9F43", "60FF4E", "4FC3FF", "3182F6", "D958FF", "FF7EB6", "FFFFFF" };
 
-        private static readonly string[] ComboLayoutNames = { "제목 위 · 숫자 아래", "숫자 위 · 제목 아래", "한 줄 (Combo | 257)" };
+        private static string[] ComboLayoutNames => new[] { Loc.T("제목 위 · 숫자 아래"), Loc.T("숫자 위 · 제목 아래"), Loc.T("한 줄 (Combo | 257)") };
 
         private static GUIStyle _comboPreview;
 
         private bool DrawTheme()
         {
             bool changed = false;
-            Ui.Section("색 테마");
-            GUILayout.Label("고른 색을 오버레이에 한 번에 입혀요. 어디에 입힐지 먼저 골라 주세요.", Ui.Sub);
+            Ui.Section(Loc.T("색 테마"));
+            GUILayout.Label(Loc.T("고른 색을 오버레이에 한 번에 입혀요. 어디에 입힐지 먼저 골라 주세요."), Ui.Sub);
             int mode = ThemeMode;
             if (Ui.Segmented(ref mode, Theme.ModeNames))
             {
@@ -261,7 +261,7 @@ namespace NowOverlayer
             if (ThemeMode != Theme.Off)
             {
                 Ui.Divider();
-                GUILayout.Label("테마 색", Ui.Body);
+                GUILayout.Label(Loc.T("테마 색"), Ui.Body);
                 Ui.FlowBegin();
                 foreach (string hex in ThemeSwatches)
                 {
@@ -274,7 +274,7 @@ namespace NowOverlayer
                 }
                 Ui.FlowEnd();
                 GUILayout.BeginHorizontal();
-                GUILayout.Label("직접 입력  #", Ui.Sub, GUILayout.Width(80));
+                GUILayout.Label(Loc.T("직접 입력  #"), Ui.Sub, GUILayout.Width(80));
                 string hexIn = GUILayout.TextField(ThemeColor ?? "", 6, Ui.Field, GUILayout.Width(110));
                 GUILayout.EndHorizontal();
                 if (hexIn != ThemeColor && hexIn.Length == 6 && ColorUtility.TryParseHtmlString("#" + hexIn, out _))
@@ -284,22 +284,22 @@ namespace NowOverlayer
                 }
             }
             Ui.Divider();
-            GUILayout.Label("미리보기", Ui.Sub);
+            GUILayout.Label(Loc.T("미리보기"), Ui.Sub);
             Snapshot sample = Snapshot.Sample();
             foreach (ElementType t in new[] { ElementType.Progress, ElementType.XAccuracy, ElementType.TileInfo })
             {
                 var cfg = new ElementConfig { Type = t };
                 GUILayout.Label(Theme.Apply(sample.Text(cfg), cfg.Color), Ui.H2);
             }
-            GUILayout.Label("판정 개수는 판정마다 정해진 색 그대로 보여요.", Ui.Sub);
+            GUILayout.Label(Loc.T("판정 개수는 판정마다 정해진 색 그대로 보여요."), Ui.Sub);
             GUILayout.EndVertical();
 
-            Ui.Section("콤보 모양");
-            GUILayout.Label("콤보 글자와 숫자를 어떻게 놓을지 골라요. 화면에 있는 모든 콤보에 적용돼요. 하나만 바꾸려면 화면 편집에서 콤보를 눌러요.", Ui.Sub);
+            Ui.Section(Loc.T("콤보 모양"));
+            GUILayout.Label(Loc.T("콤보 글자와 숫자를 어떻게 놓을지 골라요. 화면에 있는 모든 콤보에 적용돼요. 하나만 바꾸려면 화면 편집에서 콤보를 눌러요."), Ui.Sub);
             ElementConfig combo = Elements.Find(c => c.Type == ElementType.Combo);
             if (combo == null)
             {
-                GUILayout.Label("콤보 항목이 없어요. [화면 편집] → + 에서 추가할 수 있어요.", Ui.Sub);
+                GUILayout.Label(Loc.T("콤보 항목이 없어요. [화면 편집] → + 에서 추가할 수 있어요."), Ui.Sub);
             }
             else
             {
@@ -315,7 +315,7 @@ namespace NowOverlayer
                 GUILayout.Label(ComboLook(combo, layout), _comboPreview ?? (_comboPreview = new GUIStyle(Ui.H2) { alignment = TextAnchor.MiddleCenter, richText = true }));
                 if (layout != 2)
                 {
-                    float gap = Ui.Slider("제목과 숫자 간격", combo.ComboGap, -40f, 40f, "0");
+                    float gap = Ui.Slider(Loc.T("제목과 숫자 간격"), combo.ComboGap, -40f, 40f, "0");
                     if (Mathf.Abs(gap - combo.ComboGap) > 0.5f)
                     {
                         foreach (ElementConfig c in Elements)
@@ -324,10 +324,10 @@ namespace NowOverlayer
                         }
                         changed = true;
                     }
-                    GUILayout.Label("왼쪽으로 끌면 Combo 글자와 숫자가 더 붙어요 · 0이 기본", Ui.Sub);
+                    GUILayout.Label(Loc.T("왼쪽으로 끌면 Combo 글자와 숫자가 더 붙어요 · 0이 기본"), Ui.Sub);
                 }
                 Ui.Divider();
-                GUILayout.Label("콤보 숫자 색", Ui.Body);
+                GUILayout.Label(Loc.T("콤보 숫자 색"), Ui.Body);
                 string nc = NumberColorPicker(combo.NumberColor);
                 if (nc != combo.NumberColor)
                 {
@@ -337,7 +337,7 @@ namespace NowOverlayer
                     }
                     changed = true;
                 }
-                GUILayout.Label("Combo 글자 색은 [화면 편집]에서 콤보를 누르면 바꿀 수 있어요.", Ui.Sub);
+                GUILayout.Label(Loc.T("Combo 글자 색은 [화면 편집]에서 콤보를 누르면 바꿀 수 있어요."), Ui.Sub);
             }
             GUILayout.EndVertical();
 
@@ -357,7 +357,7 @@ namespace NowOverlayer
         {
             string result = current ?? "";
             bool auto = result.Length == 0;
-            if (GUILayout.Button(auto ? "● 기본 · 콤보가 쌓일수록 진해지는 빨강" : "기본 색으로 되돌리기", auto ? Ui.RowOn : Ui.Row))
+            if (GUILayout.Button(auto ? Loc.T("● 기본 · 콤보가 쌓일수록 진해지는 빨강") : Loc.T("기본 색으로 되돌리기"), auto ? Ui.RowOn : Ui.Row))
                 result = "";
             Ui.FlowBegin();
             foreach (string hex in NumberSwatches)
@@ -367,7 +367,7 @@ namespace NowOverlayer
             }
             Ui.FlowEnd();
             GUILayout.BeginHorizontal();
-            GUILayout.Label("직접 입력  #", Ui.Sub, GUILayout.Width(80));
+            GUILayout.Label(Loc.T("직접 입력  #"), Ui.Sub, GUILayout.Width(80));
             string hexIn = GUILayout.TextField(result, 6, Ui.Field, GUILayout.Width(110));
             GUILayout.EndHorizontal();
             if (hexIn != result && hexIn.Length == 6 && ColorUtility.TryParseHtmlString("#" + hexIn, out _)) result = hexIn.ToUpperInvariant();
@@ -438,18 +438,18 @@ namespace NowOverlayer
         internal static string CheckFontPath(string raw, out string path)
         {
             path = (raw ?? "").Trim().Trim('"').Trim();
-            if (path.Length == 0) return "글꼴 파일 경로를 넣어 주세요.";
+            if (path.Length == 0) return Loc.T("글꼴 파일 경로를 넣어 주세요.");
             string ext = Path.GetExtension(path).ToLowerInvariant();
-            if (ext != ".ttf" && ext != ".otf") return "ttf 나 otf 파일만 쓸 수 있어요.";
+            if (ext != ".ttf" && ext != ".otf") return Loc.T("ttf 나 otf 파일만 쓸 수 있어요.");
             try
             {
                 path = Path.GetFullPath(path);
             }
             catch (Exception)
             {
-                return "경로 모양이 올바르지 않아요.";
+                return Loc.T("경로 모양이 올바르지 않아요.");
             }
-            return File.Exists(path) ? null : "파일이 없어요: " + path;
+            return File.Exists(path) ? null : Loc.T("파일이 없어요: ") + path;
         }
 
         private static string _fontPathInput = "";
@@ -457,11 +457,11 @@ namespace NowOverlayer
         private bool DrawFonts()
         {
             bool changed = false;
-            Ui.Section("전체 글꼴");
-            string current = string.IsNullOrEmpty(FontPath) ? "기본 · Maplestory Bold" : Path.GetFileNameWithoutExtension(FontPath);
-            GUILayout.Label("지금: " + current, Ui.H2);
-            GUILayout.Label("아래 목록에서 고르면 게임 화면에 바로 적용돼서 미리 볼 수 있어요. 글꼴에 없는 글자는 게임 기본 글꼴로 나와요.", Ui.Sub);
-            bool all = Ui.Switch("고를 때 모든 항목에 적용", FontAll, "화면 편집에서 글꼴을 따로 정한 항목까지 이 글꼴로 바꿔요");
+            Ui.Section(Loc.T("전체 글꼴"));
+            string current = string.IsNullOrEmpty(FontPath) ? Loc.T("기본 · Maplestory Bold") : Path.GetFileNameWithoutExtension(FontPath);
+            GUILayout.Label(Loc.T("지금: ") + current, Ui.H2);
+            GUILayout.Label(Loc.T("아래 목록에서 고르면 게임 화면에 바로 적용돼서 미리 볼 수 있어요. 글꼴에 없는 글자는 게임 기본 글꼴로 나와요."), Ui.Sub);
+            bool all = Ui.Switch(Loc.T("고를 때 모든 항목에 적용"), FontAll, Loc.T("화면 편집에서 글꼴을 따로 정한 항목까지 이 글꼴로 바꿔요"));
             if (all != FontAll)
             {
                 FontAll = all;
@@ -474,34 +474,34 @@ namespace NowOverlayer
             }
             if (own.Count > 0)
             {
-                GUILayout.Label("따로 정한 글꼴을 쓰는 항목: " + string.Join(", ", own.ToArray()), Ui.Sub);
-                if (GUILayout.Button("이 항목들도 전체 글꼴로 맞추기", Ui.Secondary))
+                GUILayout.Label(Loc.T("따로 정한 글꼴을 쓰는 항목: ") + string.Join(", ", own.ToArray()), Ui.Sub);
+                if (GUILayout.Button(Loc.T("이 항목들도 전체 글꼴로 맞추기"), Ui.Secondary))
                 {
                     foreach (ElementConfig c in Elements) c.Font = "";
                     changed = true;
                     Save(Main.Mod);
                     Overlay.Instance?.ShowPreview(4f);
-                    Overlay.Instance?.ShowToast("모든 항목 · " + current);
+                    Overlay.Instance?.ShowToast(Loc.T("모든 항목 · ") + current);
                 }
             }
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("기본으로", Ui.Ghost)) PickFont("");
-            if (GUILayout.Button("Font 폴더 열기", Ui.Ghost))
+            if (GUILayout.Button(Loc.T("기본으로"), Ui.Ghost)) PickFont("");
+            if (GUILayout.Button(Loc.T("Font 폴더 열기"), Ui.Ghost))
             {
                 Directory.CreateDirectory(FontFolder);
                 Application.OpenURL("file:///" + FontFolder.Replace('\\', '/'));
             }
             GUILayout.EndHorizontal();
-            GUILayout.Label("ttf / otf 파일을 Font 폴더에 넣으면 목록 맨 위에 나와요.", Ui.Sub);
+            GUILayout.Label(Loc.T("ttf / otf 파일을 Font 폴더에 넣으면 목록 맨 위에 나와요."), Ui.Sub);
             if (!string.IsNullOrEmpty(_fontError)) GUILayout.Label("<color=#FF6B6B>" + _fontError + "</color>", Ui.Sub);
             GUILayout.EndVertical();
 
-            Ui.Section("파일 경로로 불러오기");
-            GUILayout.Label("설치하지 않은 글꼴도 파일 경로만 있으면 돼요. 예: D:\\Fonts\\MyFont.ttf  (탐색기에서 Shift+우클릭 → 경로로 복사)", Ui.Sub);
+            Ui.Section(Loc.T("파일 경로로 불러오기"));
+            GUILayout.Label(Loc.T("설치하지 않은 글꼴도 파일 경로만 있으면 돼요. 예: D:\\Fonts\\MyFont.ttf  (탐색기에서 Shift+우클릭 → 경로로 복사)"), Ui.Sub);
             GUILayout.BeginHorizontal();
             _fontPathInput = GUILayout.TextField(_fontPathInput, Ui.Field, GUILayout.MinWidth(0f));
-            if (GUILayout.Button("붙여넣기", Ui.Ghost, GUILayout.Width(80))) _fontPathInput = (GUIUtility.systemCopyBuffer ?? "").Trim();
-            if (GUILayout.Button("불러오기", Ui.Primary, GUILayout.Width(90)))
+            if (GUILayout.Button(Loc.T("붙여넣기"), Ui.Ghost, GUILayout.Width(80))) _fontPathInput = (GUIUtility.systemCopyBuffer ?? "").Trim();
+            if (GUILayout.Button(Loc.T("불러오기"), Ui.Primary, GUILayout.Width(90)))
             {
                 string p;
                 string err = CheckFontPath(_fontPathInput, out p);
@@ -512,7 +512,7 @@ namespace NowOverlayer
             GUILayout.EndVertical();
 
             GUILayout.BeginVertical(Ui.Card);
-            GUILayout.Label("검색", Ui.Body);
+            GUILayout.Label(Loc.T("검색"), Ui.Body);
             _fontSearch = GUILayout.TextField(_fontSearch, Ui.Field, GUILayout.MinWidth(0f));
             int shown = 0;
             foreach (string f in AllFonts())
@@ -521,11 +521,11 @@ namespace NowOverlayer
                 if (_fontSearch.Length > 0 && name.IndexOf(_fontSearch, StringComparison.OrdinalIgnoreCase) < 0) continue;
                 if (++shown > 40) break;
                 bool on = string.Equals(f, FontPath, StringComparison.OrdinalIgnoreCase);
-                string tag = f.StartsWith(FontFolder, StringComparison.OrdinalIgnoreCase) ? "  <color=#8E8E9A>모드 폴더</color>" : "";
+                string tag = f.StartsWith(FontFolder, StringComparison.OrdinalIgnoreCase) ? Loc.T("  <color=#8E8E9A>모드 폴더</color>") : "";
                 if (GUILayout.Button(name + tag, on ? Ui.RowOn : Ui.Row, GUILayout.MinWidth(0f))) PickFont(f);
             }
-            if (shown > 40) GUILayout.Label("40개까지만 보여요. 검색어로 좁혀 주세요.", Ui.Sub);
-            if (shown == 0) GUILayout.Label("찾는 글꼴이 없어요.", Ui.Sub);
+            if (shown > 40) GUILayout.Label(Loc.T("40개까지만 보여요. 검색어로 좁혀 주세요."), Ui.Sub);
+            if (shown == 0) GUILayout.Label(Loc.T("찾는 글꼴이 없어요."), Ui.Sub);
             GUILayout.EndVertical();
             return changed;
         }
@@ -543,11 +543,11 @@ namespace NowOverlayer
                 _fontError = null;
                 Save(Main.Mod);
                 o.ShowPreview(4f);
-                o.ShowToast("글꼴 · " + (string.IsNullOrEmpty(path) ? "Maplestory Bold" : Path.GetFileNameWithoutExtension(path)));
+                o.ShowToast(Loc.T("글꼴 · ") + (string.IsNullOrEmpty(path) ? "Maplestory Bold" : Path.GetFileNameWithoutExtension(path)));
             }
             else
             {
-                _fontError = "이 글꼴은 불러올 수 없어요: " + Path.GetFileName(path);
+                _fontError = Loc.T("이 글꼴은 불러올 수 없어요: ") + Path.GetFileName(path);
             }
         }
 
@@ -558,41 +558,41 @@ namespace NowOverlayer
 
         private void DrawPresets()
         {
-            Ui.Section("지금 배치를 프리셋으로 저장");
-            GUILayout.Label("항목 배치, 크기, 등장 애니메이션, 글꼴을 함께 저장해요. 방송용 / 연습용처럼 나눠 두고 단축키로 바꿀 수 있어요.", Ui.Sub);
+            Ui.Section(Loc.T("지금 배치를 프리셋으로 저장"));
+            GUILayout.Label(Loc.T("항목 배치, 크기, 등장 애니메이션, 글꼴을 함께 저장해요. 방송용 / 연습용처럼 나눠 두고 단축키로 바꿀 수 있어요."), Ui.Sub);
             GUILayout.BeginHorizontal();
             _presetName = GUILayout.TextField(_presetName, Ui.Field);
-            if (GUILayout.Button("저장", Ui.Primary, GUILayout.Width(90)))
+            if (GUILayout.Button(Loc.T("저장"), Ui.Primary, GUILayout.Width(90)))
             {
                 string n = _presetName.Trim();
-                if (n.Length == 0) n = "프리셋 " + (Presets.Count + 1);
+                if (n.Length == 0) n = Loc.T("프리셋 ") + (Presets.Count + 1);
                 Presets.Add(NowOverlayer.Presets.Capture(n));
                 ActivePreset = n;
                 _presetName = "";
                 Save(Main.Mod);
-                Overlay.Instance?.ShowToast("프리셋 저장 · " + n);
+                Overlay.Instance?.ShowToast(Loc.T("프리셋 저장 · ") + n);
             }
             GUILayout.EndHorizontal();
             GUILayout.EndVertical();
 
-            Ui.Section("프리셋");
-            if (Presets.Count == 0) GUILayout.Label("아직 저장한 프리셋이 없어요.", Ui.Sub);
+            Ui.Section(Loc.T("프리셋"));
+            if (Presets.Count == 0) GUILayout.Label(Loc.T("아직 저장한 프리셋이 없어요."), Ui.Sub);
             for (int i = 0; i < Presets.Count; i++)
             {
                 Preset p = Presets[i];
                 GUILayout.BeginHorizontal(Ui.Row);
                 GUILayout.BeginVertical();
                 GUILayout.Label(p.Name == ActivePreset ? "<color=#FF8A93>● </color>" + p.Name : p.Name, Ui.Body);
-                GUILayout.Label(Hotkeys.PresetLabel(i) + " · 항목 " + p.Elements.Count + "개", Ui.Sub);
+                GUILayout.Label(Hotkeys.PresetLabel(i) + Loc.T(" · 항목 ") + p.Elements.Count + Loc.T("개"), Ui.Sub);
                 GUILayout.EndVertical();
                 GUILayout.FlexibleSpace();
-                if (GUILayout.Button("적용", Ui.Primary, GUILayout.Width(70))) NowOverlayer.Presets.Apply(p);
-                if (GUILayout.Button("덮어쓰기", Ui.Ghost, GUILayout.Width(90)))
+                if (GUILayout.Button(Loc.T("적용"), Ui.Primary, GUILayout.Width(70))) NowOverlayer.Presets.Apply(p);
+                if (GUILayout.Button(Loc.T("덮어쓰기"), Ui.Ghost, GUILayout.Width(90)))
                 {
                     NowOverlayer.Presets.Overwrite(p);
-                    Overlay.Instance?.ShowToast("프리셋 덮어씀 · " + p.Name);
+                    Overlay.Instance?.ShowToast(Loc.T("프리셋 덮어씀 · ") + p.Name);
                 }
-                if (GUILayout.Button(_confirmDelete == i ? "정말?" : "삭제", Ui.Danger, GUILayout.Width(70)))
+                if (GUILayout.Button(_confirmDelete == i ? Loc.T("정말?") : Loc.T("삭제"), Ui.Danger, GUILayout.Width(70)))
                 {
                     if (_confirmDelete == i)
                     {
@@ -632,8 +632,8 @@ namespace NowOverlayer
                 e.Use();
             }
 
-            Ui.Section("단축키");
-            GUILayout.Label("[변경]을 누른 뒤 원하는 키를 Ctrl·Shift·Alt와 함께 눌러요. Esc는 취소예요.", Ui.Sub);
+            Ui.Section(Loc.T("단축키"));
+            GUILayout.Label(Loc.T("[변경]을 누른 뒤 원하는 키를 Ctrl·Shift·Alt와 함께 눌러요. Esc는 취소예요."), Ui.Sub);
             GUILayout.Space(4);
             for (int i = 0; i < Hotkeys.All.Length; i++)
             {
@@ -645,13 +645,13 @@ namespace NowOverlayer
                 if (h.Description.Length > 0) GUILayout.Label(h.Description, Ui.Sub);
                 GUILayout.EndVertical();
                 GUILayout.FlexibleSpace();
-                string label = _capture == i ? "키를 누르세요…" : h.Get(this).Label();
+                string label = _capture == i ? Loc.T("키를 누르세요…") : h.Get(this).Label();
                 GUILayout.Label(label, Ui.KeyChip, GUILayout.MinWidth(120));
-                if (GUILayout.Button(_capture == i ? "취소" : "변경", Ui.Ghost, GUILayout.Width(64)))
+                if (GUILayout.Button(_capture == i ? Loc.T("취소") : Loc.T("변경"), Ui.Ghost, GUILayout.Width(64)))
                 {
                     _capture = _capture == i ? -1 : i;
                 }
-                if (GUILayout.Button("지우기", Ui.Ghost, GUILayout.Width(70)))
+                if (GUILayout.Button(Loc.T("지우기"), Ui.Ghost, GUILayout.Width(70)))
                 {
                     h.Set(this, new Hotkey());
                     _capture = -1;
@@ -661,8 +661,8 @@ namespace NowOverlayer
             }
             GUILayout.EndVertical();
 
-            Ui.Section("프리셋 바로 바꾸기");
-            GUILayout.Label("아래 키와 숫자 1~9를 같이 누르면 프리셋 목록 순서대로 바뀌어요.", Ui.Sub);
+            Ui.Section(Loc.T("프리셋 바로 바꾸기"));
+            GUILayout.Label(Loc.T("아래 키와 숫자 1~9를 같이 누르면 프리셋 목록 순서대로 바뀌어요."), Ui.Sub);
             bool c = Ui.Switch("Ctrl", PresetCtrl);
             bool s = Ui.Switch("Shift", PresetShift);
             bool a = Ui.Switch("Alt", PresetAlt);
@@ -673,7 +673,7 @@ namespace NowOverlayer
                 PresetAlt = a;
                 changed = true;
             }
-            GUILayout.Label("예: " + Hotkeys.PresetLabel(0) + (PresetCtrl || PresetShift || PresetAlt ? "" : "  (조합키 없이 숫자만 누르면 게임 입력과 겹칠 수 있어요)"), Ui.Sub);
+            GUILayout.Label(Loc.T("예: ") + Hotkeys.PresetLabel(0) + (PresetCtrl || PresetShift || PresetAlt ? "" : Loc.T("  (조합키 없이 숫자만 누르면 게임 입력과 겹칠 수 있어요)")), Ui.Sub);
             GUILayout.EndVertical();
 
             if (changed) Save(Main.Mod);
@@ -693,70 +693,70 @@ namespace NowOverlayer
         private bool DrawReplays()
         {
             bool changed = false;
-            Ui.Section("녹화");
-            bool rec = Ui.Switch("판마다 자동 녹화", ReplayRecord, "죽거나 클리어하면 리플레이 파일로 저장돼요 (오토 플레이 판은 빼고)");
-            bool web = Ui.Switch("채팅창도 같이 녹화", ReplayWeb, "채팅창 화면을 초당 30장까지, 바뀐 부분만 같이 저장해요");
+            Ui.Section(Loc.T("녹화"));
+            bool rec = Ui.Switch(Loc.T("판마다 자동 녹화"), ReplayRecord, Loc.T("죽거나 클리어하면 리플레이 파일로 저장돼요 (오토 플레이 판은 빼고)"));
+            bool web = Ui.Switch(Loc.T("채팅창도 같이 녹화"), ReplayWeb, Loc.T("채팅창 화면을 초당 30장까지, 바뀐 부분만 같이 저장해요"));
             if (rec != ReplayRecord || web != ReplayWeb)
             {
                 ReplayRecord = rec;
                 ReplayWeb = web;
                 changed = true;
             }
-            float keep = Ui.Slider("보관 개수 (고정한 건 빼고)", ReplayKeep, 5f, 200f, "0");
+            float keep = Ui.Slider(Loc.T("보관 개수 (고정한 건 빼고)"), ReplayKeep, 5f, 200f, "0");
             if (Mathf.RoundToInt(keep) != ReplayKeep)
             {
                 ReplayKeep = Mathf.RoundToInt(keep);
                 changed = true;
             }
-            if (GUILayout.Button("리플레이 폴더 열기", Ui.Ghost))
+            if (GUILayout.Button(Loc.T("리플레이 폴더 열기"), Ui.Ghost))
             {
                 Directory.CreateDirectory(Replay.Folder);
                 Application.OpenURL("file:///" + Replay.Folder.Replace('\\', '/'));
             }
             GUILayout.EndVertical();
 
-            Ui.Section("재생");
+            Ui.Section(Loc.T("재생"));
             if (Replay.Playing || Replay.Armed)
             {
                 GUILayout.Label(Replay.Status, Ui.Body);
-                GUILayout.Label("재생 중에는 키 입력이 막혀요. 레벨을 다시 시작하면 처음부터 다시 재생돼요.", Ui.Sub);
-                if (GUILayout.Button("재생 취소", Ui.Secondary, GUILayout.Height(34))) Replay.StopPlaying("리플레이 취소");
+                GUILayout.Label(Loc.T("재생 중에는 키 입력이 막혀요. 레벨을 다시 시작하면 처음부터 다시 재생돼요."), Ui.Sub);
+                if (GUILayout.Button(Loc.T("재생 취소"), Ui.Secondary, GUILayout.Height(34))) Replay.StopPlaying(Loc.T("리플레이 취소"));
             }
             else
             {
-                GUILayout.Label("아래에서 [재생]을 누르고, 그 레벨을 같은 타일 · 판정 · 배속으로 시작하면 재생돼요.", Ui.Sub);
+                GUILayout.Label(Loc.T("아래에서 [재생]을 누르고, 그 레벨을 같은 타일 · 판정 · 배속으로 시작하면 재생돼요."), Ui.Sub);
                 if (!string.IsNullOrEmpty(Replay.Status)) GUILayout.Label(Replay.Status, Ui.Sub);
             }
             GUILayout.EndVertical();
 
-            Ui.Section("목록");
+            Ui.Section(Loc.T("목록"));
             List<Replay.Info> list = Replay.List();
             GUILayout.BeginHorizontal();
-            GUILayout.Label(list.Count + "개", Ui.Sub);
+            GUILayout.Label(list.Count + Loc.T("개"), Ui.Sub);
             GUILayout.FlexibleSpace();
-            if (GUILayout.Button("새로고침", Ui.Ghost, GUILayout.Width(90))) Replay.List(true);
+            if (GUILayout.Button(Loc.T("새로고침"), Ui.Ghost, GUILayout.Width(90))) Replay.List(true);
             GUILayout.EndHorizontal();
-            if (list.Count == 0) GUILayout.Label("아직 리플레이가 없어요. 한 판 하고 나면 여기 생겨요.", Ui.Sub);
+            if (list.Count == 0) GUILayout.Label(Loc.T("아직 리플레이가 없어요. 한 판 하고 나면 여기 생겨요."), Ui.Sub);
             int shown = 0;
             foreach (Replay.Info r in list)
             {
                 if (++shown > 60) break;
                 GUILayout.BeginVertical(Ui.Row);
                 GUILayout.Label((r.Pinned ? "📌 " : "") + Replay.Label(r), Ui.Body);
-                GUILayout.Label(r.Date.ToString("MM/dd HH:mm") + " · 타일 " + r.StartFloor + "부터 · " + r.Difficulty
+                GUILayout.Label(r.Date.ToString("MM/dd HH:mm") + Loc.T(" · 타일 ") + r.StartFloor + Loc.T("부터 · ") + r.Difficulty
                                 + (Mathf.Abs(r.Speed - 1f) > 0.001f ? " · " + r.Speed + "x" : "")
-                                + (r.Frames > 0 ? " · 웹 " + r.Frames + "장" : ""), Ui.Sub);
+                                + (r.Frames > 0 ? Loc.T(" · 웹 ") + r.Frames + Loc.T("장") : ""), Ui.Sub);
                 GUILayout.BeginHorizontal();
-                if (GUILayout.Button("재생", Ui.Primary, GUILayout.Width(80)))
+                if (GUILayout.Button(Loc.T("재생"), Ui.Primary, GUILayout.Width(80)))
                 {
                     string err = Replay.Arm(r);
-                    Overlay.Instance?.ShowToast(err ?? "레벨을 시작하면 재생돼요 · " + r.Title);
+                    Overlay.Instance?.ShowToast(err ?? Loc.T("레벨을 시작하면 재생돼요 · ") + r.Title);
                 }
-                if (GUILayout.Button(r.Pinned ? "고정 해제" : "고정", Ui.Ghost, GUILayout.Width(90))) Replay.SetPinned(r, !r.Pinned);
+                if (GUILayout.Button(r.Pinned ? Loc.T("고정 해제") : Loc.T("고정"), Ui.Ghost, GUILayout.Width(90))) Replay.SetPinned(r, !r.Pinned);
                 GUILayout.FlexibleSpace();
                 if (_replayConfirmDelete == r.Path)
                 {
-                    if (GUILayout.Button("정말 삭제", Ui.Secondary, GUILayout.Width(90)))
+                    if (GUILayout.Button(Loc.T("정말 삭제"), Ui.Secondary, GUILayout.Width(90)))
                     {
                         _replayConfirmDelete = null;
                         Replay.Delete(r);
@@ -765,7 +765,7 @@ namespace NowOverlayer
                         break;
                     }
                 }
-                else if (GUILayout.Button("삭제", Ui.Ghost, GUILayout.Width(70))) _replayConfirmDelete = r.Path;
+                else if (GUILayout.Button(Loc.T("삭제"), Ui.Ghost, GUILayout.Width(70))) _replayConfirmDelete = r.Path;
                 GUILayout.EndHorizontal();
                 GUILayout.EndVertical();
             }
@@ -776,9 +776,9 @@ namespace NowOverlayer
         private bool DrawObs()
         {
             bool changed = DrawDiscord();
-            Ui.Section("OBS 연동");
-            GUILayout.Label("OBS → 도구 → WebSocket 서버 설정에서 \"WebSocket 서버 사용\"을 켜 주세요. 서버 비밀번호를 켰다면 아래에 같은 비밀번호를 넣어요.", Ui.Sub);
-            bool on = Ui.Switch("사용", ObsEnabled);
+            Ui.Section(Loc.T("OBS 연동"));
+            GUILayout.Label(Loc.T("OBS → 도구 → WebSocket 서버 설정에서 \"WebSocket 서버 사용\"을 켜 주세요. 서버 비밀번호를 켰다면 아래에 같은 비밀번호를 넣어요."), Ui.Sub);
+            bool on = Ui.Switch(Loc.T("사용"), ObsEnabled);
             if (on != ObsEnabled)
             {
                 ObsEnabled = on;
@@ -787,18 +787,18 @@ namespace NowOverlayer
                 else Obs.Disconnect();
             }
             GUILayout.BeginHorizontal();
-            GUILayout.Label("주소", Ui.Sub, GUILayout.Width(36));
+            GUILayout.Label(Loc.T("주소"), Ui.Sub, GUILayout.Width(36));
             string host = GUILayout.TextField(ObsHost, Ui.Field, GUILayout.Width(160));
-            GUILayout.Label("포트", Ui.Sub, GUILayout.Width(36));
+            GUILayout.Label(Loc.T("포트"), Ui.Sub, GUILayout.Width(36));
             string port = GUILayout.TextField(ObsPort.ToString(), Ui.Field, GUILayout.Width(80));
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
-            GUILayout.Label("비밀번호", Ui.Sub, GUILayout.Width(60));
+            GUILayout.Label(Loc.T("비밀번호"), Ui.Sub, GUILayout.Width(60));
             string pw = _showObsPw
                 ? GUILayout.TextField(ObsPassword ?? "", Ui.Field, GUILayout.Width(220))
                 : GUILayout.PasswordField(ObsPassword ?? "", '•', Ui.Field, GUILayout.Width(220));
-            if (GUILayout.Button(_showObsPw ? "숨기기" : "보기", Ui.Ghost, GUILayout.Width(64))) _showObsPw = !_showObsPw;
-            if (GUILayout.Button("붙여넣기", Ui.Ghost, GUILayout.Width(80))) pw = (GUIUtility.systemCopyBuffer ?? "").Trim();
+            if (GUILayout.Button(_showObsPw ? Loc.T("숨기기") : Loc.T("보기"), Ui.Ghost, GUILayout.Width(64))) _showObsPw = !_showObsPw;
+            if (GUILayout.Button(Loc.T("붙여넣기"), Ui.Ghost, GUILayout.Width(80))) pw = (GUIUtility.systemCopyBuffer ?? "").Trim();
             GUILayout.EndHorizontal();
             if (host != ObsHost || pw != ObsPassword || (int.TryParse(port, out int pt) && pt != ObsPort))
             {
@@ -808,17 +808,17 @@ namespace NowOverlayer
                 changed = true;
             }
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(Obs.Connected ? "다시 연결" : "연결", Ui.Primary, GUILayout.Width(120))) Obs.Connect();
-            if (GUILayout.Button("장면 목록 새로고침", Ui.Ghost)) Obs.RefreshScenes();
+            if (GUILayout.Button(Obs.Connected ? Loc.T("다시 연결") : Loc.T("연결"), Ui.Primary, GUILayout.Width(120))) Obs.Connect();
+            if (GUILayout.Button(Loc.T("장면 목록 새로고침"), Ui.Ghost)) Obs.RefreshScenes();
             GUILayout.EndHorizontal();
             string color = Obs.Connected ? "60FF4E" : Obs.Status.StartsWith("연결 실패") || Obs.Status.StartsWith("OBS 요청") ? "FF6B6B" : "8E8E9A";
-            GUILayout.Label("상태: <color=#" + color + ">" + Obs.Status + "</color>", Ui.Body);
-            GUILayout.Label("비밀번호는 모드 폴더의 Settings.xml에 그대로 저장돼요.", Ui.Sub);
+            GUILayout.Label(Loc.T("상태: <color=#") + color + ">" + Obs.Status + "</color>", Ui.Body);
+            GUILayout.Label(Loc.T("비밀번호는 모드 폴더의 Settings.xml에 그대로 저장돼요."), Ui.Sub);
             GUILayout.EndVertical();
 
-            changed |= DrawObsAction("플레이를 시작할 때", ObsOnStart);
-            changed |= DrawObsAction("클리어했을 때", ObsOnClear);
-            changed |= DrawObsAction("죽었을 때", ObsOnDeath);
+            changed |= DrawObsAction(Loc.T("플레이를 시작할 때"), ObsOnStart);
+            changed |= DrawObsAction(Loc.T("클리어했을 때"), ObsOnClear);
+            changed |= DrawObsAction(Loc.T("죽었을 때"), ObsOnDeath);
             return changed;
         }
 
@@ -827,11 +827,11 @@ namespace NowOverlayer
             bool changed = false;
             GUILayout.BeginVertical(Ui.Card);
             GUILayout.Label(title, Ui.H2);
-            GUILayout.Label("장면 바꾸기", Ui.Body);
+            GUILayout.Label(Loc.T("장면 바꾸기"), Ui.Body);
             List<string> scenes = Obs.Scenes;
             GUILayout.BeginHorizontal();
             int col = 0;
-            if (GUILayout.Button("바꾸지 않음", string.IsNullOrEmpty(a.Scene) ? Ui.TabOn : Ui.Chip))
+            if (GUILayout.Button(Loc.T("바꾸지 않음"), string.IsNullOrEmpty(a.Scene) ? Ui.TabOn : Ui.Chip))
             {
                 a.Scene = "";
                 changed = true;
@@ -852,7 +852,7 @@ namespace NowOverlayer
             GUILayout.EndHorizontal();
             if (scenes.Count == 0)
             {
-                GUILayout.Label("OBS에 연결하면 장면 목록이 나와요. 직접 적어도 돼요.", Ui.Sub);
+                GUILayout.Label(Loc.T("OBS에 연결하면 장면 목록이 나와요. 직접 적어도 돼요."), Ui.Sub);
                 string s = GUILayout.TextField(a.Scene ?? "", Ui.Field);
                 if (s != a.Scene)
                 {
@@ -860,11 +860,11 @@ namespace NowOverlayer
                     changed = true;
                 }
             }
-            GUILayout.Label("녹화", Ui.Body);
+            GUILayout.Label(Loc.T("녹화"), Ui.Body);
             changed |= Ui.Segmented(ref a.Record, ObsRecordLabels);
-            if (a.Record == 0) GUILayout.Label("모드가 시작한 녹화는 Esc로 레벨에서 나가거나 재시작할 때 멈춰요.", Ui.Sub);
-            bool rep = Ui.Switch("리플레이 버퍼 저장", a.SaveReplay, "연결할 때 리플레이 버퍼를 자동으로 켜요");
-            float delay = Ui.Slider("기다렸다가 실행 (초)", a.Delay, 0f, 5f, "0.0");
+            if (a.Record == 0) GUILayout.Label(Loc.T("모드가 시작한 녹화는 Esc로 레벨에서 나가거나 재시작할 때 멈춰요."), Ui.Sub);
+            bool rep = Ui.Switch(Loc.T("리플레이 버퍼 저장"), a.SaveReplay, Loc.T("연결할 때 리플레이 버퍼를 자동으로 켜요"));
+            float delay = Ui.Slider(Loc.T("기다렸다가 실행 (초)"), a.Delay, 0f, 5f, "0.0");
             if (rep != a.SaveReplay || Mathf.Abs(delay - a.Delay) > 0.04f)
             {
                 a.SaveReplay = rep;

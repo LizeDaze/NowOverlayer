@@ -25,6 +25,8 @@ namespace NowOverlayer
 
         private static string Tag => Updater.Ready ?? Updater.Found;
 
+        private void Start() => useGUILayout = false; // OnGUI draws with GUI only: skip the layout pass
+
         private void Update()
         {
             if (Time.unscaledTime >= _nextCheck)
@@ -98,10 +100,10 @@ namespace NowOverlayer
             GUI.color = ic;
 
             float tx = icon.xMax + 14f, tw = card.xMax - tx - (ready ? 112f : 44f);
-            GUI.Label(new Rect(tx, card.y + 20f, tw, 26f), ready ? "업데이트 준비 완료" : "업데이트 발견", _title);
-            GUI.Label(new Rect(tx, card.y + 48f, tw, 22f), ready ? "v" + Tag + " · 재시작하면 적용돼요" : "v" + Tag + " 받는 중…", _sub);
+            GUI.Label(new Rect(tx, card.y + 20f, tw, 26f), ready ? Loc.T("업데이트 준비 완료") : Loc.T("업데이트 발견"), _title);
+            GUI.Label(new Rect(tx, card.y + 48f, tw, 22f), ready ? "v" + Tag + Loc.T(" · 재시작하면 적용돼요") : "v" + Tag + Loc.T(" 받는 중…"), _sub);
 
-            if (ready && GUI.Button(new Rect(card.xMax - 116f, card.y + (H - 38f) / 2f, 76f, 38f), "재시작", _go)) Restart();
+            if (ready && GUI.Button(new Rect(card.xMax - 116f, card.y + (H - 38f) / 2f, 76f, 38f), Loc.T("재시작"), _go)) Restart();
             if (GUI.Button(new Rect(card.xMax - 36f, card.y + 8f, 28f, 28f), "×", _close)) _dismissed = Tag;
 
             GUI.color = tint;
@@ -152,7 +154,7 @@ namespace NowOverlayer
             catch (Exception e)
             {
                 Main.LogError("Restart helper failed", e);
-                Overlay.Instance?.ShowToast("자동 재시작 실패 · 게임을 직접 다시 켜 주세요");
+                Overlay.Instance?.ShowToast(Loc.T("자동 재시작 실패 · 게임을 직접 다시 켜 주세요"));
                 return;
             }
             Application.Quit();

@@ -76,29 +76,29 @@ namespace NowOverlayer
         {
             switch (t)
             {
-                case ElementType.Progress: return "맵 진행도";
-                case ElementType.XAccuracy: return "절대정확도";
-                case ElementType.MusicTime: return "음악 시간";
-                case ElementType.TimingScale: return "판정범위";
-                case ElementType.ProgressBar: return "진행 바";
-                case ElementType.Combo: return "콤보";
+                case ElementType.Progress: return Loc.T("맵 진행도");
+                case ElementType.XAccuracy: return Loc.T("절대정확도");
+                case ElementType.MusicTime: return Loc.T("음악 시간");
+                case ElementType.TimingScale: return Loc.T("판정범위");
+                case ElementType.ProgressBar: return Loc.T("진행 바");
+                case ElementType.Combo: return Loc.T("콤보");
                 case ElementType.Bpm: return "BPM · KPS";
-                case ElementType.Judgement: return "판정 개수";
-                case ElementType.Attempt: return "시도 횟수";
-                case ElementType.Accuracy: return "정확도";
-                case ElementType.Best: return "최고 기록";
-                case ElementType.Timing: return "타이밍 오차";
+                case ElementType.Judgement: return Loc.T("판정 개수");
+                case ElementType.Attempt: return Loc.T("시도 횟수");
+                case ElementType.Accuracy: return Loc.T("정확도");
+                case ElementType.Best: return Loc.T("최고 기록");
+                case ElementType.Timing: return Loc.T("타이밍 오차");
                 case ElementType.Fps: return "FPS";
-                case ElementType.Clock: return "현재 시각";
-                case ElementType.SongInfo: return "곡 정보";
-                case ElementType.TileInfo: return "타일 번호";
-                case ElementType.Checkpoint: return "체크포인트";
-                case ElementType.CustomText: return "사용자 텍스트";
-                case ElementType.Web: return "채팅창";
-                case ElementType.MapBest: return "맵 최고 정확도";
-                case ElementType.FirstClear: return "첫 클리어";
-                case ElementType.Image: return "이미지 · GIF";
-                case ElementType.Webcam: return "웹캠";
+                case ElementType.Clock: return Loc.T("현재 시각");
+                case ElementType.SongInfo: return Loc.T("곡 정보");
+                case ElementType.TileInfo: return Loc.T("타일 번호");
+                case ElementType.Checkpoint: return Loc.T("체크포인트");
+                case ElementType.CustomText: return Loc.T("사용자 텍스트");
+                case ElementType.Web: return Loc.T("채팅창");
+                case ElementType.MapBest: return Loc.T("맵 최고 정확도");
+                case ElementType.FirstClear: return Loc.T("첫 클리어");
+                case ElementType.Image: return Loc.T("이미지 · GIF");
+                case ElementType.Webcam: return Loc.T("웹캠");
             }
             return t.ToString();
         }
@@ -107,20 +107,20 @@ namespace NowOverlayer
         {
             switch (t)
             {
-                case ElementType.Accuracy: return "일반 정확도 %";
-                case ElementType.Best: return "이 시작 위치에서의 최고 진행도";
-                case ElementType.Timing: return "마지막 입력 오차(ms)와 평균";
-                case ElementType.Fps: return "화면 프레임";
-                case ElementType.Clock: return "실제 시각 (방송용)";
-                case ElementType.SongInfo: return "작곡가 - 곡 제목";
-                case ElementType.TileInfo: return "현재 타일 / 전체 타일";
-                case ElementType.Checkpoint: return "체크포인트 사용 횟수";
-                case ElementType.CustomText: return "{토큰}을 넣어 직접 만드는 문구";
-                case ElementType.Web: return "weflab 채팅창 · 후원 알림 같은 방송 위젯을 화면에 표시";
-                case ElementType.MapBest: return "처음부터 깬 판 중 가장 높은 절대정확도";
-                case ElementType.FirstClear: return "이 맵을 처음 깬 날짜와 클리어 횟수";
-                case ElementType.Image: return "PNG·JPG·GIF를 화면에 표시 (움직이는 GIF도 돼요)";
-                case ElementType.Webcam: return "캠 화면을 띄워요 (모양·테두리·거울 모드·확대)";
+                case ElementType.Accuracy: return Loc.T("일반 정확도 %");
+                case ElementType.Best: return Loc.T("이 시작 위치에서의 최고 진행도");
+                case ElementType.Timing: return Loc.T("마지막 입력 오차(ms)와 평균");
+                case ElementType.Fps: return Loc.T("화면 프레임");
+                case ElementType.Clock: return Loc.T("실제 시각 (방송용)");
+                case ElementType.SongInfo: return Loc.T("작곡가 - 곡 제목");
+                case ElementType.TileInfo: return Loc.T("현재 타일 / 전체 타일");
+                case ElementType.Checkpoint: return Loc.T("체크포인트 사용 횟수");
+                case ElementType.CustomText: return Loc.T("{토큰}을 넣어 직접 만드는 문구");
+                case ElementType.Web: return Loc.T("weflab 채팅창 · 후원 알림 같은 방송 위젯을 화면에 표시");
+                case ElementType.MapBest: return Loc.T("처음부터 깬 판 중 가장 높은 절대정확도");
+                case ElementType.FirstClear: return Loc.T("이 맵을 처음 깬 날짜와 클리어 횟수");
+                case ElementType.Image: return Loc.T("PNG·JPG·GIF를 화면에 표시 (움직이는 GIF도 돼요)");
+                case ElementType.Webcam: return Loc.T("캠 화면을 띄워요 (모양·테두리·거울 모드·확대)");
             }
             return DisplayName(t);
         }

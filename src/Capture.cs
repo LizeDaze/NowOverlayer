@@ -47,15 +47,15 @@ namespace NowOverlayer
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
-                if (CaptureMethod == null) throw new Exception("ScreenCapture 없음");
+                if (CaptureMethod == null) throw new Exception(Loc.T("ScreenCapture 없음"));
                 CaptureMethod.Invoke(null, new object[] { path });
-                _toast = "캡처 저장 · " + Path.GetFileName(path);
+                _toast = Loc.T("캡처 저장 · ") + Path.GetFileName(path);
                 _toastAt = Time.unscaledTime + 0.3f;
             }
             catch (Exception e)
             {
                 Main.LogError("Capture failed", e);
-                Overlay.Instance?.ShowToast("캡처 실패");
+                Overlay.Instance?.ShowToast(Loc.T("캡처 실패"));
             }
         }
 

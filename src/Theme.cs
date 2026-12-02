@@ -10,14 +10,14 @@ namespace NowOverlayer
     {
         public const int Off = 0, Numbers = 1, Words = 2, All = 3;
 
-        public static readonly string[] ModeNames = { "끄기", "숫자만", "글자만", "전체" };
+        public static string[] ModeNames => new[] { Loc.T("끄기"), Loc.T("숫자만"), Loc.T("글자만"), Loc.T("전체") };
 
         public static readonly string[] ModeSubs =
         {
-            "항목마다 원래 색 그대로예요",
-            "숫자에만 테마 색을 입혀요 · 예: Progress | <b>42.1%</b>",
-            "글자에만 테마 색을 입혀요 · 예: <b>Progress |</b> 42.1%",
-            "글자와 숫자 모두, 진행 바도 테마 색이에요"
+            Loc.T("항목마다 원래 색 그대로예요"),
+            Loc.T("숫자에만 테마 색을 입혀요 · 예: Progress | <b>42.1%</b>"),
+            Loc.T("글자에만 테마 색을 입혀요 · 예: <b>Progress |</b> 42.1%"),
+            Loc.T("글자와 숫자 모두, 진행 바도 테마 색이에요")
         };
 
         public static int Mode => Main.Settings.ThemeMode;

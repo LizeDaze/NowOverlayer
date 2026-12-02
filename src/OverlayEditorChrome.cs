@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.IO;
 using System.Xml.Serialization;
 using UnityEngine;
@@ -144,13 +144,13 @@ namespace NowOverlayer
 
         // ---- options bar ----
 
-        private static readonly string[] ToolNames = { "이동 도구", "선택 윤곽 도구", "텍스트 도구", "자르기 도구" };
+        private static string[] ToolNames => new[] { Loc.T("이동 도구"), Loc.T("선택 윤곽 도구"), Loc.T("텍스트 도구"), Loc.T("자르기 도구") };
         private static readonly string[] ToolHints =
         {
-            "클릭 선택 · 드래그 이동 · 빈 곳 드래그로 여러 개 · 모서리/가장자리 점으로 크기",
-            "드래그한 사각형 안의 항목을 모두 선택해요 (항목 위에서 시작해도 선택만)",
-            "화면을 클릭한 자리에 새 텍스트를 넣어요",
-            "웹캠을 고르고 가장자리를 안쪽으로 끌면 그만큼 잘라요"
+            Loc.T("클릭 선택 · 드래그 이동 · 빈 곳 드래그로 여러 개 · 모서리/가장자리 점으로 크기"),
+            Loc.T("드래그한 사각형 안의 항목을 모두 선택해요 (항목 위에서 시작해도 선택만)"),
+            Loc.T("화면을 클릭한 자리에 새 텍스트를 넣어요"),
+            Loc.T("웹캠을 고르고 가장자리를 안쪽으로 끌면 그만큼 잘라요")
         };
 
         private void DrawTopBar(Rect r)
@@ -168,36 +168,36 @@ namespace NowOverlayer
             Settings s = Main.Settings;
             if (_tool == Tool.Move || _tool == Tool.Marquee)
             {
-                bool mag = GUILayout.Toggle(s.Magnet, s.Magnet ? "자석 켬" : "자석 끔", s.Magnet ? Ui.TabOn : _barBtn, GUILayout.Height(24));
+                bool mag = GUILayout.Toggle(s.Magnet, s.Magnet ? Loc.T("자석 켬") : Loc.T("자석 끔"), s.Magnet ? Ui.TabOn : _barBtn, GUILayout.Height(24));
                 if (mag != s.Magnet) s.Magnet = mag;
                 List<ElementView> sel = Selected();
                 if (sel.Count > 1)
                 {
                     float k = K;
-                    if (GUILayout.Button("왼쪽", _barBtn)) { Checkpoint(); AlignX(0, k); }
-                    if (GUILayout.Button("가운데", _barBtn)) { Checkpoint(); AlignX(1, k); }
-                    if (GUILayout.Button("오른쪽", _barBtn)) { Checkpoint(); AlignX(2, k); }
-                    if (GUILayout.Button("위", _barBtn)) { Checkpoint(); AlignY(0, k); }
-                    if (GUILayout.Button("중앙", _barBtn)) { Checkpoint(); AlignY(1, k); }
-                    if (GUILayout.Button("아래", _barBtn)) { Checkpoint(); AlignY(2, k); }
+                    if (GUILayout.Button(Loc.T("왼쪽"), _barBtn)) { Checkpoint(); AlignX(0, k); }
+                    if (GUILayout.Button(Loc.T("가운데"), _barBtn)) { Checkpoint(); AlignX(1, k); }
+                    if (GUILayout.Button(Loc.T("오른쪽"), _barBtn)) { Checkpoint(); AlignX(2, k); }
+                    if (GUILayout.Button(Loc.T("위"), _barBtn)) { Checkpoint(); AlignY(0, k); }
+                    if (GUILayout.Button(Loc.T("중앙"), _barBtn)) { Checkpoint(); AlignY(1, k); }
+                    if (GUILayout.Button(Loc.T("아래"), _barBtn)) { Checkpoint(); AlignY(2, k); }
                 }
             }
             // the hint gives way first (clipped) so the buttons on the right always fit on screen
             GUILayout.Label(ToolHints[(int)_tool], _barLabel, GUILayout.Height(TopH), GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true));
             bool narrow = r.width < 1500f;
             GUI.enabled = _undo.Count > 0;
-            if (GUILayout.Button("실행 취소", _barBtn)) Undo();
+            if (GUILayout.Button(Loc.T("실행 취소"), _barBtn)) Undo();
             GUI.enabled = _redo.Count > 0;
-            if (GUILayout.Button("다시", _barBtn)) Redo();
+            if (GUILayout.Button(Loc.T("다시"), _barBtn)) Redo();
             GUI.enabled = true;
-            string fitLabel = narrow ? "맞춤 (F)" : _fit ? "화면 맞춤 켬 (F)" : "화면 맞춤 끔 (F)";
+            string fitLabel = narrow ? Loc.T("맞춤 (F)") : _fit ? Loc.T("화면 맞춤 켬 (F)") : Loc.T("화면 맞춤 끔 (F)");
             if (GUILayout.Button(fitLabel, _fit ? Ui.TabOn : _barBtn, GUILayout.Height(24))) _fit = !_fit;
-            if (_fit && GUILayout.Button(narrow ? "다시 찍기" : "배경 다시 찍기", _barBtn)) Reshoot();
-            string panelLabel = narrow ? "패널" : _panelsHidden ? "패널 보기 (Shift+Tab)" : "패널 숨기기 (Shift+Tab)";
+            if (_fit && GUILayout.Button(narrow ? Loc.T("다시 찍기") : Loc.T("배경 다시 찍기"), _barBtn)) Reshoot();
+            string panelLabel = narrow ? Loc.T("패널") : _panelsHidden ? Loc.T("패널 보기 (Shift+Tab)") : Loc.T("패널 숨기기 (Shift+Tab)");
             if (GUILayout.Button(panelLabel, _panelsHidden ? Ui.TabOn : _barBtn, GUILayout.Height(24))) _panelsHidden = !_panelsHidden;
             GUILayout.BeginVertical();
             GUILayout.Space(5);
-            if (GUILayout.Button("완료", Ui.Primary, GUILayout.Width(88), GUILayout.Height(30))) Close();
+            if (GUILayout.Button(Loc.T("완료"), Ui.Primary, GUILayout.Width(88), GUILayout.Height(30))) Close();
             GUILayout.EndVertical();
             GUILayout.EndHorizontal();
             GUILayout.EndArea();
@@ -234,7 +234,7 @@ namespace NowOverlayer
             var add = new Rect(r.x + 6f, r.y + 10f + 4 * 40f + 10f, 34f, 34f);
             if (paint) Ui.DrawRect(new Rect(r.x + 10f, add.y - 6f, 26f, 1f), BarLine);
             if (GUI.Button(add, "+", _tbBtn)) _gallery = true;
-            if (add.Contains(Event.current.mousePosition) && paint) Tip(new Vector2(add.xMax + 8f, add.y + 7f), "항목 추가");
+            if (add.Contains(Event.current.mousePosition) && paint) Tip(new Vector2(add.xMax + 8f, add.y + 7f), Loc.T("항목 추가"));
         }
 
         private static void ToolIcon(int i, Rect b, Color c)
@@ -325,12 +325,12 @@ namespace NowOverlayer
             if (s.Count > 0)
             {
                 Rect g = GroupRect();
-                text += "      <color=#EDEDF2>" + (s.Count == 1 ? ElementConfig.DisplayName(s[0].Cfg.Type) : s.Count + "개 선택") + "</color>"
+                text += "      <color=#EDEDF2>" + (s.Count == 1 ? ElementConfig.DisplayName(s[0].Cfg.Type) : s.Count + Loc.T("개 선택")) + "</color>"
                         + "   W " + Mathf.Round(g.width / k) + "  H " + Mathf.Round(g.height / k);
             }
-            text += "      화면 " + Screen.width + "×" + Screen.height + "  ·  배율 " + Main.Settings.Size.ToString("0.00");
+            text += Loc.T("      화면 ") + Screen.width + "×" + Screen.height + Loc.T("  ·  배율 ") + Main.Settings.Size.ToString("0.00");
             GUI.Label(r, text, _status);
-            GUI.Label(r, (_chromeHidden ? "<color=#FF8792>Tab 도구 다시 보기</color> · " : "Tab 모두 숨기기 · ") + "Ctrl+Z 실행 취소 · Ctrl+C/V 복사·붙여넣기 · Del 삭제 · Shift 비율 유지 · Alt 가운데 기준 · Esc 끝", _statusRight);
+            GUI.Label(r, (_chromeHidden ? Loc.T("<color=#FF8792>Tab 도구 다시 보기</color> · ") : Loc.T("Tab 모두 숨기기 · ")) + Loc.T("Ctrl+Z 실행 취소 · Ctrl+C/V 복사·붙여넣기 · Del 삭제 · Shift 비율 유지 · Alt 가운데 기준 · Esc 끝"), _statusRight);
         }
 
         // ---- docked panels: properties (tabs) over layers ----
@@ -349,7 +349,7 @@ namespace NowOverlayer
             var layers = new Rect(r.x + 1f, props.yMax, r.width - 1f, layersH);
 
             // properties panel
-            PanelHead(new Rect(props.x, props.y, props.width, 30f), ref _ptab, "속성", "애니메이션", "자석");
+            PanelHead(new Rect(props.x, props.y, props.width, 30f), ref _ptab, Loc.T("속성"), Loc.T("애니메이션"), Loc.T("자석"));
             float inner = props.width - 20f;
             GUILayout.BeginArea(new Rect(props.x + 10f, props.y + 36f, inner, props.height - 40f));
             _scroll = GUILayout.BeginScrollView(_scroll, GUIStyle.none, GUIStyle.none);
@@ -378,7 +378,7 @@ namespace NowOverlayer
 
             // layers panel
             int dummy = 0;
-            PanelHead(new Rect(layers.x, layers.y, layers.width, 30f), ref dummy, "레이어");
+            PanelHead(new Rect(layers.x, layers.y, layers.width, 30f), ref dummy, Loc.T("레이어"));
             DrawLayerList(new Rect(layers.x, layers.y + 30f, layers.width, layers.height - 30f - 34f));
             DrawLayerBar(new Rect(layers.x, layers.yMax - 34f, layers.width, 34f));
         }
@@ -487,14 +487,14 @@ namespace NowOverlayer
             }
             GUILayout.BeginArea(new Rect(r.x + 8f, r.y + 4f, r.width - 16f, r.height - 4f));
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("+ 추가", _barBtn)) _gallery = true;
+            if (GUILayout.Button(Loc.T("+ 추가"), _barBtn)) _gallery = true;
             bool any = Selected().Count > 0;
             GUI.enabled = any;
-            if (GUILayout.Button("복제", _barBtn)) { Checkpoint(); DuplicateSelected(); }
-            if (GUILayout.Button("삭제", _barBtn)) { Checkpoint(); DeleteSelected(); }
+            if (GUILayout.Button(Loc.T("복제"), _barBtn)) { Checkpoint(); DuplicateSelected(); }
+            if (GUILayout.Button(Loc.T("삭제"), _barBtn)) { Checkpoint(); DeleteSelected(); }
             GUI.enabled = true;
             GUILayout.FlexibleSpace();
-            if (GUILayout.Button(_confirmReset ? "한 번 더: 초기화" : "기본 배치", _confirmReset ? Ui.Danger : _barBtn))
+            if (GUILayout.Button(_confirmReset ? Loc.T("한 번 더: 초기화") : Loc.T("기본 배치"), _confirmReset ? Ui.Danger : _barBtn))
             {
                 if (_confirmReset)
                 {

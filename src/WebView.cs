@@ -53,7 +53,7 @@ namespace NowOverlayer
             _status.alignment = TextAlignmentOptions.Center;
             _status.textWrappingMode = TextWrappingModes.Normal;
             _status.color = new Color(1f, 1f, 1f, 0.7f);
-            _status.text = "채팅창 불러오는 중…";
+            _status.text = Loc.T("채팅창 불러오는 중…");
         }
 
         // ImageConversion is looked up at runtime: its module targets netstandard 2.1, which net48 can't reference.
@@ -178,9 +178,9 @@ namespace NowOverlayer
                 }
             }
 
-            string status = string.IsNullOrEmpty(Cfg.Url) ? "채팅창 주소가 비어 있어요\n화면 편집 → 채팅창에서 weflab 링크를 넣어 주세요"
-                : _failed ? "채팅창을 불러오지 못했어요\n" + _error
-                : !_gotFrame ? "채팅창 불러오는 중…" : "";
+            string status = string.IsNullOrEmpty(Cfg.Url) ? Loc.T("채팅창 주소가 비어 있어요\n화면 편집 → 채팅창에서 weflab 링크를 넣어 주세요")
+                : _failed ? Loc.T("채팅창을 불러오지 못했어요\n") + _error
+                : !_gotFrame ? Loc.T("채팅창 불러오는 중…") : "";
             if (_status.text != status) _status.text = status;
             if (!_gotFrame) _image.color = new Color(1f, 1f, 1f, 0f);
         }
@@ -204,7 +204,7 @@ namespace NowOverlayer
             Dispose();
             try
             {
-                if (!File.Exists(ExePath)) throw new FileNotFoundException("Web\\NowOverlayer.Web.exe 없음");
+                if (!File.Exists(ExePath)) throw new FileNotFoundException(Loc.T("Web\\NowOverlayer.Web.exe 없음"));
                 _url = Cfg.Url;
                 _w = Cfg.Width;
                 _h = Cfg.Height;
@@ -268,7 +268,7 @@ namespace NowOverlayer
             if (p == _proc && !_gotFrame)
             {
                 _failed = true;
-                _error = "Edge WebView2 런타임을 확인해 주세요";
+                _error = Loc.T("Edge WebView2 런타임을 확인해 주세요");
             }
         }
 
