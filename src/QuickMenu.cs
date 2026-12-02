@@ -16,7 +16,7 @@ namespace NowOverlayer
         private RectTransform _head;
         private TextMeshProUGUI _tip;
         private TextMeshProUGUI[] _stamps;
-        private RectTransform _underline;
+        private TextMeshProUGUI[] _shadows;
         private Vector2 _wordPos;
         private bool _placed;
         private Button _edit, _settings, _mods;
@@ -68,27 +68,38 @@ namespace NowOverlayer
 
         private const string Name = "ADOFAI OVERLAYER";
 
-        // The whole name heavy and white, with a short accent bar under its middle. The font has no bold face (and the
-        // SDF bold doesn't show), so it is stamped a few times a pixel apart. Text can only be measured once the canvas
-        // is live, so it is placed on first show.
+        // The whole name heavy and white over a soft drop shadow (black copies spread around a point below-right, drawn
+        // first so they sit behind). The font has no bold face (and the SDF bold doesn't show), so the name is stamped a
+        // few times a pixel apart. Text can only be measured once the canvas is live, so it is placed on first show.
         private void Wordmark(RectTransform parent, Vector2 pos)
         {
             _wordPos = pos;
+            _shadows = new TextMeshProUGUI[ShadowOff.Length];
+            for (int i = 0; i < _shadows.Length; i++)
+            {
+                _shadows[i] = Text(parent, "Shadow", Name, 46f, new Color(0f, 0f, 0f, i == 0 ? 0.55f : 0.16f), TextAlignmentOptions.Center);
+                _shadows[i].characterSpacing = 3f;
+            }
             _stamps = new TextMeshProUGUI[5];
             for (int i = 0; i < _stamps.Length; i++)
             {
                 _stamps[i] = Text(parent, "Name", Name, 46f, Color.white, TextAlignmentOptions.Center);
                 _stamps[i].characterSpacing = 3f;
             }
-            _underline = Rect(parent, "Underline", AccentA, false).rectTransform;
         }
+
+        private static readonly Vector2[] ShadowOff =
+        {
+            new Vector2(2f, -3f), new Vector2(5f, -6f), new Vector2(-1f, -6f), new Vector2(5f, 0f), new Vector2(-1f, 0f),
+            new Vector2(2f, -9f), new Vector2(8f, -3f), new Vector2(-4f, -3f), new Vector2(2f, 3f)
+        };
 
         private void PlaceWordmark()
         {
             float w = _stamps[0].GetPreferredValues(Name).x + 10f;
             Vector2[] off = { Vector2.zero, new Vector2(1.1f, 0f), new Vector2(-1.1f, 0f), new Vector2(0.55f, 0.6f), new Vector2(-0.55f, -0.6f) };
             for (int i = 0; i < _stamps.Length; i++) Place(_stamps[i].rectTransform, 0.5f, 0.5f, _wordPos + off[i], w, 60f);
-            Place(_underline, 0.5f, 0.5f, _wordPos + new Vector2(0f, -34f), w * 0.22f, 4f);
+            for (int i = 0; i < _shadows.Length; i++) Place(_shadows[i].rectTransform, 0.5f, 0.5f, _wordPos + ShadowOff[i], w, 60f);
         }
 
         // Re-rounds a Glass() block to radius r (Glass bakes in the small button corner).
