@@ -59,7 +59,7 @@ namespace NowOverlayer
         public bool FlipV;          // webcam: upside-down flip
         public int ComboLayout;     // combo: 0 title over number, 1 number over title, 2 one line "Combo | 257"
         public float ComboGap;      // combo: px added between the title and the number (negative = closer)
-        public string NumberColor = ""; // combo number: "" = red gradient that deepens with the combo (or the theme)
+        public string NumberColor = ""; // numbers in the item ("" = built-in colors / theme; combo: red gradient that deepens)
 
         public ElementConfig Clone()
         {

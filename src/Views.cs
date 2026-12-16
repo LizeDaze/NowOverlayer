@@ -132,7 +132,7 @@ namespace NowOverlayer
         public override void Render(Snapshot s)
         {
             string text = s.Text(Cfg);
-            if (!Theme.Skips(Cfg)) text = Theme.Apply(text, Cfg.Color);
+            if (!Theme.Skips(Cfg)) text = Theme.Apply(text, Cfg.Color, Cfg.NumberColor);
             if (text == _last) return;
             _last = text;
             _text.text = text;

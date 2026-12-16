@@ -1180,6 +1180,20 @@ namespace NowOverlayer
                 GUILayout.EndVertical();
             }
 
+            // numbers inside a text item (42.1%, 1202.91, 3 / 3960 ...); the judgement line keeps its per-judgement colors
+            if (ElementConfig.IsText(c.Type) && !Theme.Skips(c))
+            {
+                Ui.Section(Loc.T("숫자 색"));
+                string nc = Settings.NumberColorPicker(c.NumberColor, Loc.T("기본 · 값마다 원래 색 (테마를 켰으면 테마 색)"));
+                if (nc != c.NumberColor)
+                {
+                    c.NumberColor = nc;
+                    changed = true;
+                }
+                GUILayout.Label(Loc.T("숫자 · 퍼센트 · 시간만 바뀌고, 글자는 위의 글자 색을 따라요."), Ui.Sub);
+                GUILayout.EndVertical();
+            }
+
             if (c.Type == ElementType.Combo)
             {
                 Ui.Section(Loc.T("콤보 숫자 색"));

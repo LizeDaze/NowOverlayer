@@ -17,7 +17,9 @@ namespace NowOverlayer
             Performance.Apply();
             Licenses.Write();
             mod.OnToggle = OnToggle;
-            mod.OnGUI = m => Settings.Draw();
+            // settings live in the game (Ctrl+Alt+N, ClientMenu); the UMM page only says so
+            mod.Info.DisplayName = "ADOFAIOverlayer [ " + (Settings.HkQuick != null ? Settings.HkQuick.Label() : "Ctrl + Alt + N").ToUpperInvariant() + " ]";
+            mod.OnGUI = m => Settings.DrawUmmNotice();
             mod.OnSaveGUI = m => Settings.Save(m);
             return true;
         }

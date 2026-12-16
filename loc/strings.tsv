@@ -575,3 +575,11 @@ OBS에 연결하면 장면 목록이 나와요. 직접 적어도 돼요.	Connect
 Web\\NowOverlayer.Web.exe 없음	Web\\NowOverlayer.Web.exe missing	Web\\NowOverlayer.Web.exe がありません
 Edge WebView2 런타임을 확인해 주세요	Check the Edge WebView2 runtime	Edge WebView2 ランタイムを確認してください
 등장	Intro	登場
+숫자 색	Number color	数字の色
+기본 · 값마다 원래 색 (테마를 켰으면 테마 색)	Default · each value's own color (theme color if a theme is on)	デフォルト · 値ごとの元の色（テーマ使用時はテーマ色）
+숫자 · 퍼센트 · 시간만 바뀌고, 글자는 위의 글자 색을 따라요.	Only numbers, percents and times change; words keep the text color above.	数字・パーセント・時間だけ変わり、文字は上の文字色のままです。
+설정 창 열기 / 닫기	Open / close settings	設定ウィンドウを開く / 閉じる
+설정 · 리플레이 · 화면 편집이 있는 메뉴 (UMM 창에는 설정이 없어요)	Settings, replays and screen edit (the UMM window has no settings)	設定・リプレイ・画面編集のメニュー（UMMウィンドウに設定はありません）
+설정 창	Settings window	設定ウィンドウ
+설정은 게임 화면에서 	Open the settings in game with 	設定はゲーム画面で 
+ 를 눌러 열어요.	.	 を押して開きます。

@@ -151,7 +151,13 @@ namespace NowOverlayer
         [HarmonyPatch(typeof(scrPlayer), "Hit")]
         private static class ReplayHit
         {
-            private static bool Prefix(scrPlayer __instance, long? hitTick, bool isAuto) => Replay.OnHit(__instance, hitTick, isAuto);
+            // Hit(long? hitTick, bool isAuto) now, Hit(bool isAuto) on the older branch: read the arguments by position
+            private static bool Prefix(scrPlayer __instance, object[] __args)
+            {
+                long? tick = __args.Length > 1 ? __args[0] as long? : null;
+                bool isAuto = __args.Length > 0 && __args[__args.Length - 1] is bool b && b;
+                return Replay.OnHit(__instance, tick, isAuto);
+            }
         }
 
         // Fires the next recorded hits after the game's own per-frame player update.

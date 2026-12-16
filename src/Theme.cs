@@ -30,11 +30,13 @@ namespace NowOverlayer
 
         public static bool Skips(ElementConfig c) => c.Type == ElementType.Judgement;
 
-        // Rich text from Snapshot.Text recolored for the theme. baseHex is the item's own color (words without a tag).
-        public static string Apply(string rich, string baseHex)
+        // Rich text from Snapshot.Text recolored for the theme. baseHex is the item's own color (words without a tag);
+        // numberHex is the item's own number color ("" = the theme's, or each value's built-in color).
+        public static string Apply(string rich, string baseHex, string numberHex = null)
         {
             int mode = Mode;
-            if (mode == Off || string.IsNullOrEmpty(rich)) return rich;
+            bool ownNumbers = !string.IsNullOrEmpty(numberHex);
+            if ((mode == Off && !ownNumbers) || string.IsNullOrEmpty(rich)) return rich;
             string theme = Main.Settings.ThemeColor;
             var sb = new StringBuilder(rich.Length + 64);
             var stack = new List<string>();
@@ -79,8 +81,8 @@ namespace NowOverlayer
                 string own = stack.Count > 0 ? stack[stack.Count - 1] : baseHex;
                 string color;
                 if (ch == '\n' || ch == ' ') color = runColor ?? own;
-                else if (IsNumberChar(rich, i)) color = mode == Words ? own : theme;
-                else color = mode == Numbers ? own : theme;
+                else if (IsNumberChar(rich, i)) color = ownNumbers ? numberHex : mode == Words || mode == Off ? own : theme;
+                else color = mode == Numbers || mode == Off ? own : theme;
                 if (color != runColor) Flush();
                 runColor = color;
                 run.Append(ch);

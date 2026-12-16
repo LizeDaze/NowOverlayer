@@ -146,6 +146,12 @@ namespace NowOverlayer
         }
 
         // UMM window (Ctrl+F10).
+        // The UMM window's page for this mod: no settings here, only where they are.
+        public void DrawUmmNotice()
+        {
+            GUILayout.Label(Loc.T("설정은 게임 화면에서 ") + HkQuick.Label() + Loc.T(" 를 눌러 열어요."));
+        }
+
         public void Draw()
         {
             Ui.Init();
@@ -175,7 +181,7 @@ namespace NowOverlayer
             GUILayout.FlexibleSpace();
             GUILayout.Space(16);
             if (GUILayout.Button(Loc.T("클라이언트 메뉴"), Ui.Secondary, GUILayout.Height(38))) ClientMenu.Open(SimpleMode ? 0 : _tab + 1);
-            GUILayout.Label(HkMenu.Label(), _hintStyle ?? (_hintStyle = new GUIStyle(Ui.Sub) { alignment = TextAnchor.MiddleCenter }));
+            GUILayout.Label(HkQuick.Label(), _hintStyle ?? (_hintStyle = new GUIStyle(Ui.Sub) { alignment = TextAnchor.MiddleCenter }));
             GUILayout.Space(6);
             if (GUILayout.Button(Loc.T("화면 편집"), Ui.Primary, GUILayout.Height(42))) OverlayEditor.Open();
             GUILayout.Label(HkEditor.Label(), _hintStyle ?? (_hintStyle = new GUIStyle(Ui.Sub) { alignment = TextAnchor.MiddleCenter }));
@@ -343,7 +349,7 @@ namespace NowOverlayer
             GUILayout.Label(Loc.T("시도 횟수 · ") + PlayCount.Status, Ui.Sub);
             GUILayout.EndVertical();
 
-            Ui.Section(Loc.T("빠른 메뉴"));
+            Ui.Section(Loc.T("설정 창"));
             GUILayout.Label(HkQuick.Label() + Loc.T(" 로 열어요 (단축키 탭에서 바꿀 수 있어요)"), Ui.Sub);
             bool umm = Ui.Switch(Loc.T("게임 켤 때 UMM 창 안 띄우기"), HideUmmOnStart, Loc.T("Ctrl+F10이나 메뉴의 [모드 창]으로는 그대로 열려요"));
             float menuSize = Ui.Slider(Loc.T("메뉴 크기"), ClientScale, 0.7f, 1.4f);

@@ -155,6 +155,29 @@ namespace NowOverlayer
         // ---- recording hits / input gate (scrPlayer.Hit prefix) ----
 
         // Returns false to drop the hit: during playback only the replay's own hits get through.
+        // scrPlayer.Hit is Hit(long? hitTick, bool isAuto) in current builds and Hit(bool isAuto) in the Steam "older"
+        // branch, which also lacks AsyncInputUtils.GetSongPositionAt. The tick math sits in its own methods so the
+        // callers still compile (JIT) on the older build; they only run when a tick exists.
+        private static readonly System.Reflection.MethodInfo HitMethod = HarmonyLib.AccessTools.Method(typeof(scrPlayer), "Hit");
+        private static readonly bool HitTakesTick = HitMethod != null && HitMethod.GetParameters().Length == 2;
+
+        private static void CallHit(scrPlayer player, long? tick, bool isAuto) =>
+            HitMethod.Invoke(player, HitTakesTick ? new object[] { tick, isAuto } : new object[] { isAuto });
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static double TickDiff(long tick, scrFloor floor)
+        {
+            double tileAt = AsyncInputUtils.GetSongPositionAt(scrConductor.instance, floor.nextfloor != null ? floor.nextfloor.entryTime : floor.entryTime);
+            return (tick - AsyncInputManager.offsetTick) / 10000000.0 - tileAt;
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static long TickAt(double diff, scrFloor floor)
+        {
+            double tileAt = AsyncInputUtils.GetSongPositionAt(scrConductor.instance, floor.nextfloor != null ? floor.nextfloor.entryTime : floor.entryTime);
+            return (long)((diff + tileAt) * 10000000.0) + AsyncInputManager.offsetTick;
+        }
+
         public static bool OnHit(scrPlayer player, long? hitTick, bool isAuto)
         {
             if (Playing) return _forcing;
@@ -180,9 +203,8 @@ namespace NowOverlayer
                 };
                 if (hitTick.HasValue)
                 {
-                    double tileAt = AsyncInputUtils.GetSongPositionAt(scrConductor.instance, floor.nextfloor != null ? floor.nextfloor.entryTime : floor.entryTime);
                     h.HasTick = true;
-                    h.TickDiff = (hitTick.Value - AsyncInputManager.offsetTick) / 10000000.0 - tileAt;
+                    h.TickDiff = TickDiff(hitTick.Value, floor);
                 }
                 rec.Hits.Add(h);
             }
@@ -312,16 +334,11 @@ namespace NowOverlayer
                 if (miss) miss.BlinkForSeconds(3f);
             }
             long? tick = null;
-            if (h.HasTick)
-            {
-                scrFloor floor = planet.currfloor;
-                double tileAt = AsyncInputUtils.GetSongPositionAt(scrConductor.instance, floor.nextfloor != null ? floor.nextfloor.entryTime : floor.entryTime);
-                tick = (long)((h.TickDiff + tileAt) * 10000000.0) + AsyncInputManager.offsetTick;
-            }
+            if (h.HasTick && HitTakesTick) tick = TickAt(h.TickDiff, planet.currfloor);
             _forcing = true;
             try
             {
-                player.Hit(tick, h.IsAuto);
+                CallHit(player, tick, h.IsAuto);
             }
             finally
             {

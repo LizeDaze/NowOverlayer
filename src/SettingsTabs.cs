@@ -289,7 +289,7 @@ namespace NowOverlayer
             foreach (ElementType t in new[] { ElementType.Progress, ElementType.XAccuracy, ElementType.TileInfo })
             {
                 var cfg = new ElementConfig { Type = t };
-                GUILayout.Label(Theme.Apply(sample.Text(cfg), cfg.Color), Ui.H2);
+                GUILayout.Label(Theme.Apply(sample.Text(cfg), cfg.Color, cfg.NumberColor), Ui.H2);
             }
             GUILayout.Label(Loc.T("판정 개수는 판정마다 정해진 색 그대로 보여요."), Ui.Sub);
             GUILayout.EndVertical();
@@ -353,11 +353,11 @@ namespace NowOverlayer
             { "FF6D6D", "E44343", "FFFFFF", "FFDA45", "FF9F43", "60FF4E", "4FC3FF", "3182F6", "D958FF", "FF7EB6" };
 
         // "" = 기본 (red gradient / theme), else RRGGBB. Shared by the 색 테마 tab and the editor panel.
-        internal static string NumberColorPicker(string current)
+        internal static string NumberColorPicker(string current, string autoLabel = null)
         {
             string result = current ?? "";
             bool auto = result.Length == 0;
-            if (GUILayout.Button(auto ? Loc.T("● 기본 · 콤보가 쌓일수록 진해지는 빨강") : Loc.T("기본 색으로 되돌리기"), auto ? Ui.RowOn : Ui.Row))
+            if (GUILayout.Button(auto ? "● " + (autoLabel ?? Loc.T("기본 · 콤보가 쌓일수록 진해지는 빨강")) : Loc.T("기본 색으로 되돌리기"), auto ? Ui.RowOn : Ui.Row))
                 result = "";
             Ui.FlowBegin();
             foreach (string hex in NumberSwatches)
