@@ -668,7 +668,7 @@ namespace NowOverlayer
                 }
                 GUILayout.Space(4);
                 GUILayout.Label(Loc.T("마이크 싱크 · ") + (ReplayMicOffset >= 0 ? "+" : "") + Mathf.RoundToInt(ReplayMicOffset * 1000f) + " ms", Ui.Body);
-                GUILayout.Label(Loc.T("일자 맵을 한 판 치면, 타일 소리와 마이크 녹음 파형을 비교해서 마이크를 앞뒤로 맞춰요."), Ui.Sub);
+                GUILayout.Label(Loc.T("레벨 에디터에서 짧은 일자 맵을 한 판 치면, 게임 타일 소리와 마이크 녹음을 위아래로 놓고 마우스로 끌어서 맞춰요."), Ui.Sub);
                 GUILayout.BeginHorizontal();
                 if (GUILayout.Button(Loc.T("마이크 싱크 맞추기"), Ui.Primary, GUILayout.Height(34))) MicSync.Begin();
                 if (Mathf.Abs(ReplayMicOffset) > 0.0005f && GUILayout.Button(Loc.T("싱크 0으로"), Ui.Ghost, GUILayout.Height(34)))

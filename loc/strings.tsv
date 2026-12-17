@@ -629,3 +629,9 @@ Edge WebView2 런타임을 확인해 주세요	Check the Edge WebView2 runtime	E
 마이크 싱크 · 	Mic sync · 	マイク同期 · 
 일자 맵을 한 판 치면, 타일 소리와 마이크 녹음 파형을 비교해서 마이크를 앞뒤로 맞춰요.	Play one straight-line level: the tile sounds and the mic recording are compared to shift the mic earlier or later.	一直線のマップを1回プレイすると、タイル音とマイク録音の波形を比べてマイクを前後に合わせます。
 싱크 0으로	Reset sync	同期を0に戻す
+마이크 싱크 · 에디터에서 재생(Space)하고 박자에 맞춰 끝까지 쳐 주세요	Mic sync · press play (Space) in the editor and play to the end on the beat	マイク同期 · エディターで再生(Space)してリズムに合わせて最後まで叩いてください
+아래 마이크 파형을 마우스로 끌어서 위 타일 소리에 맞춰요 · 휠 = 확대 / 축소	Drag the mic waveform below onto the tile sounds above · wheel = zoom	下のマイク波形をドラッグして上のタイル音に合わせます · ホイール = 拡大 / 縮小
+게임 타일 소리 (녹음)	Game tile sounds (recorded)	ゲームのタイル音（録音）
+마이크 녹음 · 끌어서 옮기기	Mic recording · drag to move	マイク録音 · ドラッグで移動
+전체 보기	Show all	全体表示
+레벨 에디터에서 짧은 일자 맵을 한 판 치면, 게임 타일 소리와 마이크 녹음을 위아래로 놓고 마우스로 끌어서 맞춰요.	Play a short straight level in the level editor, then drag the mic recording under the recorded tile sounds to line them up.	レベルエディターで短い一直線マップを1回プレイし、ゲームのタイル音とマイク録音を上下に並べてドラッグで合わせます。

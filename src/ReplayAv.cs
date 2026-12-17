@@ -190,6 +190,9 @@ namespace NowOverlayer
             }
         }
 
+        // replays play the microphone at twice the recorded level: 100% on the slider = the old 200% (50% = the old 100%)
+        public const float MicBoost = 2f;
+
         public static bool MicRunning => _micClip;
 
         private static void MicTick()
@@ -455,7 +458,7 @@ namespace NowOverlayer
                 try
                 {
                     var data = new float[_readMic.Length];
-                    for (int i = 0; i < data.Length; i++) data[i] = _readMic[i] / 32768f;
+                    for (int i = 0; i < data.Length; i++) data[i] = Mathf.Clamp(_readMic[i] * (MicBoost / 32768f), -1f, 1f);
                     var create = typeof(AudioClip).GetMethod("Create", new[] { typeof(string), typeof(int), typeof(int), typeof(int), typeof(bool) });
                     var setData = typeof(AudioClip).GetMethod("SetData", new[] { typeof(float[]), typeof(int) });
                     _micPlay = (AudioClip)create.Invoke(null, new object[] { "NowReplayMic", data.Length, 1, _readMicRate, false });
