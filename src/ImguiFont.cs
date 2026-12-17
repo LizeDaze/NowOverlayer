@@ -79,13 +79,26 @@ namespace NowOverlayer
             if (ReferenceEquals(settings, _registeredIn) && _registeredIn) return;
 
             Type ts = typeof(TcTextSettings);
-            MethodInfo cached = ts.GetMethod("GetCachedFontAsset", Any);
-            // initialise the lookup with the game's default font, which is also our fallback
-            Font def = GUI.skin != null ? GUI.skin.font : null;
-            if (!def) def = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            var fallback = def && cached != null ? cached.Invoke(settings, new object[] { def }) as TcFontAsset : null;
-            if (fallback != null && !_asset.fallbackFontAssetTable.Contains(fallback))
-                _asset.fallbackFontAssetTable.Add(fallback);
+            // initialise the lookup with the game's default font, which is also our fallback (best effort: Unity
+            // 6000.3 builds the asset without a fallback list and may take other arguments here)
+            try
+            {
+                MethodInfo cached = null;
+                foreach (MethodInfo mi in ts.GetMethods(Any))
+                {
+                    if (mi.Name == "GetCachedFontAsset" && mi.GetParameters().Length == 1 && mi.GetParameters()[0].ParameterType == typeof(Font)) cached = mi;
+                }
+                Font def = GUI.skin != null ? GUI.skin.font : null;
+                if (!def) def = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                var fallback = def && cached != null ? cached.Invoke(settings, new object[] { def }) as TcFontAsset : null;
+                if (_asset.fallbackFontAssetTable == null) _asset.fallbackFontAssetTable = new List<TcFontAsset>();
+                if (fallback != null && fallback != _asset && !_asset.fallbackFontAssetTable.Contains(fallback))
+                    _asset.fallbackFontAssetTable.Add(fallback);
+            }
+            catch (Exception e)
+            {
+                Main.Log("Menu font: no fallback font (" + e.GetType().Name + ")");
+            }
 
             FieldInfo lookupF = ts.GetField("m_FontLookup", Any);
             var lookup = lookupF?.GetValue(settings) as Dictionary<int, TcFontAsset>;
@@ -96,9 +109,16 @@ namespace NowOverlayer
             }
             lookup[_font.GetHashCode()] = _asset;
 
-            var refs = ts.GetField("m_FontReferences", Any)?.GetValue(settings) as IList;
-            Type map = ts.GetNestedType("FontReferenceMap", Any);
-            if (refs != null && map != null) refs.Add(Activator.CreateInstance(map, _font, _asset));
+            try
+            {
+                var refs = ts.GetField("m_FontReferences", Any)?.GetValue(settings) as IList;
+                Type map = ts.GetNestedType("FontReferenceMap", Any);
+                if (refs != null && map != null) refs.Add(Activator.CreateInstance(map, _font, _asset));
+            }
+            catch (Exception e)
+            {
+                Main.Log("Menu font: reference list skipped (" + e.GetType().Name + ")");
+            }
             _registeredIn = settings;
         }
 

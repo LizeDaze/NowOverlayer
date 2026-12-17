@@ -36,7 +36,7 @@ namespace NowOverlayer
         private static void InitChrome()
         {
             if (_tbBtn != null) return;
-            _tbBtn = new GUIStyle { alignment = TextAnchor.MiddleCenter, fontSize = 15, fontStyle = FontStyle.Bold };
+            _tbBtn = new GUIStyle { alignment = TextAnchor.MiddleCenter, fontSize = 15, fontStyle = FontStyle.Normal };
             _tbBtn.normal.textColor = new Color(0.78f, 0.78f, 0.84f);
             _tbBtn.hover.background = Ui.Round(new Color32(0x2C, 0x2C, 0x34, 0xFF), 6);
             _tbBtn.hover.textColor = Color.white;
@@ -53,14 +53,14 @@ namespace NowOverlayer
             _status = new GUIStyle { fontSize = 11, alignment = TextAnchor.MiddleLeft, richText = true, padding = new RectOffset(10, 10, 0, 0) };
             _status.normal.textColor = new Color(0.62f, 0.62f, 0.7f);
             _statusRight = new GUIStyle(_status) { alignment = TextAnchor.MiddleRight };
-            _tip = new GUIStyle { fontSize = 11, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, padding = new RectOffset(8, 8, 3, 4) };
+            _tip = new GUIStyle { fontSize = 11, fontStyle = FontStyle.Normal, alignment = TextAnchor.MiddleCenter, padding = new RectOffset(8, 8, 3, 4) };
             _tip.normal.textColor = Color.white;
             _tip.normal.background = Ui.Round(new Color32(0x10, 0x10, 0x14, 0xF0), 5);
             _tip.border = new RectOffset(5, 5, 5, 5);
             _headTab = new GUIStyle { fontSize = 12, alignment = TextAnchor.MiddleCenter, padding = new RectOffset(12, 12, 0, 0) };
             _headTab.normal.textColor = new Color(0.6f, 0.6f, 0.68f);
             _headTab.hover.textColor = Color.white;
-            _headTabOn = new GUIStyle(_headTab) { fontStyle = FontStyle.Bold };
+            _headTabOn = new GUIStyle(_headTab) { fontStyle = FontStyle.Normal };
             _headTabOn.normal.textColor = _headTabOn.hover.textColor = Color.white;
             _headTabOn.normal.background = _headTabOn.hover.background = Ui.Round(DockColor, 2);
             _layerName = new GUIStyle { fontSize = 13, alignment = TextAnchor.MiddleLeft, richText = true, clipping = TextClipping.Clip };
@@ -162,9 +162,9 @@ namespace NowOverlayer
             }
             GUILayout.BeginArea(new Rect(r.x + 12f, r.y, r.width - 24f, r.height));
             GUILayout.BeginHorizontal();
-            GUILayout.Label("<b><color=#FF4757>ADOFAI</color><color=#EDEDF2>OVERLAYER</color></b>", _barLabel, GUILayout.Height(TopH), GUILayout.Width(140));
+            GUILayout.Label("<color=#FF4757>ADOFAI</color><color=#EDEDF2>OVERLAYER</color>", _barLabel, GUILayout.Height(TopH), GUILayout.Width(140));
             Sep();
-            GUILayout.Label("<b><color=#EDEDF2>" + ToolNames[(int)_tool] + "</color></b>", _barLabel, GUILayout.Height(TopH), GUILayout.Width(92));
+            GUILayout.Label("<color=#EDEDF2>" + ToolNames[(int)_tool] + "</color>", _barLabel, GUILayout.Height(TopH), GUILayout.Width(92));
             Settings s = Main.Settings;
             if (_tool == Tool.Move || _tool == Tool.Marquee)
             {

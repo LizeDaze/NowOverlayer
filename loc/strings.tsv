@@ -583,3 +583,49 @@ Edge WebView2 런타임을 확인해 주세요	Check the Edge WebView2 runtime	E
 설정 창	Settings window	設定ウィンドウ
 설정은 게임 화면에서 	Open the settings in game with 	設定はゲーム画面で 
  를 눌러 열어요.	.	 を押して開きます。
+ · 마이크	 · Mic	 · マイク
+ · 손캠	 · Hand cam	 · 手元カメラ
+60FPS 녹화 (용량이 크게 소모될 수 있음)	60FPS recording (can use a lot of space)	60FPS録画（容量を大きく使うことがあります）
+기본 마이크	Default mic	既定のマイク
+리플레이 마이크 소리 크기	Replay mic volume	リプレイのマイク音量
+마이크	Microphone	マイク
+마이크도 같이 녹음	Record the mic too	マイクも一緒に録音
+마이크를 찾지 못했어요	No microphone found	マイクが見つかりません
+손캠과 채팅창을 초당 60장까지 저장해요. 손캠 용량이 약 두 배가 돼요 (손캠은 다음 판부터, 카메라가 60FPS를 지원해야 해요)	Keeps the hand cam and chat at up to 60 frames a second. Hand cam files get about twice as big (the cam from the next attempt on, if the camera supports 60FPS)	手元カメラとチャットを毎秒60枚まで保存します。手元カメラの容量は約2倍になります（カメラは次のプレイから、60FPS対応のカメラのみ）
+손캠도 같이 녹화	Record the hand cam too	手元カメラも一緒に録画
+실패 카드	Fail card	失敗カード
+죽었을 때 띄우기	Show when you die	失敗したときに表示
+죽으면 오른쪽에 작은 카드가 들어와 진행도 · 최고 기록 · 판정 수를 보여 줘요. 클리어했을 때는 게임 기본 결과창이 그대로 나와요.	When you die, a small card slides in on the right with progress, best and judgement counts. On a clear the game's own result screen shows as usual.	失敗すると右側に小さなカードが入り、進行度・最高記録・判定数を表示します。クリア時はゲーム標準の結果画面がそのまま出ます。
+찍기까지 기다리는 시간 (초)	Wait before capturing (s)	撮影までの待ち時間（秒）
+채팅창 화면을 바뀐 부분만, 원본 그대로 (화질 손실 없이) 저장해요	Stores only the changed parts of the chat, exactly as drawn (no quality loss)	チャット画面の変わった部分だけを、そのまま（画質劣化なし）保存します
+클리어하거나 죽은 뒤 화면을 PNG로 저장해요. 파일 이름에 날짜·곡 제목·CLEAR/FAIL이 붙어요.	Saves the screen as a PNG after a clear or a death. File names get the date, song title and CLEAR/FAIL.	クリアまたは失敗の後に画面をPNGで保存します。ファイル名に日付・曲名・CLEAR/FAILが付きます。
+판을 하는 동안 마이크 소리를 녹음해서 리플레이에서 같이 들려줘요 (1분에 약 3MB)	Records your mic while you play and plays it back with the replay (about 3MB a minute)	プレイ中のマイク音を録音してリプレイで一緒に流します（1分で約3MB）
+화면에 보이는 크기 그대로 저장해서 화질은 그대로, 용량은 적게 (1분에 약 30~60MB)	Saved at the size it is drawn on screen: same quality, smaller files (about 30-60MB a minute)	画面に表示されるサイズのまま保存するので画質はそのまま、容量は少なめ（1分で約30〜60MB）
+메인 메뉴에서 다시 눌러 주세요	Press it again from the main menu	メインメニューでもう一度押してください
+싱크 맵을 열지 못했어요	Couldn't open the sync level	同期マップを開けませんでした
+마이크 싱크 · 박자에 맞춰 끝까지 쳐 주세요	Mic sync · play to the end on the beat	マイク同期 · リズムに合わせて最後まで叩いてください
+타일을 조금 더 쳐야 비교할 수 있어요 · 다시 해 주세요	Play a few more tiles to compare · try again	もう少しタイルを叩かないと比較できません · もう一度どうぞ
+마이크 싱크 저장 · 	Mic sync saved · 	マイク同期を保存 · 
+마이크 싱크 맞추기	Calibrate mic sync	マイク同期を合わせる
+파형이 솟는 곳이 흰 줄(타일 소리)에 오면 맞아요	It's in sync when the waveform rises on the white line (the tile sound)	波形が立ち上がる所が白線（タイル音）に来れば合っています
+모든 타일을 겹쳐 본 소리 (평균)	All tiles laid over each other (average)	全タイルを重ねた音（平均）
+녹음 파형 · 흰 줄 = 타일	Recorded waveform · white line = tile	録音波形 · 白線 = タイル
+마이크를 옮기지 않아요	The mic is not moved	マイクは動かしません
+마이크가 늦게 들려요 → 리플레이에서 그만큼 앞으로 당겨요	The mic is late → replays pull it earlier by this much	マイクが遅れています → リプレイでその分前にずらします
+마이크가 빨리 들려요 → 리플레이에서 그만큼 뒤로 밀어요	The mic is early → replays push it later by this much	マイクが早いです → リプレイでその分後ろにずらします
+자동으로 찾은 값 	Auto-detected 	自動検出値 
+ · 소리가 약해서 정확하지 않을 수 있어요	 · the sound is weak, this may be off	 · 音が小さいため不正確かもしれません
+자동 맞추기	Auto	自動で合わせる
+0으로	Reset	0に戻す
+녹음 크기 (마이크 감도) · 	Recording level (mic gain) · 	録音レベル（マイク感度） · 
+ · 최고 	 · peak 	 · ピーク 
+리플레이 마이크 소리 크기 · 	Replay mic volume · 	リプレイのマイク音量 · 
+녹음 크기는 다음 녹음부터 적용돼요. 최고가 -3 dB를 넘으면 소리가 깨질 수 있어요.	The recording level applies from the next recording. Above -3 dB peak the sound may clip.	録音レベルは次の録音から適用されます。ピークが -3 dB を超えると音割れすることがあります。
+▶  들어보기	▶  Listen	▶  聴いてみる
+다시 하기	Try again	やり直す
+저장하고 닫기	Save and close	保存して閉じる
+타일 소리	Tile sound	タイル音
+녹음 크기 (마이크 감도)	Recording level (mic gain)	録音レベル（マイク感度）
+마이크 싱크 · 	Mic sync · 	マイク同期 · 
+일자 맵을 한 판 치면, 타일 소리와 마이크 녹음 파형을 비교해서 마이크를 앞뒤로 맞춰요.	Play one straight-line level: the tile sounds and the mic recording are compared to shift the mic earlier or later.	一直線のマップを1回プレイすると、タイル音とマイク録音の波形を比べてマイクを前後に合わせます。
+싱크 0으로	Reset sync	同期を0に戻す

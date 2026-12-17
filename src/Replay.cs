@@ -26,7 +26,7 @@ namespace NowOverlayer
     public static partial class Replay
     {
         private const int Magic = 0x3150524E; // "NRP1"
-        private const int Version = 3; // 2: key events, 3: web change frames (ReplayWeb.cs)
+        private const int Version = 4; // 2: key events, 3: web change frames (ReplayWeb.cs), 4: webcam + microphone (ReplayAv.cs)
 
         public class Hit
         {
@@ -50,7 +50,7 @@ namespace NowOverlayer
             public string Path, Title = "", Artist = "", HashKey = "", Difficulty = "";
             public int StartFloor;
             public float Speed = 1f, Progress, XAcc;
-            public bool Cleared, Pinned;
+            public bool Cleared, Pinned, HasCam, HasMic;
             public DateTime Date;
             public int Hits, Frames;
         }
@@ -65,7 +65,18 @@ namespace NowOverlayer
             public readonly Dictionary<string, WebEncoder> Encoders = new Dictionary<string, WebEncoder>();
             public readonly Queue<WebJob> Jobs = new Queue<WebJob>();
             public bool Encoding;
-            public int Pending; // web frames still being encoded
+            public int Pending; // web / webcam frames still being encoded
+
+            // webcam pictures (ReplayAv.cs): JPEGs go to a temp file while recording, the index stays here
+            public readonly List<CamFrame> Cams = new List<CamFrame>();
+            public readonly Queue<CamJob> CamJobs = new Queue<CamJob>();
+            public readonly Dictionary<string, float> CamLast = new Dictionary<string, float>();
+            public bool CamEncoding;
+            public FileStream CamFile;
+            public string CamPath;
+
+            // microphone (ReplayAv.cs): 16-bit mono PCM plus song-time anchors
+            public MicSink Mic;
         }
 
         public static string Folder => System.IO.Path.Combine(Main.Mod.Path, "Replays");
@@ -91,6 +102,7 @@ namespace NowOverlayer
 
         public static void OnAttemptStart(int floor, string hashKey, string title, string artist)
         {
+            Drop(_rec);
             _rec = null;
             if (_armedInfo != null)
             {
@@ -127,7 +139,12 @@ namespace NowOverlayer
             }
             Take rec = _rec;
             _rec = null;
-            if (rec == null || rec.Hits.Count < 5) return;
+            if (rec == null) return;
+            if (rec.Hits.Count < 5)
+            {
+                Drop(rec);
+                return;
+            }
             rec.Meta.Cleared = cleared;
             rec.Meta.Progress = progress;
             rec.Meta.XAcc = xacc;
@@ -137,6 +154,7 @@ namespace NowOverlayer
         // Left the level or restarted mid-attempt: an unfinished recording is dropped, playback stops.
         public static void OnLeave()
         {
+            Drop(_rec);
             _rec = null;
             if (Playing) StopPlaying(Loc.T("재생 멈춤"));
         }
@@ -211,6 +229,7 @@ namespace NowOverlayer
             catch (Exception e)
             {
                 Main.LogError("Replay record failed", e);
+                Drop(_rec);
                 _rec = null;
             }
             return true;
@@ -361,6 +380,7 @@ namespace NowOverlayer
             _hits = null;
             _keys = null;
             _web = null;
+            StopAv();
             Status = why ?? "";
             if (!string.IsNullOrEmpty(why)) Overlay.Instance?.ShowToast(why);
         }
@@ -374,8 +394,13 @@ namespace NowOverlayer
                 List<Hit> hits;
                 List<WebFrame> frames;
                 List<KeyEvent> keys;
+                StopAv();
                 Info meta = Read(info.Path, true, out hits, out frames, out keys);
-                if (meta == null || hits.Count == 0) return Loc.T("리플레이를 읽을 수 없어요");
+                if (meta == null || hits.Count == 0)
+                {
+                    StopAv();
+                    return Loc.T("리플레이를 읽을 수 없어요");
+                }
                 ReleaseKeys();
                 _hits = hits;
                 _keys = keys;
@@ -387,6 +412,7 @@ namespace NowOverlayer
                 }
                 _web = new Dictionary<string, WebPlayer>();
                 foreach (KeyValuePair<string, List<WebFrame>> kv in byId) _web[kv.Key] = new WebPlayer(kv.Value);
+                SetUpAv();
                 _armedInfo = meta;
                 Playing = false;
                 Status = Loc.T("재생 준비 · ") + meta.Title + Loc.T(" 을(를) 타일 ") + meta.StartFloor + Loc.T("부터 시작하면 재생돼요");
@@ -400,7 +426,8 @@ namespace NowOverlayer
         }
 
         public static string Label(Info r) =>
-            (string.IsNullOrEmpty(r.Title) ? r.Date.ToString("MM/dd HH:mm") + Loc.T(" 판") : r.Title) + " · " + (r.Cleared ? Loc.T("클리어 ") + Pct(r.XAcc) : Pct(r.Progress));
+            (string.IsNullOrEmpty(r.Title) ? r.Date.ToString("MM/dd HH:mm") + Loc.T(" 판") : r.Title) + " · " + (r.Cleared ? Loc.T("클리어 ") + Pct(r.XAcc) : Pct(r.Progress))
+            + (r.HasCam ? Loc.T(" · 손캠") : "") + (r.HasMic ? Loc.T(" · 마이크") : "");
 
         private static string Pct(float v) => (Math.Round(v * 100f, 2)).ToString("0.00") + "%";
 
@@ -472,7 +499,7 @@ namespace NowOverlayer
         {
             try
             {
-                for (int i = 0; i < 400 && Volatile.Read(ref rec.Pending) > 0; i++) Thread.Sleep(25);
+                for (int i = 0; i < 600 && Volatile.Read(ref rec.Pending) > 0; i++) Thread.Sleep(25);
                 Directory.CreateDirectory(Folder);
                 string name = rec.Meta.Date.ToString("yyyyMMdd_HHmmss") + "_" + Safe(rec.Meta.Title) + ".nrp";
                 string path = System.IO.Path.Combine(Folder, name);
@@ -497,6 +524,10 @@ namespace NowOverlayer
                     w.Write(rec.Hits.Count);
                     w.Write(frames.Count);
                     w.Write(rec.Keys.Count);
+                    List<CamFrame> cams;
+                    lock (rec.Cams) cams = new List<CamFrame>(rec.Cams);
+                    w.Write(cams.Count > 0);
+                    w.Write(rec.Mic != null && rec.Mic.Samples > 0);
                     foreach (Hit h in rec.Hits)
                     {
                         w.Write(h.Floor);
@@ -532,6 +563,7 @@ namespace NowOverlayer
                         w.Write(k.Vk);
                         w.Write(k.Down);
                     }
+                    WriteAv(w, rec, cams);
                 }
                 Prune();
             }
@@ -539,11 +571,26 @@ namespace NowOverlayer
             {
                 Main.LogError("Replay save failed", e);
             }
+            finally
+            {
+                CloseCamFile(rec);
+            }
         }
 
         // Keeps the newest Settings.ReplayKeep files (pinned ones are not counted and never removed).
         private static void Prune()
         {
+            foreach (string t in Directory.GetFiles(Folder, "*.camtmp"))
+            {
+                try
+                {
+                    if (DateTime.Now - File.GetLastWriteTime(t) > TimeSpan.FromHours(6)) File.Delete(t);
+                }
+                catch (Exception)
+                {
+                    // still in use
+                }
+            }
             var files = new List<FileInfo>();
             foreach (string f in Directory.GetFiles(Folder, "*.nrp"))
             {
@@ -592,6 +639,11 @@ namespace NowOverlayer
                     Pinned = File.Exists(path + ".pin")
                 };
                 int keyCount = version >= 2 ? r.ReadInt32() : 0;
+                if (version >= 4)
+                {
+                    m.HasCam = r.ReadBoolean();
+                    m.HasMic = r.ReadBoolean();
+                }
                 if (!full) return m;
                 for (int i = 0; i < m.Hits; i++)
                 {
@@ -632,6 +684,7 @@ namespace NowOverlayer
                     frames.Add(f);
                 }
                 for (int i = 0; i < keyCount; i++) keys.Add(new KeyEvent { Time = r.ReadDouble(), Vk = r.ReadByte(), Down = r.ReadBoolean() });
+                if (version >= 4) ReadAv(r, fs, path);
                 return m;
             }
         }

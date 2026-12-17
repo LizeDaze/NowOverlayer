@@ -91,7 +91,7 @@ namespace NowOverlayer
     public class TextView : ElementView
     {
         private readonly TextMeshProUGUI _text;
-        private string _last;
+        private string _last, _lastRaw;
 
         public TextView(ElementConfig cfg, Transform parent, Overlay o)
         {
@@ -115,6 +115,7 @@ namespace NowOverlayer
             int v = Cfg.PivotY > 0.75f ? 0 : Cfg.PivotY < 0.25f ? 2 : 1;
             _text.alignment = Aligns[v, h];
             _last = null;
+            _lastRaw = null;
         }
 
         private static readonly TextAlignmentOptions[,] Aligns =
@@ -132,6 +133,8 @@ namespace NowOverlayer
         public override void Render(Snapshot s)
         {
             string text = s.Text(Cfg);
+            if (text == _lastRaw) return; // same words: skip recoloring (this runs on every hit)
+            _lastRaw = text;
             if (!Theme.Skips(Cfg)) text = Theme.Apply(text, Cfg.Color, Cfg.NumberColor);
             if (text == _last) return;
             _last = text;
@@ -202,12 +205,10 @@ namespace NowOverlayer
 
     public class ComboView : ElementView
     {
-        private const float BumpTime = 0.15f;
         private const float TitleY = 62f; // was 70; gap to the number tightened
         private readonly TextMeshProUGUI _title, _value;
         private readonly RectTransform _titleRt, _valueRt;
         private int _last = -1;
-        private float _bumpT = BumpTime;
 
         public ComboView(ElementConfig cfg, Transform parent, Overlay o)
         {
@@ -256,42 +257,15 @@ namespace NowOverlayer
                 ? "<color=#" + ColorUtility.ToHtmlStringRGB(TitleColor) + ">Combo  |  </color>" + combo
                 : combo.ToString();
 
-        // ---- milestone effect (100 / 500 / 1000 ... combo) ----
-
-        private const float MilestoneTime = 0.9f;
-        private Image _ring;
-        private float _mileT = MilestoneTime;
         private Color _baseColor = Color.white;
+        private const float BumpTime = 0.15f;
+        private float _bumpT = BumpTime;
 
-        private Image Ring()
-        {
-            if (_ring) return _ring;
-            RectTransform rt = NewRect("Ring", Root);
-            rt.SetAsFirstSibling();
-            rt.anchoredPosition = new Vector2(0f, -5f);
-            rt.sizeDelta = new Vector2(200f, 200f);
-            _ring = rt.gameObject.AddComponent<Image>();
-            _ring.sprite = Sprites.Ring;
-            _ring.raycastTarget = false;
-            _ring.color = new Color(1f, 1f, 1f, 0f);
-            return _ring;
-        }
-
-        public static bool IsMilestone(int combo, Settings s)
-        {
-            if (!s.MilestoneEnabled || combo <= 0) return false;
-            foreach (string part in (s.Milestones ?? "").Split(','))
-            {
-                if (int.TryParse(part.Trim(), out int m) && m == combo) return true;
-            }
-            return s.MilestoneEvery > 0 && combo % s.MilestoneEvery == 0;
-        }
-
+        // Every new combo bumps the number (it pops a little bigger and settles); no milestone flash.
         public override void Render(Snapshot s)
         {
             if (s.Combo == _last) return;
-            bool up = s.Combo > _last && _last >= 0;
-            if (up) _bumpT = 0f;
+            if (s.Combo > _last && _last >= 0) _bumpT = 0f;
             _last = s.Combo;
             _value.text = ValueText(s.Combo);
             float t = Mathf.Clamp01(s.Combo / 1000f);
@@ -301,48 +275,14 @@ namespace NowOverlayer
                 : Theme.ColorsNumbers ? Theme.Color
                 : Color.Lerp(Snapshot.Hex("FF6D6D"), Snapshot.Hex("DA3636"), t);
             _value.color = _baseColor;
-            if (up && IsMilestone(s.Combo, Main.Settings)) PlayMilestone(s.Combo);
-        }
-
-        public void PlayMilestone(int combo)
-        {
-            _mileT = 0f;
-            _title.text = combo + " COMBO!";
-            Ring();
         }
 
         public override void Tick(float dt)
         {
-            float sc = 1f;
-            if (_bumpT < BumpTime)
-            {
-                _bumpT += dt;
-                float k = 1f - Mathf.Pow(2f, -10f * Mathf.Clamp01(_bumpT / BumpTime));
-                sc = 1.15f - 0.15f * k;
-            }
-            if (_mileT < MilestoneTime)
-            {
-                _mileT += dt;
-                float m = Mathf.Clamp01(_mileT / MilestoneTime);
-                // number: big elastic pulse and a gold flash fading back
-                float pulse = 1f + 0.45f * Mathf.Pow(2f, -8f * m) * Mathf.Cos(m * 18f);
-                sc = Mathf.Max(sc, pulse);
-                Color gold = Snapshot.Hex(Main.Settings.MilestoneColor);
-                _value.color = Color.Lerp(gold, _baseColor, m * m);
-                // ring: expands and fades
-                Image ring = Ring();
-                float rs = Mathf.Lerp(0.6f, 2.6f, 1f - Mathf.Pow(1f - m, 3f));
-                ring.rectTransform.localScale = new Vector3(rs, rs, 1f);
-                ring.color = new Color(gold.r, gold.g, gold.b, 0.9f * (1f - m));
-                _title.color = Color.Lerp(gold, TitleColor, Mathf.Clamp01((m - 0.6f) / 0.4f));
-                if (_mileT >= MilestoneTime)
-                {
-                    _title.text = "Combo";
-                    _title.color = TitleColor;
-                    _value.color = _baseColor;
-                    ring.color = new Color(1f, 1f, 1f, 0f);
-                }
-            }
+            if (_bumpT >= BumpTime) return;
+            _bumpT += dt;
+            float k = 1f - Mathf.Pow(2f, -10f * Mathf.Clamp01(_bumpT / BumpTime));
+            float sc = _bumpT >= BumpTime ? 1f : 1.15f - 0.15f * k;
             _value.rectTransform.localScale = new Vector3(sc, sc, 1f);
         }
     }

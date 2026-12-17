@@ -20,18 +20,9 @@ namespace NowOverlayer
         public float MagnetRange = 8f;   // screen px
         public float MagnetMargin = 16f; // reference px from the screen edge
 
-        public bool MilestoneEnabled;
-        public string Milestones = "100,500,1000";
-        public int MilestoneEvery = 1000;
-        public string MilestoneColor = "FFD54A";
-
-        public bool ResultOnClear = true;
         public bool ResultOnDeath = true;
         public float ResultSeconds = 6f; // 0 = until the next attempt
         public float ResultScale = 1f;
-        public bool ReplaceGameResult = true; // clear card fills the screen; the game's own result text stays hidden
-        public float ResultPanelAlpha = 0.5f; // how frosted the result glass is (clear slab and death card)
-        public float ClearCardDelay = 3f;     // seconds after the clear before the result appears
         public float FailCardDelay;           // seconds after a death before the card flies in
 
         public bool BoostPriority = true;     // game process at AboveNormal priority (Performance.cs)
@@ -42,9 +33,14 @@ namespace NowOverlayer
 
         public bool ReplayRecord = true;      // record every attempt (saved on death / clear)
         public bool ReplayWeb = true;         // with the web page items' frames
+        public bool ReplayCam = true;         // with the webcam items' pictures (ReplayAv.cs)
+        public bool ReplayMic;                // with the microphone (ReplayAv.cs)
+        public string ReplayMicDevice = "";   // "" = Windows' default microphone
+        public float ReplayMicVolume = 1f;
+        public float ReplayMicGain = 1f;      // recording boost (1 = as the microphone gives it)
+        public float ReplayMicOffset;         // seconds the microphone hears late; replays play it this much earlier (MicSync)
+        public bool Replay60;                 // webcam / chat kept at up to 60 frames a second instead of 30
         public int ReplayKeep = 30;           // newest replays kept (pinned ones not counted)
-        public bool ResultSound = true;       // ResultSfx on clear / death
-        public float ResultSoundVolume = 0.7f;
 
         public string FontPath = "";
 
@@ -74,9 +70,10 @@ namespace NowOverlayer
         public string ObsHost = "127.0.0.1";
         public int ObsPort = 4455;
         public string ObsPassword = "";
-        public ObsAction ObsOnStart = new ObsAction { Record = 1 };
-        public ObsAction ObsOnClear = new ObsAction(); // keeps recording; leaving the level (Esc) stops it
-        public ObsAction ObsOnDeath = new ObsAction { Record = 2, Delay = 1f };
+        // scene switches / replay-buffer saves only: the mod no longer starts or stops OBS recordings
+        public ObsAction ObsOnStart = new ObsAction();
+        public ObsAction ObsOnClear = new ObsAction();
+        public ObsAction ObsOnDeath = new ObsAction();
 
         public Hotkey HkToggle = new Hotkey(KeyCode.O, true, true);
         public Hotkey HkEditor = new Hotkey(KeyCode.N, true, true);
@@ -91,7 +88,7 @@ namespace NowOverlayer
         public bool DiscordReplaceGame = true; // stop the game's own Discord presence while ours is on
 
         public int LayoutVersion;
-        private const int CurrentLayout = 6;
+        private const int CurrentLayout = 7;
 
         private static int _tab;
 
@@ -102,8 +99,6 @@ namespace NowOverlayer
             var s = Load<Settings>(mod);
             if (s.Elements == null || s.Elements.Count == 0) s.Elements = ElementConfig.Defaults();
             if (s.LayoutVersion < 2) s.TightenStatusLines();
-            if (s.LayoutVersion < 3) s.RecordByDefault();
-            if (s.LayoutVersion < 4 && s.ObsOnClear.Record == 2) s.ObsOnClear.Record = 0; // 1.9.5: keep the clear on tape until Esc
             // 1.39: the quick menu moved to Ctrl+Alt+N, so 1.38's move of the screen editor to Ctrl+Shift+E is undone
             if (s.LayoutVersion == 5)
             {
@@ -112,18 +107,10 @@ namespace NowOverlayer
                 if (s.HkQuick != null && s.HkQuick.Key == KeyCode.N && s.HkQuick.Ctrl && s.HkQuick.Shift && !s.HkQuick.Alt)
                     s.HkQuick = new Hotkey(KeyCode.N, true, false, true);
             }
+            // 1.46: the settings window opens with Ctrl+Alt+N (the mod's name says so), whatever the key was before
+            if (s.LayoutVersion < 7) s.HkQuick = new Hotkey(KeyCode.N, true, false, true);
             s.LayoutVersion = CurrentLayout;
             return s;
-        }
-
-        // Layout 3: recording actions were added in 1.8.2 but saved as "leave as is", so nothing was recorded.
-        private void RecordByDefault()
-        {
-            if (ObsOnStart.Record != 0 || ObsOnClear.Record != 0 || ObsOnDeath.Record != 0) return;
-            ObsOnStart.Record = 1;
-            ObsOnStart.SaveReplay = false; // a replay saved at the start holds the previous attempt
-            ObsOnDeath.Record = 2;
-            if (ObsOnDeath.Delay == 0f) ObsOnDeath.Delay = 1f;
         }
 
         // Layout 2: the top-left status lines (Progress, XAccuracy, music time, TimingScale) step 28 instead of 35,
@@ -277,7 +264,7 @@ namespace NowOverlayer
             GUILayout.BeginHorizontal(Ui.StatusBar);
             Ui.StatusDot(OverlayHidden ? Loc.T("오버레이 숨김") : Loc.T("오버레이 켜짐"), OverlayHidden ? Ui.FaintColor : Ui.Good);
             if (!string.IsNullOrEmpty(ActivePreset)) Ui.StatusDot(Loc.T("프리셋 ") + ActivePreset, Ui.AccentText);
-            if (ObsEnabled) Ui.StatusDot("OBS " + (Obs.Connected ? Obs.Status.Contains("녹화 중") ? Loc.T("녹화 중") : Loc.T("연결됨") : Loc.T("끊김")), Obs.Connected ? Obs.Status.Contains("녹화 중") ? Ui.Accent : Ui.Good : Ui.FaintColor);
+            if (ObsEnabled) Ui.StatusDot("OBS " + (Obs.Connected ? Loc.T("연결됨") : Loc.T("끊김")), Obs.Connected ? Ui.Good : Ui.FaintColor);
             if (DiscordEnabled) Ui.StatusDot(Loc.T("디스코드 ") + (Discord.Status.StartsWith("연결됨") ? Loc.T("연결됨") : Loc.T("대기")), Discord.Status.StartsWith("연결됨") ? Ui.Good : Ui.FaintColor);
             GUILayout.FlexibleSpace();
             GUILayout.Label(Loc.T("Ctrl+F10 으로 닫기"), Ui.StatusText);

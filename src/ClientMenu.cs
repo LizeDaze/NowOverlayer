@@ -41,6 +41,8 @@ namespace NowOverlayer
         private static Vector2 _scroll;
         private GUIStyle _brand, _brandShadow, _nav, _navOn, _title, _sub, _caption, _small, _close, _primary, _ghost;
         private static string _wordPlain;
+        private static float _navY = -1f;     // the sliding page highlight (eases toward the picked page)
+        private static GUIStyle _navSel, _navBg;
 
         public static void Open(int page)
         {
@@ -58,6 +60,16 @@ namespace NowOverlayer
         {
             if (!Active || _closeAt >= 0f) return;
             _closeAt = Time.unscaledTime;
+        }
+
+        // Gone at once, no fade, and the level stays frozen: the screen editor takes over from here.
+        public static void Dismiss()
+        {
+            if (!Active) return;
+            Active = false;
+            _closeAt = -1f;
+            Settings.StopCapture();
+            Main.Settings.Save(Main.Mod);
         }
 
         public static void Toggle()
@@ -95,7 +107,10 @@ namespace NowOverlayer
             float a = Brand.OutCubic(t / 0.22f) * (1f - leave);
             float rise = 14f * (1f - Brand.Spring(t, 1.8f, 9f)) + 10f * leave;
 
-            GUI.matrix = Matrix4x4.Scale(new Vector3(s, s, 1f));
+            // the window grows from 97% as it fades in (and shrinks a touch on the way out), around its center
+            float pop = Mathf.Lerp(0.97f, 1f, Brand.OutCubic(t / 0.3f)) - 0.015f * leave;
+            var c0 = new Vector3(sw / 2f, sh / 2f, 0f);
+            GUI.matrix = Matrix4x4.Scale(new Vector3(s, s, 1f)) * Matrix4x4.Translate(c0) * Matrix4x4.Scale(new Vector3(pop, pop, 1f)) * Matrix4x4.Translate(-c0);
             GUI.color = new Color(1f, 1f, 1f, a);
             Brand.Fill(new Rect(0f, 0f, sw, sh), new Color(0f, 0f, 0f, 0.42f));
 
@@ -123,10 +138,20 @@ namespace NowOverlayer
             // sidebar: pages
             float sx = win.x + 12f, sy = win.y + HeadH + 12f, bw = SideW - 24f;
             string[] pages = Settings.Pages;
+            // the highlight slides to the picked page instead of jumping
+            float navTarget = sy + _page * 34f;
+            if (_navY < 0f || t < 0.02f) _navY = navTarget;
+            else if (Event.current.type == EventType.Repaint) _navY = Mathf.Lerp(_navY, navTarget, 1f - Mathf.Exp(-Time.unscaledDeltaTime * 16f));
+            GUI.Box(new Rect(sx, _navY, bw, 31f), GUIContent.none, _navBg);
+            Brand.Fill(new Rect(sx, _navY + 8f, 3f, 15f), Ui.Accent);
+            Color navC = GUI.color;
             for (int i = 0; i < pages.Length; i++)
             {
-                var r = new Rect(sx, sy + i * 34f, bw, 31f);
-                if (GUI.Button(r, pages[i], i == _page ? _navOn : _nav) && i != _page)
+                // on open the pages drop in one after another
+                float k = Brand.OutCubic((t - 0.04f - i * 0.022f) / 0.24f);
+                GUI.color = new Color(navC.r, navC.g, navC.b, navC.a * k);
+                var r = new Rect(sx + 10f * (1f - k), sy + i * 34f, bw, 31f);
+                if (GUI.Button(r, pages[i], i == _page ? _navSel : _nav) && i != _page)
                 {
                     _prevPage = _page;
                     _page = i;
@@ -134,36 +159,30 @@ namespace NowOverlayer
                     _scroll = Vector2.zero;
                     Settings.StopCapture();
                 }
-                if (i == _page) Brand.Fill(new Rect(r.x, r.y + 8f, 3f, r.height - 16f), Ui.Accent);
             }
+            GUI.color = navC;
 
             // sidebar bottom: preview buttons, then actions
             float by = win.yMax - 12f;
             by -= 34f;
-            if (GUI.Button(new Rect(sx, by, bw, 34f), Loc.T("화면 편집"), _primary))
-            {
-                Close();
-                OverlayEditor.Open();
-            }
+            if (GUI.Button(new Rect(sx, by, bw, 34f), Loc.T("화면 편집"), _primary)) OverlayEditor.Open(); // closes this window first
             by -= 34f;
             if (GUI.Button(new Rect(sx, by - 4f, bw, 30f), Loc.T("모드 창 (UMM)"), _ghost))
             {
                 Close();
                 UnityModManagerNet.UnityModManager.UI.Instance?.ToggleWindow(true);
             }
-            string[] demos = { Loc.T("클리어"), Loc.T("실패"), Loc.T("등장"), Loc.T("콤보") };
+            string[] demos = { Loc.T("실패 카드"), Loc.T("등장") };
             float hw = (bw - 6f) / 2f;
-            by -= 14f + 2f * 30f;
+            by -= 14f + 30f;
             for (int i = 0; i < demos.Length; i++)
             {
                 var r = new Rect(sx + (i % 2) * (hw + 6f), by + (i / 2) * 30f, hw, 26f);
                 if (!GUI.Button(r, demos[i], _small)) continue;
                 Overlay o = Overlay.Instance;
                 if (!o) continue;
-                if (i == 0) o.PreviewResult(true);
-                else if (i == 1) o.PreviewResult(false);
-                else if (i == 2) o.PlayIntro();
-                else o.PreviewMilestone();
+                if (i == 0) o.PreviewResult(false);
+                else o.PlayIntro();
             }
             GUI.Label(new Rect(sx + 4f, by - 22f, bw, 18f), Loc.T("실시간 미리보기"), _caption);
             Brand.Fill(new Rect(win.x + SideW, win.y + HeadH + 12f, 1f, win.height - HeadH - 24f), new Color(1f, 1f, 1f, 0.07f));
@@ -203,14 +222,19 @@ namespace NowOverlayer
         {
             if (_brand != null && _brand.font == Ui.Brand.font) return;
             _wordPlain = Regex.Replace(Brand.Wordmark, "<[^>]+>", "");
-            _brand = new GUIStyle(Ui.Brand) { richText = true, fontSize = 20, fontStyle = FontStyle.Bold, margin = new RectOffset() };
+            _brand = new GUIStyle(Ui.Brand) { richText = true, fontSize = 21, fontStyle = FontStyle.Normal, margin = new RectOffset() };
             _brandShadow = new GUIStyle(_brand) { richText = false };
             _brandShadow.normal.textColor = new Color(0f, 0f, 0f, 0.55f);
             _caption = new GUIStyle(Ui.Sub) { fontSize = 12, wordWrap = false };
             _nav = new GUIStyle(Ui.RailItem) { alignment = TextAnchor.MiddleLeft, fontSize = 15, padding = new RectOffset(14, 8, 0, 0) };
             _nav.normal.textColor = new Color(0.78f, 0.78f, 0.84f);
             _navOn = new GUIStyle(Ui.RailOn) { alignment = TextAnchor.MiddleLeft, fontSize = 15, padding = new RectOffset(14, 8, 0, 0) };
-            _title = new GUIStyle(Ui.PageTitle) { fontSize = 24, margin = new RectOffset() };
+            _navBg = new GUIStyle { border = _navOn.border };
+            _navBg.normal.background = _navOn.normal.background;
+            _navSel = new GUIStyle(_nav);
+            _navSel.normal.textColor = _navSel.hover.textColor = Color.white;
+            _navSel.normal.background = _navSel.hover.background = null;
+            _title = new GUIStyle(Ui.PageTitle) { fontSize = 25, margin = new RectOffset() };
             _sub = new GUIStyle(Ui.PageSub) { fontSize = 13, wordWrap = false, margin = new RectOffset() };
             _small = new GUIStyle(Ui.Ghost) { fontSize = 13, padding = new RectOffset(), margin = new RectOffset() };
             _primary = new GUIStyle(Ui.Primary) { fontSize = 15, padding = new RectOffset(), margin = new RectOffset() };

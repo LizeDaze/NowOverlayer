@@ -13,7 +13,7 @@ namespace NowOverlayer
     // Frames are encoded on one background thread per recording, in order (each frame depends on the one before).
     public static partial class Replay
     {
-        private const float WebFps = 30f;    // most web frames kept per second and item
+        private static float WebFps => AvFps; // most web frames kept per second and item (30, or 60 with Replay60)
         private const double KeyEvery = 8.0; // seconds between key frames (how far back a seek must replay)
 
         public class WebFrame
@@ -56,7 +56,7 @@ namespace NowOverlayer
             {
                 if (!rec.Encoders.TryGetValue(id, out enc)) rec.Encoders[id] = enc = new WebEncoder();
             }
-            if (now - enc.LastAt < 1f / WebFps) return;
+            if (now - enc.LastAt < 0.9f / WebFps) return;
             enc.LastAt = now;
             Interlocked.Increment(ref rec.Pending);
             bool start;

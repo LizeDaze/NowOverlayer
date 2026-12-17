@@ -51,6 +51,7 @@ namespace NowOverlayer
             go.AddComponent<UpdateNotice>();
             go.AddComponent<ClientMenu>();
             go.AddComponent<QuickMenu>();
+            go.AddComponent<MicSync>();
             Instance.Build();
         }
 
@@ -453,6 +454,7 @@ namespace NowOverlayer
 
                 // official levels have no song title here: their replays are named by the level (2-X ...)
                 Replay.OnAttemptStart(floor, _hashKey, level == null && ADOBase.isOfficialLevel ? ADOBase.currentLevel : _title, _artist);
+                MicSync.OnAttemptStart();
                 // auto play, no-fail and replays don't count as attempts or records
                 _autoOnce = RDC.auto || ctrl.noFail || Replay.Playing;
                 _startProgress = _lastSavedStart = floor / (float)ADOBase.lm.listFloors.Count;
@@ -489,10 +491,10 @@ namespace NowOverlayer
         public void Hide()
         {
             Replay.OnLeave();
+            MicSync.OnLeave();
             if (!_shown) return;
             _shown = false;
             _result?.Hide();
-            Obs.EndAttempt();
             try
             {
                 float p = Progress();
@@ -522,10 +524,8 @@ namespace NowOverlayer
                 Obs.Fire(Main.Settings.ObsOnDeath);
             }
             Replay.OnAttemptEnd(false, Progress(), d != null ? d.XAcc : 0f);
+            MicSync.OnEnd(false);
         }
-
-        // The clear card stands in for the game's result text (see Patches.GameResultText / GameCongrats).
-        public bool ReplacesGameResult => _shown && Main.Settings.ResultOnClear && Main.Settings.ReplaceGameResult;
 
         public void Clear()
         {
@@ -539,14 +539,14 @@ namespace NowOverlayer
                 d.NewBestXAcc = r.NewBestXAcc;
                 d.MapBestXAcc = Stats.Get(_hash)?.BestXAcc ?? -1f;
             }
-            float delay = Main.Settings.ClearCardDelay;
-            if (Main.Settings.ResultOnClear && d != null) _result.Show(d, Main.Settings.ReplaceGameResult ? 0f : Main.Settings.ResultSeconds, delay);
+            // no card of ours on a clear: the game's own result stays
             if (!Replay.Playing)
             {
-                if (d != null) Capture.Schedule(true, d.FirstClear || d.NewBestXAcc || d.NewBestProgress, d.Title, Main.Settings.ResultOnClear ? delay + 0.7f : 0f);
+                if (d != null) Capture.Schedule(true, d.FirstClear || d.NewBestXAcc || d.NewBestProgress, d.Title);
                 Obs.Fire(Main.Settings.ObsOnClear);
             }
             Replay.OnAttemptEnd(true, 1f, d != null ? d.XAcc : 0f);
+            MicSync.OnEnd(true);
         }
 
         private float _discordGather, _lastRender = -1f;
@@ -587,15 +587,6 @@ namespace NowOverlayer
                 FirstClear = cleared, FullRun = cleared, MapBestXAcc = 0.9934f, Time = 127f, MaxCombo = 412,
                 Hits = (int[])s.Hits.Clone()
             }, Main.Settings.ResultSeconds > 0f ? Main.Settings.ResultSeconds : 5f);
-        }
-
-        public void PreviewMilestone()
-        {
-            ShowPreview(2f);
-            foreach (ElementView v in Views)
-            {
-                if (v is ComboView cv) cv.PlayMilestone(100);
-            }
         }
 
         private void SaveBest(float progress)
@@ -656,6 +647,7 @@ namespace NowOverlayer
 
             Hotkeys.Check();
             Capture.Tick();
+            Replay.Tick();
             if (Time.unscaledTime >= _songCheckAt)
             {
                 _songCheckAt = Time.unscaledTime + 0.5f; // the editor adds / hides items without ApplySettings

@@ -6,7 +6,7 @@ namespace NowOverlayer
     // IMGUI kit, glassmorphism: translucent white cards with a light hairline over a darkened frosted backdrop,
     // a numbered side rail, red accent with a soft glow, filled slider tracks and value chips. Fills stay light enough
     // to read as glass but text sits on a dark enough base to stay readable.
-    // Text is Gmarket Sans Medium, registered with IMGUI's text engine by ImguiFont (a font from
+    // Text is Gmarket Sans Medium only (no bold anywhere: headings are set apart by size), registered with IMGUI's text engine by ImguiFont (a font from
     // CreateDynamicFontFromOSFont drew no text in Unity 6); if that fails the skin's default font stays.
     public static class Ui
     {
@@ -150,8 +150,8 @@ namespace NowOverlayer
             Card = Stroke(new Color(1f, 1f, 1f, 0.055f), new Color(1f, 1f, 1f, 0.13f), 12, new RectOffset(14, 14, 10, 10));
             Card.margin = new RectOffset(0, 0, 0, 6);
 
-            Title = Text(20, TextColor, FontStyle.Bold);
-            H2 = Text(15, TextColor, FontStyle.Bold);
+            Title = Text(21, TextColor, FontStyle.Normal);
+            H2 = Text(16, TextColor, FontStyle.Normal);
             H2.margin = new RectOffset(0, 0, 0, 8);
             H2.wordWrap = true; // long card titles pushed the editor panel wider than its area
             Body = Text(14, TextColor, FontStyle.Normal);
@@ -185,7 +185,7 @@ namespace NowOverlayer
             RowOn = new GUIStyle(Row);
             RowOn.normal.background = RowOn.hover.background = RoundStroke(new Color(1f, 0.28f, 0.34f, 0.16f), new Color(1f, 0.28f, 0.34f, 0.36f), 10);
             RowOn.normal.textColor = RowOn.hover.textColor = AccentText;
-            RowOn.fontStyle = FontStyle.Bold;
+            RowOn.fontStyle = FontStyle.Normal;
 
             // slider: the track is drawn by hand (background + red fill), the IMGUI slider only moves the knob
             Track = new GUIStyle { fixedHeight = 22, margin = new RectOffset(0, 0, 4, 8) };
@@ -195,7 +195,7 @@ namespace NowOverlayer
             Thumb.normal.background = Thumb.hover.background = Thumb.active.background = Circle(Color.white, 36, Accent, true);
             ValueChip = Box(new Color(1f, 1f, 1f, 0.09f), 6, new RectOffset(8, 8, 3, 3));
             ValueChip.fontSize = 12;
-            ValueChip.fontStyle = FontStyle.Bold;
+            ValueChip.fontStyle = FontStyle.Normal;
             ValueChip.normal.textColor = AccentText;
             ValueChip.alignment = TextAnchor.MiddleCenter;
             ValueChip.margin = new RectOffset(0, 0, 2, 2);
@@ -214,13 +214,13 @@ namespace NowOverlayer
             ThumbOn = Stroke(new Color(1f, 0.28f, 0.34f, 0.16f), Accent, 12, new RectOffset(0, 0, 0, 0));
             ThumbOn.margin = ThumbBox.margin;
             AccentBox = Box(Accent, 8, new RectOffset(0, 0, 0, 0));
-            ChipText = Text(14, Color.white, FontStyle.Bold);
+            ChipText = Text(14, Color.white, FontStyle.Normal);
             ChipText.alignment = TextAnchor.MiddleCenter;
             ThumbLabel = Text(12, Hex("C9C9D3"), FontStyle.Normal);
             ThumbLabel.alignment = TextAnchor.MiddleCenter;
-            ThumbLabelOn = Text(12, AccentText, FontStyle.Bold);
+            ThumbLabelOn = Text(12, AccentText, FontStyle.Normal);
             ThumbLabelOn.alignment = TextAnchor.MiddleCenter;
-            Preview = Text(17, Color.white, FontStyle.Bold);
+            Preview = Text(17, Color.white, FontStyle.Normal);
             Preview.alignment = TextAnchor.MiddleCenter;
             Preview.wordWrap = false;
 
@@ -229,7 +229,7 @@ namespace NowOverlayer
             TabOn = Button(new Color(1f, 0.28f, 0.34f, 0.18f), new Color(1f, 0.28f, 0.34f, 0.18f), AccentText, 13, 10, Accent);
             TabOn.margin = Tab.margin;
 
-            GuideText = Text(11, Hex("111116"), FontStyle.Bold);
+            GuideText = Text(11, Hex("111116"), FontStyle.Normal);
             GuideText.alignment = TextAnchor.MiddleCenter;
 
             InitLayout();
@@ -255,11 +255,11 @@ namespace NowOverlayer
             SegOff.padding = SegOn.padding;
             SegOff.fontStyle = FontStyle.Normal;
             SegOff.hover.textColor = TextColor;
-            Caption = Text(12, Hex("A6A6B5"), FontStyle.Bold);
+            Caption = Text(12, Hex("A6A6B5"), FontStyle.Normal);
             Caption.margin = new RectOffset(0, 0, 0, 6);
             KeyChip = Stroke(new Color(1f, 1f, 1f, 0.08f), new Color(1f, 1f, 1f, 0.2f), 7, new RectOffset(10, 10, 5, 6));
             KeyChip.fontSize = 13;
-            KeyChip.fontStyle = FontStyle.Bold;
+            KeyChip.fontStyle = FontStyle.Normal;
             KeyChip.alignment = TextAnchor.MiddleCenter;
             KeyChip.normal.textColor = TextColor;
             KeyChip.margin = new RectOffset(0, 6, 2, 2);
@@ -278,10 +278,10 @@ namespace NowOverlayer
             RailOn = new GUIStyle(RailItem);
             RailOn.normal.background = RailOn.hover.background = RoundStroke(new Color(1f, 1f, 1f, 0.1f), new Color(1f, 1f, 1f, 0.16f), 9);
             RailOn.normal.textColor = RailOn.hover.textColor = Color.white;
-            RailOn.fontStyle = FontStyle.Bold;
-            Brand = Text(17, TextColor, FontStyle.Bold);
+            RailOn.fontStyle = FontStyle.Normal;
+            Brand = Text(18, TextColor, FontStyle.Normal);
             Brand.margin = new RectOffset(6, 0, 0, 0);
-            PageTitle = Text(24, TextColor, FontStyle.Bold);
+            PageTitle = Text(25, TextColor, FontStyle.Normal);
             PageTitle.margin = new RectOffset(0, 0, 0, 2);
             PageSub = Text(13, SubColor, FontStyle.Normal);
             PageSub.wordWrap = true;
@@ -292,6 +292,8 @@ namespace NowOverlayer
         }
 
         // ---- widgets ----
+
+        private static readonly System.Collections.Generic.Dictionary<string, float> SwitchAt = new System.Collections.Generic.Dictionary<string, float>();
 
         public static bool Switch(string label, bool value, string sub = null)
         {
@@ -307,16 +309,26 @@ namespace NowOverlayer
 
             if (Event.current.type == EventType.Repaint)
             {
-                if (value)
+                // the knob slides and the color fades over ~0.15 s (keyed by the label; the menu's fade is kept)
+                float target = value ? 1f : 0f;
+                if (!SwitchAt.TryGetValue(label, out float k)) k = target;
+                k = Mathf.MoveTowards(k, target, Time.unscaledDeltaTime * 7f);
+                SwitchAt[label] = k;
+                float ek = k * k * (3f - 2f * k);
+                Color baseC = GUI.color;
+                if (ek > 0.01f)
                 {
-                    GUI.color = new Color(Accent.r, Accent.g, Accent.b, 0.35f);
+                    GUI.color = new Color(Accent.r, Accent.g, Accent.b, 0.35f * ek * baseC.a);
                     GUI.Box(new Rect(r.x - 8, r.y - 8, r.width + 16, r.height + 16), GUIContent.none, Glow);
                 }
-                GUI.color = value ? Accent : new Color(1f, 1f, 1f, 0.18f);
+                Color pill = Color.Lerp(new Color(1f, 1f, 1f, 0.18f), Accent, ek);
+                GUI.color = new Color(pill.r, pill.g, pill.b, pill.a * baseC.a);
                 GUI.Box(r, GUIContent.none, Pill);
-                GUI.color = Color.white;
-                float kx = value ? r.xMax - 21 : r.x + 3;
-                GUI.Box(new Rect(kx, r.y + 3, 18, 18), GUIContent.none, Knob);
+                GUI.color = new Color(1f, 1f, 1f, baseC.a);
+                float kx = Mathf.Lerp(r.x + 3, r.xMax - 21, ek);
+                float squash = 1f + 0.25f * Mathf.Sin(ek * Mathf.PI); // the knob stretches while it travels
+                GUI.Box(new Rect(kx - 9f * (squash - 1f), r.y + 3, 18 * squash, 18), GUIContent.none, Knob);
+                GUI.color = baseC;
             }
 
             Event e = Event.current;
@@ -420,7 +432,7 @@ namespace NowOverlayer
                 padding = new RectOffset(16, 16, 10, 10),
                 border = new RectOffset(radius, radius, radius, radius),
                 fontSize = size,
-                fontStyle = FontStyle.Bold,
+                fontStyle = FontStyle.Normal,
                 alignment = TextAnchor.MiddleCenter,
                 richText = true,
                 margin = new RectOffset(0, 0, 4, 4)
@@ -439,7 +451,7 @@ namespace NowOverlayer
                 padding = new RectOffset(16, 16, 10, 10),
                 border = new RectOffset(radius, radius, radius, radius),
                 fontSize = size,
-                fontStyle = FontStyle.Bold,
+                fontStyle = FontStyle.Normal,
                 alignment = TextAnchor.MiddleCenter,
                 richText = true,
                 margin = new RectOffset(0, 0, 4, 4)

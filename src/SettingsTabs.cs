@@ -8,82 +8,20 @@ namespace NowOverlayer
     // UMM window tabs: effects, fonts, presets, OBS.
     public partial class Settings
     {
-        private static readonly string[] MilestoneSwatches = { "FFD54A", "FFFFFF", "FF6D6D", "60FF4E", "4FC3FF", "D958FF" };
         private static bool _showObsPw;
-        private static string[] ObsRecordLabels => new[] { Loc.T("그대로"), Loc.T("녹화 시작"), Loc.T("녹화 중지") };
 
 
         private bool DrawEffects()
         {
             bool changed = false;
 
-            Ui.Section(Loc.T("콤보 마일스톤 효과"));
-            GUILayout.Label(Loc.T("정해 둔 콤보에 닿으면 숫자가 크게 튀고, 금빛 링이 퍼지고, 제목이 \"100 COMBO!\"로 바뀌어요."), Ui.Sub);
-            bool on = Ui.Switch(Loc.T("사용"), MilestoneEnabled);
-            changed |= on != MilestoneEnabled;
-            MilestoneEnabled = on;
-
-            GUILayout.Label(Loc.T("효과를 낼 콤보 (쉼표로 구분)"), Ui.Body);
-            string ms = GUILayout.TextField(Milestones ?? "", Ui.Field);
-            if (ms != Milestones)
+            Ui.Section(Loc.T("실패 카드"));
+            GUILayout.Label(Loc.T("죽으면 오른쪽에 작은 카드가 들어와 진행도 · 최고 기록 · 판정 수를 보여 줘요. 클리어했을 때는 게임 기본 결과창이 그대로 나와요."), Ui.Sub);
+            bool c2 = Ui.Switch(Loc.T("죽었을 때 띄우기"), ResultOnDeath);
+            if (c2 != ResultOnDeath)
             {
-                Milestones = ms;
+                ResultOnDeath = c2;
                 changed = true;
-            }
-            GUILayout.BeginHorizontal();
-            GUILayout.Label(Loc.T("그 뒤로는 매"), Ui.Body, GUILayout.Width(90));
-            string every = GUILayout.TextField(MilestoneEvery.ToString(), Ui.Field, GUILayout.Width(90));
-            GUILayout.Label(Loc.T("콤보마다 (0 = 안 함)"), Ui.Body);
-            GUILayout.EndHorizontal();
-            if (int.TryParse(every, out int ev) && ev != MilestoneEvery && ev >= 0)
-            {
-                MilestoneEvery = ev;
-                changed = true;
-            }
-            GUILayout.Label(Loc.T("효과 색"), Ui.Body);
-            GUILayout.BeginHorizontal();
-            foreach (string hex in MilestoneSwatches)
-            {
-                if (Ui.ColorSwatch(Ui.Hex(hex), hex == MilestoneColor))
-                {
-                    MilestoneColor = hex;
-                    changed = true;
-                }
-            }
-            GUILayout.EndHorizontal();
-            if (GUILayout.Button(Loc.T("▶  미리보기"), Ui.Secondary)) Overlay.Instance?.PreviewMilestone();
-            GUILayout.EndVertical();
-
-            Ui.Section(Loc.T("결과 카드"));
-            GUILayout.Label(Loc.T("클리어하면 오른쪽에 유리 패널이 비스듬히 들어오며 판정 수 · 절대정확도 · 등급을 보여 주고, 죽으면 오른쪽에서 작은 유리 카드가 날아와요."), Ui.Sub);
-            bool c1 = Ui.Switch(Loc.T("클리어했을 때"), ResultOnClear);
-            bool c2 = Ui.Switch(Loc.T("죽었을 때"), ResultOnDeath);
-            bool c3 = ResultOnClear && Ui.Switch(Loc.T("얼불춤 기본 결과창 대신 띄우기"), ReplaceGameResult, Loc.T("\"축하합니다!\"와 판정 글자를 숨기고, 오른쪽에 유리 결과창을 띄워요. 다음 판을 시작할 때까지 떠 있어요"));
-            changed |= c1 != ResultOnClear || c2 != ResultOnDeath;
-            if (ResultOnClear && c3 != ReplaceGameResult)
-            {
-                ReplaceGameResult = c3;
-                changed = true;
-            }
-            ResultOnClear = c1;
-            ResultOnDeath = c2;
-            if (ResultOnClear || ResultOnDeath)
-            {
-                float bg = Ui.Slider(Loc.T("유리 패널 불투명도"), ResultPanelAlpha, 0f, 1f);
-                if (Mathf.Abs(bg - ResultPanelAlpha) > 0.004f)
-                {
-                    ResultPanelAlpha = Mathf.Round(bg * 100f) / 100f;
-                    changed = true;
-                }
-            }
-            if (ResultOnClear)
-            {
-                float cd = Ui.Slider(Loc.T("클리어 후 나타나기까지 (초)"), ClearCardDelay, 0f, 10f, "0.0");
-                if (Mathf.Abs(cd - ClearCardDelay) > 0.04f)
-                {
-                    ClearCardDelay = Mathf.Round(cd * 2f) / 2f;
-                    changed = true;
-                }
             }
             if (ResultOnDeath)
             {
@@ -94,33 +32,15 @@ namespace NowOverlayer
                     changed = true;
                 }
             }
-            bool snd = Ui.Switch(Loc.T("결과 효과음"), ResultSound, Loc.T("클리어 결과창이 뜰 때 짧은 효과음을 내요"));
-            if (snd != ResultSound)
-            {
-                ResultSound = snd;
-                changed = true;
-            }
-            if (ResultSound)
-            {
-                float vol = Ui.Slider(Loc.T("효과음 크기"), ResultSoundVolume, 0f, 1f);
-                if (Mathf.Abs(vol - ResultSoundVolume) > 0.004f)
-                {
-                    ResultSoundVolume = Mathf.Round(vol * 100f) / 100f;
-                    changed = true;
-                }
-            }
             float sec = Ui.Slider(ResultSeconds <= 0.05f ? Loc.T("보여 주는 시간 · 다시 시작할 때까지") : Loc.T("보여 주는 시간 (초)"), ResultSeconds, 0f, 15f, "0");
-            float sc = Ui.Slider(ResultOnClear && ReplaceGameResult ? Loc.T("크기 (실패 결과만)") : Loc.T("크기"), ResultScale, 0.5f, 1.5f);
+            float sc = Ui.Slider(Loc.T("크기"), ResultScale, 0.5f, 1.5f);
             if (Mathf.Abs(sec - ResultSeconds) > 0.4f || Mathf.Abs(sc - ResultScale) > 0.004f)
             {
                 ResultSeconds = Mathf.Round(sec);
                 ResultScale = Mathf.Round(sc * 100f) / 100f;
                 changed = true;
             }
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button(Loc.T("▶  클리어 미리보기"), Ui.Secondary)) Overlay.Instance?.PreviewResult(true);
-            if (GUILayout.Button(Loc.T("▶  실패 미리보기"), Ui.Ghost)) Overlay.Instance?.PreviewResult(false);
-            GUILayout.EndHorizontal();
+            if (GUILayout.Button(Loc.T("▶  실패 미리보기"), Ui.Secondary)) Overlay.Instance?.PreviewResult(false);
             GUILayout.EndVertical();
 
             changed |= DrawCapture();
@@ -131,7 +51,7 @@ namespace NowOverlayer
         {
             bool changed = false;
             Ui.Section(Loc.T("자동 캡처"));
-            GUILayout.Label(Loc.T("결과 카드가 뜬 뒤 화면을 PNG로 저장해요. 파일 이름에 날짜·곡 제목·CLEAR/FAIL이 붙어요."), Ui.Sub);
+            GUILayout.Label(Loc.T("클리어하거나 죽은 뒤 화면을 PNG로 저장해요. 파일 이름에 날짜·곡 제목·CLEAR/FAIL이 붙어요."), Ui.Sub);
             bool a = Ui.Switch(Loc.T("클리어했을 때"), CaptureOnClear);
             bool b = Ui.Switch(Loc.T("죽었을 때"), CaptureOnDeath);
             bool r = Ui.Switch(Loc.T("기록을 깼을 때만"), CaptureOnlyRecords, Loc.T("첫 클리어 · 최고 정확도 · 최고 진행도"));
@@ -139,7 +59,7 @@ namespace NowOverlayer
             CaptureOnClear = a;
             CaptureOnDeath = b;
             CaptureOnlyRecords = r;
-            float delay = Ui.Slider(Loc.T("결과 카드가 뜨고 나서 (초)"), CaptureDelay, 0.2f, 3f, "0.0");
+            float delay = Ui.Slider(Loc.T("찍기까지 기다리는 시간 (초)"), CaptureDelay, 0.2f, 3f, "0.0");
             if (Mathf.Abs(delay - CaptureDelay) > 0.04f)
             {
                 CaptureDelay = Mathf.Round(delay * 10f) / 10f;
@@ -695,12 +615,68 @@ namespace NowOverlayer
             bool changed = false;
             Ui.Section(Loc.T("녹화"));
             bool rec = Ui.Switch(Loc.T("판마다 자동 녹화"), ReplayRecord, Loc.T("죽거나 클리어하면 리플레이 파일로 저장돼요 (오토 플레이 판은 빼고)"));
-            bool web = Ui.Switch(Loc.T("채팅창도 같이 녹화"), ReplayWeb, Loc.T("채팅창 화면을 초당 30장까지, 바뀐 부분만 같이 저장해요"));
-            if (rec != ReplayRecord || web != ReplayWeb)
+            bool web = Ui.Switch(Loc.T("채팅창도 같이 녹화"), ReplayWeb, Loc.T("채팅창 화면을 바뀐 부분만, 원본 그대로 (화질 손실 없이) 저장해요"));
+            bool cam = Ui.Switch(Loc.T("손캠도 같이 녹화"), ReplayCam, Loc.T("화면에 보이는 크기 그대로 저장해서 화질은 그대로, 용량은 적게 (1분에 약 30~60MB)"));
+            bool mic = Ui.Switch(Loc.T("마이크도 같이 녹음"), ReplayMic, Loc.T("판을 하는 동안 마이크 소리를 녹음해서 리플레이에서 같이 들려줘요 (1분에 약 3MB)"));
+            bool fps60 = Ui.Switch(Loc.T("60FPS 녹화 (용량이 크게 소모될 수 있음)"), Replay60, Loc.T("손캠과 채팅창을 초당 60장까지 저장해요. 손캠 용량이 약 두 배가 돼요 (손캠은 다음 판부터, 카메라가 60FPS를 지원해야 해요)"));
+            if (rec != ReplayRecord || web != ReplayWeb || cam != ReplayCam || mic != ReplayMic || fps60 != Replay60)
             {
                 ReplayRecord = rec;
                 ReplayWeb = web;
+                ReplayCam = cam;
+                ReplayMic = mic;
+                Replay60 = fps60;
                 changed = true;
+            }
+            if (ReplayMic)
+            {
+                string[] mics = Replay.MicNames();
+                GUILayout.Label(Loc.T("마이크"), Ui.Body);
+                GUILayout.BeginHorizontal();
+                int col = 0;
+                if (GUILayout.Button(Loc.T("기본 마이크"), string.IsNullOrEmpty(ReplayMicDevice) ? Ui.TabOn : Ui.Chip))
+                {
+                    ReplayMicDevice = "";
+                    changed = true;
+                }
+                foreach (string m in mics)
+                {
+                    if (++col % 3 == 0)
+                    {
+                        GUILayout.EndHorizontal();
+                        GUILayout.BeginHorizontal();
+                    }
+                    if (GUILayout.Button(m, m == ReplayMicDevice ? Ui.TabOn : Ui.Chip))
+                    {
+                        ReplayMicDevice = m;
+                        changed = true;
+                    }
+                }
+                GUILayout.EndHorizontal();
+                if (mics.Length == 0) GUILayout.Label(Loc.T("마이크를 찾지 못했어요"), Ui.Sub);
+                float vol = Ui.Slider(Loc.T("리플레이 마이크 소리 크기"), ReplayMicVolume, 0f, 1f);
+                if (Mathf.Abs(vol - ReplayMicVolume) > 0.004f)
+                {
+                    ReplayMicVolume = Mathf.Round(vol * 100f) / 100f;
+                    changed = true;
+                }
+                float gain = Ui.Slider(Loc.T("녹음 크기 (마이크 감도)"), ReplayMicGain, 0.25f, 4f, "0.00");
+                if (Mathf.Abs(gain - ReplayMicGain) > 0.004f)
+                {
+                    ReplayMicGain = Mathf.Round(gain * 20f) / 20f;
+                    changed = true;
+                }
+                GUILayout.Space(4);
+                GUILayout.Label(Loc.T("마이크 싱크 · ") + (ReplayMicOffset >= 0 ? "+" : "") + Mathf.RoundToInt(ReplayMicOffset * 1000f) + " ms", Ui.Body);
+                GUILayout.Label(Loc.T("일자 맵을 한 판 치면, 타일 소리와 마이크 녹음 파형을 비교해서 마이크를 앞뒤로 맞춰요."), Ui.Sub);
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button(Loc.T("마이크 싱크 맞추기"), Ui.Primary, GUILayout.Height(34))) MicSync.Begin();
+                if (Mathf.Abs(ReplayMicOffset) > 0.0005f && GUILayout.Button(Loc.T("싱크 0으로"), Ui.Ghost, GUILayout.Height(34)))
+                {
+                    ReplayMicOffset = 0f;
+                    changed = true;
+                }
+                GUILayout.EndHorizontal();
             }
             float keep = Ui.Slider(Loc.T("보관 개수 (고정한 건 빼고)"), ReplayKeep, 5f, 200f, "0");
             if (Mathf.RoundToInt(keep) != ReplayKeep)
@@ -860,9 +836,6 @@ namespace NowOverlayer
                     changed = true;
                 }
             }
-            GUILayout.Label(Loc.T("녹화"), Ui.Body);
-            changed |= Ui.Segmented(ref a.Record, ObsRecordLabels);
-            if (a.Record == 0) GUILayout.Label(Loc.T("모드가 시작한 녹화는 Esc로 레벨에서 나가거나 재시작할 때 멈춰요."), Ui.Sub);
             bool rep = Ui.Switch(Loc.T("리플레이 버퍼 저장"), a.SaveReplay, Loc.T("연결할 때 리플레이 버퍼를 자동으로 켜요"));
             float delay = Ui.Slider(Loc.T("기다렸다가 실행 (초)"), a.Delay, 0f, 5f, "0.0");
             if (rep != a.SaveReplay || Mathf.Abs(delay - a.Delay) > 0.04f)

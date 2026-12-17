@@ -113,12 +113,12 @@ namespace NowOverlayer
         private void InitStyles()
         {
             if (_title != null) return;
-            _title = new GUIStyle(Ui.Body) { fontSize = 18, fontStyle = FontStyle.Bold, clipping = TextClipping.Clip };
+            _title = new GUIStyle(Ui.Body) { fontSize = 18, fontStyle = FontStyle.Normal, clipping = TextClipping.Clip };
             _title.normal.textColor = Ui.TextColor;
             _sub = new GUIStyle(Ui.Sub) { fontSize = 14, clipping = TextClipping.Clip };
-            _go = new GUIStyle(Ui.Primary) { fontSize = 15, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+            _go = new GUIStyle(Ui.Primary) { fontSize = 15, fontStyle = FontStyle.Normal, alignment = TextAnchor.MiddleCenter };
             _close = new GUIStyle(Ui.Ghost) { fontSize = 16, alignment = TextAnchor.MiddleCenter, padding = new RectOffset(0, 0, 0, 2) };
-            _icon = new GUIStyle(Ui.AccentBox) { fontSize = 20, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+            _icon = new GUIStyle(Ui.AccentBox) { fontSize = 20, fontStyle = FontStyle.Normal, alignment = TextAnchor.MiddleCenter };
             _icon.normal.textColor = Color.white;
         }
 

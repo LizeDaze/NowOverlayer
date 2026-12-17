@@ -125,7 +125,7 @@ namespace NowOverlayer
             t.textWrappingMode = TextWrappingModes.NoWrap;
             t.richText = true;
             t.raycastTarget = false;
-            if (bold) t.fontStyle = FontStyles.Bold;
+            t.fontStyle = FontStyles.Normal; // Gmarket Sans Medium only: no fake bold
             t.text = text;
             return t;
         }

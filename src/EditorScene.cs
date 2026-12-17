@@ -25,19 +25,22 @@ namespace NowOverlayer
             }
         }
 
-        // Runs once the still covers the screen, so the mods vanish behind it.
+        // While the editor is open: hide again every second, for HUDs that a mod creates or turns back on later.
         public static System.Collections.IEnumerator HideModsLater()
         {
-            yield return null;
-            yield return null;
-            if (!OverlayEditor.Active) yield break;
-            try
+            while (OverlayEditor.Active || OverlayEditor.Opening)
             {
-                HideMods();
-            }
-            catch (Exception e)
-            {
-                Main.LogError("Hide other mods failed", e);
+                try
+                {
+                    HideMods();
+                }
+                catch (Exception e)
+                {
+                    Main.LogError("Hide other mods failed", e);
+                    yield break;
+                }
+                float until = Time.unscaledTime + 1f;
+                while (Time.unscaledTime < until) yield return null;
             }
         }
 
@@ -61,7 +64,7 @@ namespace NowOverlayer
 
         private static int _releaseFrame = -1;
 
-        public static bool Blocking => OverlayEditor.Active || OverlayEditor.Opening || ClientMenu.Active || QuickMenu.Active ||
+        public static bool Blocking => OverlayEditor.Active || OverlayEditor.Opening || ClientMenu.Active || QuickMenu.Active || MicSync.Open ||
                                        Time.frameCount <= _releaseFrame;
 
         // ---- pause ----
@@ -122,29 +125,36 @@ namespace NowOverlayer
 
         public static void HideMods()
         {
-            if (HiddenCanvases.Count > 0 || HiddenDrawers.Count > 0) return;
+            int before = HiddenCanvases.Count + HiddenDrawers.Count;
             var mods = new HashSet<Assembly>();
             foreach (UnityModManager.ModEntry m in UnityModManager.modEntries)
             {
                 if (m.Active && m.Assembly != null && m != Main.Mod) mods.Add(m.Assembly);
             }
             mods.Remove(typeof(EditorScene).Assembly);
-            if (mods.Count == 0) return;
 
             Transform ours = Overlay.Instance ? Overlay.Instance.transform.root : null;
-            // uGUI: a top canvas whose object tree holds a component of another mod
+            // uGUI: a top canvas whose object tree holds a component of another mod, or any screen canvas kept
+            // across scenes (DontDestroyOnLoad): that is where mods put their HUDs (key viewers and the like), even
+            // when the canvas object itself carries none of their components
             foreach (Canvas c in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
             {
-                if (!c.enabled || !c.isRootCanvas || c.transform.root == ours) continue;
-                foreach (MonoBehaviour mb in c.transform.root.GetComponentsInChildren<MonoBehaviour>(true))
+                if (!c.enabled || !c.isRootCanvas || c.transform.root == ours || Ours(c.transform.root)) continue;
+                bool hide = c.renderMode == RenderMode.ScreenSpaceOverlay && c.gameObject.scene.name == "DontDestroyOnLoad";
+                if (!hide && mods.Count > 0)
                 {
-                    if (mb && mods.Contains(mb.GetType().Assembly))
+                    foreach (MonoBehaviour mb in c.transform.root.GetComponentsInChildren<MonoBehaviour>(true))
                     {
-                        c.enabled = false;
-                        HiddenCanvases.Add(c);
-                        break;
+                        if (mb && mods.Contains(mb.GetType().Assembly))
+                        {
+                            hide = true;
+                            break;
+                        }
                     }
                 }
+                if (!hide) continue;
+                c.enabled = false;
+                HiddenCanvases.Add(c);
             }
             // IMGUI: another mod's behaviour that draws in OnGUI
             foreach (MonoBehaviour mb in UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
@@ -154,7 +164,7 @@ namespace NowOverlayer
                 mb.enabled = false;
                 HiddenDrawers.Add(mb);
             }
-            if (HiddenCanvases.Count + HiddenDrawers.Count > 0)
+            if (HiddenCanvases.Count + HiddenDrawers.Count > before)
                 Main.Log("Editor: hid " + HiddenCanvases.Count + " canvases, " + HiddenDrawers.Count + " GUI drawers of other mods");
         }
 
@@ -184,6 +194,16 @@ namespace NowOverlayer
             }
             HiddenCanvases.Clear();
             HiddenDrawers.Clear();
+        }
+
+        // our own screens (quick menu, notices) manage their canvases themselves
+        private static bool Ours(Transform root)
+        {
+            foreach (MonoBehaviour mb in root.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if (mb && mb.GetType().Assembly == typeof(EditorScene).Assembly) return true;
+            }
+            return false;
         }
 
         private static readonly Dictionary<Type, bool> GuiTypes = new Dictionary<Type, bool>();

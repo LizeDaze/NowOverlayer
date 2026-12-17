@@ -14,10 +14,9 @@ namespace NowOverlayer
     {
         public string Scene = "";
         public bool SaveReplay;
-        public int Record; // 0 leave as is, 1 start, 2 stop
         public float Delay;
 
-        public bool IsEmpty => string.IsNullOrEmpty(Scene) && !SaveReplay && Record == 0;
+        public bool IsEmpty => string.IsNullOrEmpty(Scene) && !SaveReplay;
     }
 
     // obs-websocket v5 client (built into OBS 28+). Switches scenes / saves the replay buffer on play, clear and death.
@@ -36,7 +35,6 @@ namespace NowOverlayer
         private static readonly object ChainLock = new object();
         private static Task _chain = Task.CompletedTask;
         private static CancellationTokenSource _skipDelay;
-        private static volatile bool _recording; // a recording this mod started is running
         private static readonly Dictionary<string, TaskCompletionSource<JObject>> Waiting = new Dictionary<string, TaskCompletionSource<JObject>>();
 
         public static void Connect()
@@ -81,12 +79,6 @@ namespace NowOverlayer
             }
         }
 
-        // The attempt ended without a death or clear (restart, quit): close its recording too.
-        public static void EndAttempt()
-        {
-            if (_recording) Fire(new ObsAction { Record = 2 });
-        }
-
         private static async Task RunAction(ObsAction a, CancellationToken skip)
         {
             try
@@ -108,51 +100,11 @@ namespace NowOverlayer
                     }
                 }
                 if (!string.IsNullOrEmpty(a.Scene)) await Request("SetCurrentProgramScene", new JObject { ["sceneName"] = a.Scene });
-                if (a.Record == 1)
-                {
-                    // right after a stop, OBS is still writing the file and answers 500 OutputRunning for a moment
-                    for (int i = 0; i < 10; i++)
-                    {
-                        JObject st = await RequestWait("StartRecord");
-                        int code = (int?)st?["code"] ?? 0;
-                        if (st == null || (bool)st["result"])
-                        {
-                            _recording = st != null;
-                            Status = st != null ? "연결됨 · 녹화 중" : "OBS가 녹화 요청에 답하지 않아요";
-                            break;
-                        }
-                        if (code != 500) break;
-                        await Task.Delay(400);
-                    }
-                }
-                else if (a.Record == 2)
-                {
-                    JObject st = await RequestWait("StopRecord");
-                    if (st != null && (bool)st["result"]) Status = "연결됨 · 녹화 저장됨";
-                    _recording = false;
-                }
                 if (a.SaveReplay) await Request("SaveReplayBuffer", null);
             }
             catch (Exception e)
             {
                 Status = "오류: " + e.Message;
-            }
-        }
-
-        // Sends a request and waits (up to 3 s) for its requestStatus; null when there was no answer.
-        private static async Task<JObject> RequestWait(string type)
-        {
-            string id = "n" + Interlocked.Increment(ref _reqId);
-            var tcs = new TaskCompletionSource<JObject>(TaskCreationOptions.RunContinuationsAsynchronously); // keep the receive loop free
-            lock (Waiting) Waiting[id] = tcs;
-            try
-            {
-                await Send(new JObject { ["op"] = 6, ["d"] = new JObject { ["requestType"] = type, ["requestId"] = id } });
-                return await Task.WhenAny(tcs.Task, Task.Delay(3000)) == tcs.Task ? tcs.Task.Result : null;
-            }
-            finally
-            {
-                lock (Waiting) Waiting.Remove(id);
             }
         }
 

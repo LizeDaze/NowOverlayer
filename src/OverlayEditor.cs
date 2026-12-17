@@ -53,9 +53,11 @@ namespace NowOverlayer
             {
                 Main.LogError("Close UMM window failed", e);
             }
+            ClientMenu.Dismiss(); // our settings window must not end up on the still
             EditorScene.Enter(); // freeze the level, stop game input
-            // grab the game screen first (mod window closed, overlay hidden, other mods still on) as the still that
-            // covers the live game; the other mods' HUDs are hidden once it is up
+            // the other mods' HUDs go first, then the game screen is grabbed as the still that covers the live game:
+            // only the game and this overlay are on the board
+            EditorScene.HideMods();
             _opening = true;
             Overlay.Instance.StartCoroutine(Overlay.Instance.GrabScreen(tex =>
             {
@@ -126,13 +128,12 @@ namespace NowOverlayer
             Active = false;
             Overlay.Instance.SetFit(null, null);
             _boardSet = null;
-            EditorScene.ShowMods(); // same still as on open: with the other mods on it
+            // the other mods stay hidden: same clean still as on open
             Overlay.Instance.StartCoroutine(Overlay.Instance.GrabScreen(tex =>
             {
                 _opening = false;
                 SetShot(tex);
                 Active = true;
-                Overlay.Instance.StartCoroutine(EditorScene.HideModsLater());
             }));
         }
 
@@ -282,7 +283,6 @@ namespace NowOverlayer
         private readonly Dictionary<ElementView, Vector2> _startPos = new Dictionary<ElementView, Vector2>();
         private readonly Dictionary<ElementView, float> _startScale = new Dictionary<ElementView, float>();
         private readonly Dictionary<ElementView, Vector2> _startPivot = new Dictionary<ElementView, Vector2>();
-        private Vector2 _groupAnchor;
 
         private static readonly Vector3[] Corners = new Vector3[4]; // reused: this runs for every item on every GUI event
 

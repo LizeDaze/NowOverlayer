@@ -16,6 +16,8 @@ namespace NowOverlayer
         private float _hiddenSince = -1f;
         private RenderTexture _hold;     // last picture, shown while the camera reopens
         private float _openedAt, _lastFrame;
+        private Texture2D _replay;       // the recorded picture during a replay (Replay.CamFor)
+        private bool _replaying;
 
         public WebcamView(ElementConfig cfg, Transform parent)
         {
@@ -82,11 +84,26 @@ namespace NowOverlayer
                 if (_hiddenSince < 0f) _hiddenSince = Time.unscaledTime;
                 else if (Time.unscaledTime - _hiddenSince > 5f) StopCamera();
             }
+            Replay.CamPlayer play = Replay.CamFor(Cfg.Id);
+            if (play != null)
+            {
+                ShowReplay(play);
+                if (_cam != null && _cam.didUpdateThisFrame) _lastFrame = Time.unscaledTime;
+                return;
+            }
+            if (_replaying)
+            {
+                _replaying = false; // the replay ended: live again
+                _image.texture = _cam;
+                UpdateUv();
+            }
             if (_cam != null && _cam.didUpdateThisFrame)
             {
                 _lastFrame = Time.unscaledTime;
                 if (_image.texture != _cam) _image.texture = _cam; // reopened: live again
                 UpdateUv();
+                object due = Replay.CamDue(Cfg.Id);
+                if (due != null) Record(due);
             }
             // a camera that stops sending frames (it happens around level loads) is reopened
             else if (want && _cam != null && Time.unscaledTime - _lastFrame > 2.5f && Time.unscaledTime - _openedAt > 4f)
@@ -149,7 +166,7 @@ namespace NowOverlayer
             {
                 if (d.name == _device) name = d.name;
             }
-            _cam = new WebCamTexture(name, 1280, 720, 30);
+            _cam = new WebCamTexture(name, 1280, 720, Main.Settings.Replay60 ? 60 : 30);
             _cam.Play();
             _openedAt = _lastFrame = Time.unscaledTime;
             return true;
@@ -164,6 +181,47 @@ namespace NowOverlayer
             _image.texture = null;
         }
 
+        // ---- replays ----
+
+        // The part of the camera picture that is on screen (uvRect: crop, zoom, mirror, flip), copied on the GPU at the
+        // size it is drawn at (never larger than the camera gives), then read back without stalling the frame.
+        private void Record(object token)
+        {
+            if (_cam.width <= 16) return;
+            Rect uv = _image.uvRect;
+            RectTransform rt = _image.rectTransform;
+            float srcW = Mathf.Abs(uv.width) * _cam.width, srcH = Mathf.Abs(uv.height) * _cam.height;
+            float drawnW = rt.rect.width * Mathf.Abs(rt.lossyScale.x), drawnH = rt.rect.height * Mathf.Abs(rt.lossyScale.y);
+            if (srcW < 8f || srcH < 8f || drawnW < 8f || drawnH < 8f) return;
+            float k = Mathf.Min(1f, Mathf.Max(drawnW / srcW, drawnH / srcH));
+            int w = Mathf.Max(16, Mathf.RoundToInt(srcW * k / 2f) * 2), h = Mathf.Max(16, Mathf.RoundToInt(srcH * k / 2f) * 2);
+            RenderTexture tmp = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32);
+            Graphics.Blit(_cam, tmp, new Vector2(uv.width, uv.height), new Vector2(uv.x, uv.y));
+            double time = Replay.SongNow;
+            string id = Cfg.Id;
+            UnityEngine.Rendering.AsyncGPUReadback.Request(tmp, 0, TextureFormat.RGBA32, req =>
+            {
+                RenderTexture.ReleaseTemporary(tmp);
+                if (req.hasError) return;
+                Replay.OnCamFrame(token, id, time, w, h, req.GetData<byte>().ToArray());
+            });
+        }
+
+        private void ShowReplay(Replay.CamPlayer play)
+        {
+            byte[] jpg = play.At(Replay.SongNow);
+            if (jpg != null)
+            {
+                if (!_replay) _replay = new Texture2D(2, 2, TextureFormat.RGB24, false) { hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Clamp };
+                if (Replay.LoadImage(_replay, jpg)) _image.texture = _replay;
+            }
+            if (!_replaying)
+            {
+                _replaying = true;
+                UpdateUv();
+            }
+        }
+
         // Rotate the picture, crop it to fill the box (like "cover"), then apply zoom and mirror / flip.
         private void UpdateUv()
         {
@@ -174,6 +232,13 @@ namespace NowOverlayer
             RectTransform rt = _image.rectTransform;
             rt.sizeDelta = side ? new Vector2(box.height, box.width) : new Vector2(box.width, box.height);
             rt.localRotation = Quaternion.Euler(0f, 0f, -rot);
+            if (_replaying)
+            {
+                // the recorded picture is already cropped, zoomed and mirrored: it only fills the box
+                _image.uvRect = new Rect(0f, 0f, 1f, 1f);
+                _image.color = Color.white;
+                return;
+            }
             if (_cam == null || _cam.width <= 16) return;
             bool vflip = _cam.videoVerticallyMirrored != Cfg.FlipV;
             Crop(rot, Cfg.Mirror, vflip, out float cl, out float cr, out float ct, out float cb);
@@ -252,6 +317,7 @@ namespace NowOverlayer
         {
             StopCamera();
             ReleaseHold();
+            if (_replay) Object.Destroy(_replay);
         }
     }
 }
