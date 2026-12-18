@@ -26,7 +26,7 @@ namespace NowOverlayer
         public float FailCardDelay;           // seconds after a death before the card flies in
 
         public bool BoostPriority = true;     // game process at AboveNormal priority (Performance.cs)
-        public bool HideUmmOnStart = true;    // UMM's window stays shut at launch (QuickMenu.QuietUmm)
+        public bool HideUmmOnStart;           // no longer used (UMM opens at launch as UMM itself decides)
         public float ClientScale = 1f;        // size of the quick menu (QuickMenu.cs)
         public Hotkey HkQuick = new Hotkey(KeyCode.N, true, false, true); // quick menu (QuickMenu.cs)
         public Hotkey HkMenu = new Hotkey(KeyCode.M, true, true); // client menu (ClientMenu.cs)
@@ -88,7 +88,7 @@ namespace NowOverlayer
         public bool DiscordReplaceGame = true; // stop the game's own Discord presence while ours is on
 
         public int LayoutVersion;
-        private const int CurrentLayout = 7;
+        private const int CurrentLayout = 8;
 
         private static int _tab;
 
@@ -109,6 +109,7 @@ namespace NowOverlayer
             }
             // 1.46: the settings window opens with Ctrl+Alt+N (the mod's name says so), whatever the key was before
             if (s.LayoutVersion < 7) s.HkQuick = new Hotkey(KeyCode.N, true, false, true);
+            if (s.LayoutVersion < 8) QuickMenu.RestoreUmmOnStart(); // older versions switched UMM's own "show on start" off
             s.LayoutVersion = CurrentLayout;
             return s;
         }
@@ -338,11 +339,9 @@ namespace NowOverlayer
 
             Ui.Section(Loc.T("설정 창"));
             GUILayout.Label(HkQuick.Label() + Loc.T(" 로 열어요 (단축키 탭에서 바꿀 수 있어요)"), Ui.Sub);
-            bool umm = Ui.Switch(Loc.T("게임 켤 때 UMM 창 안 띄우기"), HideUmmOnStart, Loc.T("Ctrl+F10이나 메뉴의 [모드 창]으로는 그대로 열려요"));
             float menuSize = Ui.Slider(Loc.T("메뉴 크기"), ClientScale, 0.7f, 1.4f);
-            if (umm != HideUmmOnStart || Mathf.Abs(menuSize - ClientScale) > 0.004f)
+            if (Mathf.Abs(menuSize - ClientScale) > 0.004f)
             {
-                HideUmmOnStart = umm;
                 ClientScale = Mathf.Round(menuSize * 100f) / 100f;
                 Save(Main.Mod);
             }

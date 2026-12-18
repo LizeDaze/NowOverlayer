@@ -505,11 +505,24 @@ namespace NowOverlayer
             _camFile = null;
         }
 
+        // the last recorded moment of the webcams and the microphone (song time)
+        private static double AvEnd()
+        {
+            double end = -1.0;
+            if (_cams != null)
+            {
+                foreach (CamPlayer p in _cams.Values) end = Math.Max(end, p.End);
+            }
+            if (_micAnchors != null && _micAnchors.Count > 0) end = Math.Max(end, _micAnchors[_micAnchors.Count - 1].Song);
+            return end;
+        }
+
         // Every frame (Overlay.Update), whether the level runs or not.
         public static void Tick()
         {
             try
             {
+                TailTick();
                 MicTick();
                 PlayMic();
             }
@@ -591,6 +604,8 @@ namespace NowOverlayer
             {
                 _frames = frames;
             }
+
+            public double End => _frames.Count > 0 ? _frames[_frames.Count - 1].Time : -1.0;
 
             // The picture at song time t, or null when it is the same one as last time.
             public byte[] At(double t)

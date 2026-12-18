@@ -58,6 +58,7 @@ namespace NowOverlayer
         private class Take
         {
             public Info Meta;
+            public bool Tail; // cleared: only the webcam / web pages / microphone go on, until Esc
             public readonly List<Hit> Hits = new List<Hit>();
             public readonly List<WebFrame> Frames = new List<WebFrame>();
             public readonly List<KeyEvent> Keys = new List<KeyEvent>();
@@ -102,8 +103,10 @@ namespace NowOverlayer
 
         public static void OnAttemptStart(int floor, string hashKey, string title, string artist)
         {
-            Drop(_rec);
-            _rec = null;
+            FinishTail(); // restarted after a clear: what was recorded after it is kept
+            KeepUnfinished(); // restarted mid-run: kept as an unfinished replay
+            if (Playing && _tailSong >= 0) StopPlaying(null);
+            EndTail();
             if (_armedInfo != null)
             {
                 string why = Mismatch(_armedInfo, floor, hashKey);
@@ -134,12 +137,19 @@ namespace NowOverlayer
         {
             if (Playing)
             {
+                // the recording went on after its clear (webcam, web pages, microphone): play that part too
+                if (cleared && _avEnd > SongTime() + 0.2)
+                {
+                    if (_tailSong < 0) BeginTail();
+                    Status = Loc.T("재생 중 · 클리어 뒤 장면 (Esc = 멈춤)");
+                    return;
+                }
                 StopPlaying(cleared ? Loc.T("재생 끝 · 클리어") : Loc.T("재생 끝"));
                 return;
             }
             Take rec = _rec;
+            if (rec == null || rec.Tail) return;
             _rec = null;
-            if (rec == null) return;
             if (rec.Hits.Count < 5)
             {
                 Drop(rec);
@@ -148,14 +158,99 @@ namespace NowOverlayer
             rec.Meta.Cleared = cleared;
             rec.Meta.Progress = progress;
             rec.Meta.XAcc = xacc;
+            Settings st = Main.Settings;
+            if (cleared && (st.ReplayCam || st.ReplayWeb || st.ReplayMic))
+            {
+                // keep the webcam, the chat (web pages) and the microphone going until the player presses Esc
+                rec.Tail = true;
+                _rec = rec;
+                BeginTail();
+                return;
+            }
+            SaveLater(rec);
+        }
+
+        // A run that ended without a death or a clear (restart, Esc, leaving): saved like a death, at the last tile hit.
+        private static void KeepUnfinished()
+        {
+            Take rec = _rec;
+            _rec = null;
+            if (rec == null) return;
+            if (rec.Tail || rec.Hits.Count < 5)
+            {
+                Drop(rec);
+                return;
+            }
+            try
+            {
+                int count = ADOBase.lm ? ADOBase.lm.listFloors.Count : 0;
+                rec.Meta.Progress = count > 1 ? Mathf.Clamp01((rec.Hits[rec.Hits.Count - 1].Floor + 1) / (float)(count - 1)) : 0f;
+            }
+            catch (Exception)
+            {
+                rec.Meta.Progress = 0f;
+            }
+            rec.Meta.Cleared = false;
+            SaveLater(rec);
+        }
+
+        private static void SaveLater(Take rec) =>
             new Thread(() => Save(rec)) { IsBackground = true, Name = "NowOverlayer.ReplaySave" }.Start();
+
+        // ---- after a clear: a clock of our own (the song may stop), until Esc / restart / leaving ----
+
+        private const double TailMax = 300.0; // 5 minutes after the clear at most
+        private static double _tailSong = -1.0, _tailReal;
+        private static double _avEnd = -1.0; // playback: the last recorded webcam / web / microphone moment
+        private static bool _escWas;
+
+        [DllImport("user32.dll")] private static extern short GetAsyncKeyState(int vk);
+
+        private static void BeginTail()
+        {
+            _tailSong = scrConductor.instance ? scrConductor.instance.songposition_minusi : 0.0;
+            _tailReal = Time.realtimeSinceStartupAsDouble;
+            _escWas = true; // a key already down does not count
+        }
+
+        private static void EndTail() => _tailSong = -1.0;
+
+        private static void FinishTail()
+        {
+            Take rec = _rec;
+            if (rec == null || !rec.Tail) return;
+            _rec = null;
+            EndTail();
+            SaveLater(rec);
+            Overlay.Instance?.ShowToast(Loc.T("손캠 · 채팅창 녹화 끝 · 리플레이 저장"));
+        }
+
+        // Every frame: Esc ends the part after the clear (recording or playing it).
+        private static void TailTick()
+        {
+            if (_tailSong < 0) return;
+            bool esc = Application.isFocused && (GetAsyncKeyState(27) & 0x8000) != 0;
+            bool pressed = esc && !_escWas;
+            _escWas = esc;
+            double since = Time.realtimeSinceStartupAsDouble - _tailReal;
+            if (Playing)
+            {
+                if (pressed || SongTime() > _avEnd + 0.3 || since > TailMax + 1.0) StopPlaying(Loc.T("재생 끝 · 클리어"));
+                return;
+            }
+            if (_rec != null && _rec.Tail)
+            {
+                if (pressed || since > TailMax) FinishTail();
+                return;
+            }
+            EndTail();
         }
 
         // Left the level or restarted mid-attempt: an unfinished recording is dropped, playback stops.
         public static void OnLeave()
         {
-            Drop(_rec);
-            _rec = null;
+            FinishTail();
+            KeepUnfinished(); // left (Esc) or restarted mid-run
             if (Playing) StopPlaying(Loc.T("재생 멈춤"));
         }
 
@@ -200,7 +295,7 @@ namespace NowOverlayer
         {
             if (Playing) return _forcing;
             Take rec = _rec;
-            if (rec == null) return true;
+            if (rec == null || rec.Tail) return true;
             try
             {
                 scrController ctrl = scrController.instance;
@@ -241,7 +336,11 @@ namespace NowOverlayer
             return (p.angle - p.targetExitAngle) * (player.planetarySystem.isCW ? 1.0 : -1.0);
         }
 
-        private static double SongTime() => scrConductor.instance ? scrConductor.instance.songposition_minusi : 0.0;
+        private static double SongTime()
+        {
+            if (_tailSong >= 0) return _tailSong + (Time.realtimeSinceStartupAsDouble - _tailReal);
+            return scrConductor.instance ? scrConductor.instance.songposition_minusi : 0.0;
+        }
 
         // ---- keys ----
 
@@ -305,7 +404,7 @@ namespace NowOverlayer
         public static void Drive(scrController ctrl)
         {
             Take rec = _rec;
-            if (rec != null) RecordKeys(rec);
+            if (rec != null && !rec.Tail) RecordKeys(rec);
             if (!Playing || !ctrl) return;
             PlayKeys();
             if (_hits == null) return;
@@ -380,6 +479,8 @@ namespace NowOverlayer
             _hits = null;
             _keys = null;
             _web = null;
+            EndTail();
+            _avEnd = -1.0;
             StopAv();
             Status = why ?? "";
             if (!string.IsNullOrEmpty(why)) Overlay.Instance?.ShowToast(why);
@@ -413,6 +514,8 @@ namespace NowOverlayer
                 _web = new Dictionary<string, WebPlayer>();
                 foreach (KeyValuePair<string, List<WebFrame>> kv in byId) _web[kv.Key] = new WebPlayer(kv.Value);
                 SetUpAv();
+                _avEnd = AvEnd();
+                foreach (WebFrame f in frames) _avEnd = Math.Max(_avEnd, f.Time);
                 _armedInfo = meta;
                 Playing = false;
                 Status = Loc.T("재생 준비 · ") + meta.Title + Loc.T(" 을(를) 타일 ") + meta.StartFloor + Loc.T("부터 시작하면 재생돼요");
@@ -501,8 +604,9 @@ namespace NowOverlayer
             {
                 for (int i = 0; i < 600 && Volatile.Read(ref rec.Pending) > 0; i++) Thread.Sleep(25);
                 Directory.CreateDirectory(Folder);
-                string name = rec.Meta.Date.ToString("yyyyMMdd_HHmmss") + "_" + Safe(rec.Meta.Title) + ".nrp";
-                string path = System.IO.Path.Combine(Folder, name);
+                string stem = rec.Meta.Date.ToString("yyyyMMdd_HHmmss") + "_" + Safe(rec.Meta.Title);
+                string path = System.IO.Path.Combine(Folder, stem + ".nrp");
+                for (int n = 2; File.Exists(path); n++) path = System.IO.Path.Combine(Folder, stem + "_" + n + ".nrp"); // never over another
                 List<WebFrame> frames;
                 lock (rec.Frames) frames = new List<WebFrame>(rec.Frames);
                 using (var fs = new FileStream(path, FileMode.Create, FileAccess.Write))
@@ -565,7 +669,9 @@ namespace NowOverlayer
                     }
                     WriteAv(w, rec, cams);
                 }
+                Main.Log("Replay saved: " + System.IO.Path.GetFileName(path) + " (" + rec.Hits.Count + " hits" + (rec.Meta.Cleared ? ", cleared" : "") + ")");
                 Prune();
+                _listAt = -100f; // the list shows it at once
             }
             catch (Exception e)
             {
@@ -591,21 +697,37 @@ namespace NowOverlayer
                     // still in use
                 }
             }
-            var files = new List<FileInfo>();
+            // clears and the rest are counted apart: a pile of deaths never pushes a clear out
+            var clears = new List<FileInfo>();
+            var others = new List<FileInfo>();
             foreach (string f in Directory.GetFiles(Folder, "*.nrp"))
             {
-                if (!File.Exists(f + ".pin")) files.Add(new FileInfo(f));
-            }
-            files.Sort((a, b) => b.Name.CompareTo(a.Name)); // names start with the date
-            for (int i = Mathf.Max(1, Main.Settings.ReplayKeep); i < files.Count; i++)
-            {
+                if (File.Exists(f + ".pin")) continue;
+                bool cleared = false;
                 try
                 {
-                    files[i].Delete();
+                    cleared = Read(f, false, out _, out _, out _)?.Cleared ?? false;
                 }
                 catch (Exception)
                 {
-                    // in use: next time
+                    // unreadable: counted with the rest
+                }
+                (cleared ? clears : others).Add(new FileInfo(f));
+            }
+            int keep = Mathf.Max(1, Main.Settings.ReplayKeep);
+            foreach (List<FileInfo> files in new[] { clears, others })
+            {
+                files.Sort((a, b) => b.Name.CompareTo(a.Name)); // names start with the date
+                for (int i = keep; i < files.Count; i++)
+                {
+                    try
+                    {
+                        files[i].Delete();
+                    }
+                    catch (Exception)
+                    {
+                        // in use: next time
+                    }
                 }
             }
         }

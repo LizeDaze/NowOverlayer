@@ -212,8 +212,8 @@ namespace NowOverlayer
 
         protected override void Update()
         {
-            QuietUmm();
             base.Update();
+            OpenUmmOnce();
             if (IsOpen && !Closing && Input.GetKeyDown(KeyCode.Escape)) CloseScreen();
         }
 
@@ -240,30 +240,42 @@ namespace NowOverlayer
 
         // ---- UMM window at launch ----
 
-        private static bool _ummDone;
-
-        // Once per launch: UMM's own "show on start" is switched off (so it stays shut from the next launch on) and the
-        // window it opened this time is closed. Ctrl+F10 still opens it.
-        private static void QuietUmm()
+        // Versions before 1.46.3 turned UMM's "show on start" off and closed its window at launch. Once: turned back
+        // on (from the next launch UMM opens as usual) and the window is opened now.
+        public static void RestoreUmmOnStart()
         {
-            if (_ummDone || !Main.Settings.HideUmmOnStart || Time.realtimeSinceStartup > 30f) return;
-            var ui = UnityModManagerNet.UnityModManager.UI.Instance;
-            if (ui == null) return;
-            _ummDone = true;
             try
             {
                 var prop = typeof(UnityModManagerNet.UnityModManager).GetProperty("Params",
                     System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
-                if (prop?.GetValue(null, null) is UnityModManagerNet.UnityModManager.Param p && p.ShowOnStart != 0)
+                if (prop?.GetValue(null, null) is UnityModManagerNet.UnityModManager.Param p && p.ShowOnStart == 0)
                 {
-                    p.ShowOnStart = 0;
+                    p.ShowOnStart = 1;
                     p.Save();
+                    _openUmm = true;
                 }
-                if (ui.Opened) ui.ToggleWindow(false);
             }
             catch (Exception e)
             {
-                Main.LogError("Closing the UMM window failed", e);
+                Main.LogError("Restoring the UMM window failed", e);
+            }
+        }
+
+        private static bool _openUmm;
+
+        private static void OpenUmmOnce()
+        {
+            if (!_openUmm) return;
+            var ui = UnityModManagerNet.UnityModManager.UI.Instance;
+            if (ui == null) return;
+            _openUmm = false;
+            try
+            {
+                if (!ui.Opened) ui.ToggleWindow(true);
+            }
+            catch (Exception e)
+            {
+                Main.LogError("Opening the UMM window failed", e);
             }
         }
     }
