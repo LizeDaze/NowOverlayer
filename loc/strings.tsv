@@ -354,11 +354,10 @@ Ctrl+F10이나 메뉴의 [모드 창]으로는 그대로 열려요	Ctrl+F10 or t
 성능	Performance	パフォーマンス
 게임 우선순위 높이기	Raise game priority	ゲームの優先度を上げる
 다른 프로그램보다 게임에 CPU를 먼저 줘서 프레임이 덜 흔들려요 (보통보다 한 단계 위)	Gives the game CPU before other programs so frames stutter less (one step above normal)	他のプログラムより先にゲームへ CPU を回し、フレームが揺れにくくなります (通常より一段階上)
-오버레이는 화면 주사율 이상으로 다시 그리지 않고, 안 보이는 채팅창은 1분 뒤 꺼지고, 플레이 중엔 업데이트 확인을 쉬어요.	The overlay never redraws faster than the screen refresh rate, hidden chat windows shut down after a minute, and update checks pause while playing.	オーバーレイは画面のリフレッシュレート以上に再描画せず、見えないチャット欄は1分後に終了し、プレイ中は更新確認を休みます。
+오버레이는 화면 주사율 이상으로 다시 그리지 않고, 안 보이는 채팅창은 1분 뒤 꺼져요.	The overlay never redraws faster than the screen refresh rate, hidden chat windows shut down after a minute.	オーバーレイは画面のリフレッシュレート以上に再描画せず、見えないチャット欄は1分後に終了し。
 업데이트	Updates	アップデート
 처음 안내 다시 보기	Show the intro guide again	はじめの案内をもう一度見る
 자동 업데이트	Auto update	自動アップデート
-게임 중에도 5분마다 새 버전을 찾아서 바로 받아 두고, 오른쪽 아래 알림의 [재시작]으로 적용해요	Looks for a new version every 5 minutes, even in game, downloads it, and applies it with [Restart] on the notice at the bottom right	ゲーム中も5分ごとに新しいバージョンを探してすぐ受け取り、右下の通知の[再起動]で適用します
 지금 확인	Check now	今すぐ確認
 등장 방식	Entrance style	登場方法
 플레이를 시작할 때 오버레이가 나타나는 모습이에요. 항목별로 다르게 하려면 화면 편집 → 속성에서 바꿔요.	How the overlay appears when you start playing. To set it per item, change it in Edit screen → Properties.	プレイ開始時にオーバーレイが現れる演出です。項目ごとに変えるには画面編集 → プロパティで変更します。
@@ -554,8 +553,6 @@ OBS에 연결하면 장면 목록이 나와요. 직접 적어도 돼요.	Connect
 숫자에만 테마 색을 입혀요 · 예: Progress | <b>42.1%</b>	Theme color on numbers only · e.g. Progress | <b>42.1%</b>	数字だけにテーマカラー · 例: Progress | <b>42.1%</b>
 글자에만 테마 색을 입혀요 · 예: <b>Progress |</b> 42.1%	Theme color on labels only · e.g. <b>Progress |</b> 42.1%	文字だけにテーマカラー · 例: <b>Progress |</b> 42.1%
 글자와 숫자 모두, 진행 바도 테마 색이에요	Both labels and numbers, and the progress bar, in the theme color	文字も数字も、進行バーもテーマカラーです
-업데이트 준비 완료	Update ready	アップデート準備完了
-업데이트 발견	Update found	アップデート発見
  · 재시작하면 적용돼요	 · applies when you restart	 · 再起動すると適用されます
  받는 중…	 downloading…	 ダウンロード中…
 재시작	Restart	再起動
@@ -637,3 +634,18 @@ Edge WebView2 런타임을 확인해 주세요	Check the Edge WebView2 runtime	E
 레벨 에디터에서 짧은 일자 맵을 한 판 치면, 게임 타일 소리와 마이크 녹음을 위아래로 놓고 마우스로 끌어서 맞춰요.	Play a short straight level in the level editor, then drag the mic recording under the recorded tile sounds to line them up.	レベルエディターで短い一直線マップを1回プレイし、ゲームのタイル音とマイク録音を上下に並べてドラッグで合わせます。
 재생 중 · 클리어 뒤 장면 (Esc = 멈춤)	Playing · after the clear (Esc = stop)	再生中 · クリア後の場面 (Esc = 停止)
 손캠 · 채팅창 녹화 끝 · 리플레이 저장	Cam · chat recording done · replay saved	手元カメラ · チャット録画終了 · リプレイ保存
+입력 계기판	Hit error meter	入力ゲージ
+게임 판정선을 하나 더 · 게임에서 꺼도 따로 떠요	One more copy of the game's hit meter · shows even when the game's is off	ゲームの判定ゲージをもう一つ · ゲーム側でオフでも表示
+반원	Half circle	半円
+일자	Straight	直線
+눈금 남는 시간(초)	Tick time (s)	目盛りの表示時間(秒)
+게임 판정선과 같은 모양 · 크기는 위의 크기로 맞춰요	Same look as the game's meter · set its size with Size above	ゲームと同じ見た目 · 大きさは上のサイズで調整
+게임 중에도 2분마다 새 버전을 찾아서, 게임을 끄지 않고 바로 적용해요 (플레이 중이면 레벨에서 나갈 때)	Looks for a new version every 2 minutes and applies it without closing the game (while playing, when you leave the level)	2分ごとに新しいバージョンを探し、ゲームを終了せずにすぐ適用します(プレイ中はレベルを出たとき)
+새 업데이트가 있습니다	New update available	新しいアップデートがあります
+업데이트 완료	Update complete	アップデート完了
+ · 바로 적용됐어요	 · already applied	 · 適用されました
+ 적용하는 중…	 applying…	 を適用中…
+ · 레벨에서 나가면 바로 적용돼요	 · applies when you leave the level	 · レベルを出ると適用されます
+ 받아 둠 · 곧 적용돼요	 downloaded · applying soon	 ダウンロード済み · まもなく適用されます
+레벨 제목 색 따라가기	Follow the level's title color	レベルのタイトル色に合わせる
+맵에 정해진 제목 색으로 보여요 · 아래에서 색을 고르면 꺼져요	Shown in the color the level sets · turns off when you pick a color below	レベルで決められた色で表示 · 下で色を選ぶとオフになります

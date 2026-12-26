@@ -299,7 +299,7 @@ namespace NowOverlayer
             }
         }
 
-        private static void StopMic()
+        public static void StopMic()
         {
             if (!_micClip) return;
             try

@@ -247,6 +247,20 @@ namespace NowOverlayer
                     GUI.Label(new Rect(stage.x, stage.yMax - 22f, stage.width, 20f), "PNG · JPG · GIF", Ui.ThumbLabel);
                     break;
                 }
+                case ElementType.HitMeter:
+                {
+                    var bar = new Rect(stage.x + 30f, stage.center.y + 6f, stage.width - 60f, 8f);
+                    Ui.DrawRect(bar, Ui.Hex("3A3A44"));
+                    Ui.DrawRect(new Rect(bar.x, bar.y, bar.width * 0.2f, bar.height), Ui.Hex("FF6E4E"));
+                    Ui.DrawRect(new Rect(bar.x + bar.width * 0.2f, bar.y, bar.width * 0.2f, bar.height), Ui.Hex("A0FF4E"));
+                    Ui.DrawRect(new Rect(bar.x + bar.width * 0.4f, bar.y, bar.width * 0.2f, bar.height), Ui.Hex("60FF4E"));
+                    Ui.DrawRect(new Rect(bar.x + bar.width * 0.6f, bar.y, bar.width * 0.2f, bar.height), Ui.Hex("A0FF4E"));
+                    Ui.DrawRect(new Rect(bar.xMax - bar.width * 0.2f, bar.y, bar.width * 0.2f, bar.height), Ui.Hex("FF6E4E"));
+                    float[] ticks = { 0.44f, 0.5f, 0.53f, 0.61f, 0.38f };
+                    foreach (float k in ticks) Ui.DrawRect(new Rect(bar.x + bar.width * k - 1f, bar.y - 12f, 2f, 10f), Color.white);
+                    Ui.DrawRect(new Rect(bar.x + bar.width * 0.49f - 4f, bar.yMax + 4f, 8f, 6f), Color.white);
+                    break;
+                }
                 case ElementType.Web:
                 {
                     var frame = new Rect(stage.x + 30f, stage.y + 12f, stage.width - 60f, stage.height - 24f);
@@ -1144,7 +1158,7 @@ namespace NowOverlayer
             }
             GUILayout.EndVertical();
 
-            if (c.Type != ElementType.ProgressBar && c.Type != ElementType.Web)
+            if (c.Type != ElementType.ProgressBar && c.Type != ElementType.Web && c.Type != ElementType.HitMeter)
             {
                 Ui.Section(c.Type == ElementType.Combo ? Loc.T("Combo 글자 색") : c.Type == ElementType.Image ? Loc.T("색 입히기") : c.Type == ElementType.Webcam ? Loc.T("테두리 색") : Loc.T("글자"));
                 if (ElementConfig.IsText(c.Type) || c.Type == ElementType.Combo) changed |= DrawItemFont(c);
@@ -1157,6 +1171,15 @@ namespace NowOverlayer
                         changed = true;
                     }
                 }
+                if (c.Type == ElementType.SongInfo)
+                {
+                    bool own = Ui.Switch(Loc.T("레벨 제목 색 따라가기"), c.LevelColor, Loc.T("맵에 정해진 제목 색으로 보여요 · 아래에서 색을 고르면 꺼져요"));
+                    if (own != c.LevelColor)
+                    {
+                        c.LevelColor = own;
+                        changed = true;
+                    }
+                }
                 Ui.FlowBegin();
                 foreach (string hex in Swatches)
                 {
@@ -1164,6 +1187,7 @@ namespace NowOverlayer
                     if (Ui.ColorSwatch(Ui.Hex(hex), string.Equals(hex, c.Color, StringComparison.OrdinalIgnoreCase)))
                     {
                         c.Color = hex;
+                        c.LevelColor = false;
                         changed = true;
                     }
                 }
@@ -1175,6 +1199,7 @@ namespace NowOverlayer
                 if (hexIn != c.Color && hexIn.Length == 6 && ColorUtility.TryParseHtmlString("#" + hexIn, out _))
                 {
                     c.Color = hexIn.ToUpperInvariant();
+                    c.LevelColor = false;
                     changed = true;
                 }
                 GUILayout.EndVertical();
@@ -1262,6 +1287,25 @@ namespace NowOverlayer
             {
                 Ui.Section(Loc.T("이미지"));
                 changed |= DrawImage(c, v);
+                GUILayout.EndVertical();
+            }
+
+            if (c.Type == ElementType.HitMeter)
+            {
+                Ui.Section(Loc.T("입력 계기판"));
+                int shape = c.MeterShape;
+                if (Ui.Segmented(ref shape, Loc.T("반원"), Loc.T("일자")))
+                {
+                    c.MeterShape = shape;
+                    changed = true;
+                }
+                float life = Ui.Slider(Loc.T("눈금 남는 시간(초)"), c.MeterLife, 0.5f, 10f);
+                if (Mathf.Abs(life - c.MeterLife) > 0.01f)
+                {
+                    c.MeterLife = Mathf.Round(life * 10f) / 10f;
+                    changed = true;
+                }
+                GUILayout.Label(Loc.T("게임 판정선과 같은 모양 · 크기는 위의 크기로 맞춰요"), Ui.Sub);
                 GUILayout.EndVertical();
             }
 

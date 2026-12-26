@@ -9,7 +9,7 @@ namespace NowOverlayer
 {
     // Auto update from the GitHub releases of LizeDaze/NowOverlayer.
     // UMM loads a cached copy of the dll (NowOverlayer.dll.<n>.cache), so the files in the mod folder can be
-    // replaced while the game runs; the new version is used from the next start. Only the mod's own files are
+    // replaced while the game runs; HotSwap then loads the new version in the running game. Only the mod's own files are
     // written (dll, Info.json, missing fonts): Settings.xml, records and images are never touched.
     public static class Updater
     {
@@ -131,13 +131,14 @@ namespace NowOverlayer
             }
             try
             {
+                HotSwap.Remember();
                 Directory.CreateDirectory(Settings.FontFolder);
                 foreach (FontFile f in fonts) Replace(Path.Combine(Settings.FontFolder, f.Name), f.Data);
                 Replace(Path.Combine(Main.Mod.Path, "NowOverlayer.dll"), dll);
                 Replace(Path.Combine(Main.Mod.Path, "Info.json"), info); // last: it tells UMM the version
                 _staged = tag;
                 Ready = tag;
-                Status = "v" + tag + Loc.T(" 받아 둠 · 게임을 다시 켜면 적용돼요");
+                Status = "v" + tag + (HotSwap.Can(tag) ? Loc.T(" 받아 둠 · 곧 적용돼요") : Loc.T(" 받아 둠 · 게임을 다시 켜면 적용돼요"));
                 Main.Log("Update v" + tag + " downloaded");
             }
             catch (Exception e)
@@ -177,7 +178,7 @@ namespace NowOverlayer
         }
 
         // write next to the file, then swap; a file Windows keeps open is moved aside (*.old, removed next start)
-        private static void Replace(string path, byte[] data)
+        internal static void Replace(string path, byte[] data)
         {
             string tmp = path + ".new";
             File.WriteAllBytes(tmp, data);

@@ -4,6 +4,7 @@ using UnityModManagerNet;
 
 namespace NowOverlayer
 {
+    [EnableReloading] // UMM may load a new dll while the game runs (HotSwap)
     public static class Main
     {
         public static UnityModManager.ModEntry Mod;
@@ -21,6 +22,7 @@ namespace NowOverlayer
             mod.Info.DisplayName = "ADOFAIOverlayer [ " + (Settings.HkQuick != null ? Settings.HkQuick.Label() : "Ctrl + Alt + N").ToUpperInvariant() + " ]";
             mod.OnGUI = m => Settings.DrawUmmNotice();
             mod.OnSaveGUI = m => Settings.Save(m);
+            mod.OnUnload = m => true; // OnToggle(false) already took everything down
             return true;
         }
 
@@ -44,6 +46,7 @@ namespace NowOverlayer
                 Obs.Disconnect();
                 Discord.Close();
                 Overlay.DestroyInstance();
+                Replay.StopMic();
                 PlayCount.Save();
             }
             return true;

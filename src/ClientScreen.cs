@@ -40,6 +40,13 @@ namespace NowOverlayer
         private Action _then;
         private bool _waitingShot;
 
+        // the canvas is its own object, so it does not go with the overlay by itself
+        protected virtual void OnDestroy()
+        {
+            if (Root) Destroy(Root.gameObject);
+            if (_shot) Destroy(_shot);
+        }
+
         public bool IsOpen => Root && Root.gameObject.activeSelf;
 
         protected bool Closing => CloseAt >= 0f;

@@ -109,7 +109,8 @@ namespace NowOverlayer
             ApplyFont(_text, Cfg.Font);
             _text.fontSize = Cfg.FontSize;
             // a theme writes every run's color into the text itself
-            _text.color = Theme.Mode != Theme.Off && !Theme.Skips(Cfg) ? Color.white : Snapshot.Hex(Cfg.Color);
+            _base = BaseHex;
+            _text.color = Theme.Mode != Theme.Off && !Theme.Skips(Cfg) ? Color.white : Snapshot.Hex(_base);
             _text.lineSpacing = Cfg.Type == ElementType.Bpm ? 30f : 0f;
             int h = Cfg.PivotX < 0.25f ? 0 : Cfg.PivotX > 0.75f ? 2 : 1;
             int v = Cfg.PivotY > 0.75f ? 0 : Cfg.PivotY < 0.25f ? 2 : 1;
@@ -135,13 +136,26 @@ namespace NowOverlayer
             string text = s.Text(Cfg);
             if (text == _lastRaw) return; // same words: skip recoloring (this runs on every hit)
             _lastRaw = text;
-            if (!Theme.Skips(Cfg)) text = Theme.Apply(text, Cfg.Color, Cfg.NumberColor);
+            if (!Theme.Skips(Cfg)) text = Theme.Apply(text, _base, Cfg.NumberColor);
             if (text == _last) return;
             _last = text;
             _text.text = text;
             // The rect only matters for the editor's boxes (text is aligned to the pivot either way),
             // so skip the layout pass while playing.
             if (OverlayEditor.Active || !_sized) FitSize();
+        }
+
+        private string _base = "FFFFFF";
+
+        // the song title takes the color the level gives its own caption, everything else the item's color
+        private string BaseHex => (Cfg.Type == ElementType.SongInfo && Cfg.LevelColor ? LevelText.CaptionHex() : null) ?? Cfg.Color;
+
+        // a level can change its text color while it plays (Set Default Text), so the title follows it every frame
+        public override void Tick(float dt)
+        {
+            if (Cfg.Type != ElementType.SongInfo || !Cfg.LevelColor || BaseHex == _base) return;
+            ApplyStyle();
+            Overlay.Instance?.MarkDirty();
         }
 
         private bool _sized;

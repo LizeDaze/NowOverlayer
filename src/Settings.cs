@@ -83,12 +83,12 @@ namespace NowOverlayer
         public Hotkey HkReplayIntro = new Hotkey();
         public bool PresetCtrl = true, PresetShift = true, PresetAlt;
         public bool OverlayHidden;
-        public bool AutoUpdate = true;        // fetch new releases from GitHub at startup (applied on the next start)
+        public bool AutoUpdate = true;        // fetch new releases from GitHub at startup (applied to the running game, HotSwap)
         public bool HideGameTitle = true;    // the game's own big level caption in custom levels
         public bool DiscordReplaceGame = true; // stop the game's own Discord presence while ours is on
 
         public int LayoutVersion;
-        private const int CurrentLayout = 8;
+        private const int CurrentLayout = 9;
 
         private static int _tab;
 
@@ -110,6 +110,10 @@ namespace NowOverlayer
             // 1.46: the settings window opens with Ctrl+Alt+N (the mod's name says so), whatever the key was before
             if (s.LayoutVersion < 7) s.HkQuick = new Hotkey(KeyCode.N, true, false, true);
             if (s.LayoutVersion < 8) QuickMenu.RestoreUmmOnStart(); // older versions switched UMM's own "show on start" off
+            // 1.48: song titles follow the level's color; one the user already colored keeps that color
+            if (s.LayoutVersion < 9)
+                foreach (ElementConfig c in s.Elements)
+                    if (c.Type == ElementType.SongInfo && !string.Equals(c.Color, "FFFFFF", System.StringComparison.OrdinalIgnoreCase)) c.LevelColor = false;
             s.LayoutVersion = CurrentLayout;
             return s;
         }
@@ -355,12 +359,12 @@ namespace NowOverlayer
                 Performance.Apply();
                 Save(Main.Mod);
             }
-            GUILayout.Label(Loc.T("오버레이는 화면 주사율 이상으로 다시 그리지 않고, 안 보이는 채팅창은 1분 뒤 꺼지고, 플레이 중엔 업데이트 확인을 쉬어요."), Ui.Sub);
+            GUILayout.Label(Loc.T("오버레이는 화면 주사율 이상으로 다시 그리지 않고, 안 보이는 채팅창은 1분 뒤 꺼져요."), Ui.Sub);
             GUILayout.EndVertical();
 
             Ui.Section(Loc.T("업데이트"));
             if (GuideDismissed && GUILayout.Button(Loc.T("처음 안내 다시 보기"), Ui.Ghost)) GuideDismissed = false;
-            bool auto = Ui.Switch(Loc.T("자동 업데이트"), AutoUpdate, Loc.T("게임 중에도 5분마다 새 버전을 찾아서 바로 받아 두고, 오른쪽 아래 알림의 [재시작]으로 적용해요"));
+            bool auto = Ui.Switch(Loc.T("자동 업데이트"), AutoUpdate, Loc.T("게임 중에도 2분마다 새 버전을 찾아서, 게임을 끄지 않고 바로 적용해요 (플레이 중이면 레벨에서 나갈 때)"));
             if (auto != AutoUpdate)
             {
                 AutoUpdate = auto;

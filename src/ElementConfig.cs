@@ -27,7 +27,8 @@ namespace NowOverlayer
         MapBest,
         FirstClear,
         Image,
-        Webcam
+        Webcam,
+        HitMeter
     }
 
     // One overlay item. Position is an anchoredPosition on the 1920x1080 reference canvas.
@@ -59,6 +60,9 @@ namespace NowOverlayer
         public bool FlipV;          // webcam: upside-down flip
         public int ComboLayout;     // combo: 0 title over number, 1 number over title, 2 one line "Combo | 257"
         public float ComboGap;      // combo: px added between the title and the number (negative = closer)
+        public int MeterShape;          // hit meter: 0 half circle, 1 straight line
+        public float MeterLife = 3f;    // hit meter: seconds a tick stays (game default 3)
+        public bool LevelColor = true;  // song title: the level's own colours (its text colour and <color> tags) over Color
         public string NumberColor = ""; // numbers in the item ("" = built-in colors / theme; combo: red gradient that deepens)
 
         public ElementConfig Clone()
@@ -99,6 +103,7 @@ namespace NowOverlayer
                 case ElementType.FirstClear: return Loc.T("첫 클리어");
                 case ElementType.Image: return Loc.T("이미지 · GIF");
                 case ElementType.Webcam: return Loc.T("웹캠");
+                case ElementType.HitMeter: return Loc.T("입력 계기판");
             }
             return t.ToString();
         }
@@ -121,11 +126,12 @@ namespace NowOverlayer
                 case ElementType.FirstClear: return Loc.T("이 맵을 처음 깬 날짜와 클리어 횟수");
                 case ElementType.Image: return Loc.T("PNG·JPG·GIF를 화면에 표시 (움직이는 GIF도 돼요)");
                 case ElementType.Webcam: return Loc.T("캠 화면을 띄워요 (모양·테두리·거울 모드·확대)");
+                case ElementType.HitMeter: return Loc.T("게임 판정선을 하나 더 · 게임에서 꺼도 따로 떠요");
             }
             return DisplayName(t);
         }
 
-        public static bool IsText(ElementType t) => t != ElementType.ProgressBar && t != ElementType.Combo && t != ElementType.Web && t != ElementType.Image && t != ElementType.Webcam;
+        public static bool IsText(ElementType t) => t != ElementType.ProgressBar && t != ElementType.Combo && t != ElementType.Web && t != ElementType.Image && t != ElementType.Webcam && t != ElementType.HitMeter;
 
         public static ElementConfig Create(ElementType type)
         {
@@ -153,6 +159,10 @@ namespace NowOverlayer
                     c.Url = "";
                     c.Shape = 0;   // plain rectangle, no border
                     c.Border = 0f;
+                    break;
+                case ElementType.HitMeter:
+                    c.AnchorY = 0f;
+                    c.Y = 200f;
                     break;
                 case ElementType.Image:
                     c.Width = 0f;

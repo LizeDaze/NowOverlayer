@@ -258,6 +258,23 @@ namespace NowOverlayer
         // Called when our Discord setting changes, so the game's presence comes back (or is cleared) right away.
         public static void RefreshGamePresence() => DiscordController.shouldUpdatePresence = true;
 
+        // feeds our 입력 계기판 copies with the numbers the game gives its own meter (also when that one is off)
+        [HarmonyPatch(typeof(scrController), "UpdateHitErrorMeter")]
+        private static class HitMeter
+        {
+            private static void Postfix(scrFloor __0, scrPlayer __1, scrPlanet __2)
+            {
+                try
+                {
+                    HitMeterView.Feed(__0, __1, __2);
+                }
+                catch (Exception e)
+                {
+                    Main.LogError("Hit meter feed failed", e);
+                }
+            }
+        }
+
         [HarmonyPatch(typeof(scrMarginTracker), "AddHit")]
         private static class Hit
         {
