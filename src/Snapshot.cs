@@ -16,7 +16,7 @@ namespace NowOverlayer
         public bool HasTiming;
         public float Timing, AvgTiming;
         public string Title = "", Artist = "";
-        public string TitleRich = "", ArtistRich = ""; // with the level's own <color> tags (SongInfo, LevelColor)
+        public string CaptionRich = ""; // with the level's own <color> tags (SongInfo, LevelColor)
         public float MapBestXAcc = -1f, MapBestAcc = -1f;
         public string FirstClear;
         public int Clears, MaxCombo;
@@ -73,9 +73,8 @@ namespace NowOverlayer
                     return DateTime.Now.ToString("HH:mm:ss");
                 case ElementType.SongInfo:
                 {
-                    bool rich = c.LevelColor && TitleRich.Length > 0;
-                    string t = rich ? TitleRich : Title, a = rich ? ArtistRich : Artist;
-                    return a.Length > 0 ? a + " - " + t : t;
+                    if (c.LevelColor && Title.Length > 0 && CaptionRich.Length > 0) return CaptionRich;
+                    return Artist.Length > 0 ? Artist + " - " + Title : Title;
                 }
                 case ElementType.TileInfo:
                     return "Tile | " + Tile + " / " + TotalTiles;

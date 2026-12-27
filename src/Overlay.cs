@@ -452,8 +452,7 @@ namespace NowOverlayer
                 var level = ADOBase.customLevel ? ADOBase.customLevel.levelData : null;
                 _title = level != null ? Strip(level.song) : "";
                 _artist = level != null ? Strip(level.artist) : "";
-                _titleRich = level != null ? LevelText.KeepColors(level.song) : "";
-                _artistRich = level != null ? LevelText.KeepColors(level.artist) : "";
+                _captionRich = level != null ? LevelText.Caption(level.artist, level.song, _artist.Length > 0) : "";
 
                 // official levels have no song title here: their replays are named by the level (2-X ...)
                 Replay.OnAttemptStart(floor, _hashKey, level == null && ADOBase.isOfficialLevel ? ADOBase.currentLevel : _title, _artist);
@@ -553,7 +552,7 @@ namespace NowOverlayer
         }
 
         private float _discordGather, _lastRender = -1f;
-        private string _hashKey, _title = "", _artist = "", _titleRich = "", _artistRich = "";
+        private string _hashKey, _title = "", _artist = "", _captionRich = "";
         private int _maxCombo;
         private float _playStart;
         private bool _fullRun;
@@ -766,8 +765,7 @@ namespace NowOverlayer
                 s.Clears = ms?.Clears ?? 0;
                 s.Title = _title;
                 s.Artist = _artist;
-                s.TitleRich = _titleRich;
-                s.ArtistRich = _artistRich;
+                s.CaptionRich = _captionRich;
                 return true;
             }
             catch (Exception e)

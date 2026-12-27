@@ -30,26 +30,35 @@ namespace NowOverlayer
         private static readonly Regex Tag = new Regex("<[^>]*>");
         private static readonly Regex ColorTag = new Regex("^<color\\s*=\\s*[\"']?\\s*(#?[0-9a-z]+)\\s*[\"']?\\s*>$", RegexOptions.IgnoreCase);
 
+        // "artist - song" with its colors. The two are joined first, like the game's caption: many levels open a tag in
+        // the artist and close it in the song.
+        public static string Caption(string artist, string song, bool hasArtist)
+        {
+            return KeepColors(hasArtist ? (artist ?? "").Trim() + " - " + song : artist + song);
+        }
+
         // Drops every tag but colors. Names become hex: the game's Text knows more of them than TextMeshPro does.
         public static string KeepColors(string s)
         {
             if (string.IsNullOrEmpty(s)) return "";
-            int open = 0;
+            var open = new Stack<bool>(); // per <color>: was it kept
             string r = Tag.Replace(s, m =>
             {
                 if (m.Value.Equals("</color>", StringComparison.OrdinalIgnoreCase))
                 {
-                    if (open == 0) return "";
-                    open--;
-                    return "</color>";
+                    return open.Count > 0 && open.Pop() ? "</color>" : "";
                 }
                 Match c = ColorTag.Match(m.Value);
                 string hex = c.Success ? ToHex(c.Groups[1].Value) : null;
-                if (hex == null) return "";
-                open++;
+                if (!c.Success) return "";
+                // see-through text (levels that draw their own title hide the caption with it) stays readable here
+                bool keep = hex != null && !(hex.Length == 8 && Convert.ToInt32(hex.Substring(6), 16) < 0x20);
+                open.Push(keep);
+                if (!keep) return "";
                 return "<color=#" + hex + ">";
             });
-            while (open-- > 0) r += "</color>";
+            foreach (bool kept in open)
+                if (kept) r += "</color>";
             return r;
         }
 
