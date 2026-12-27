@@ -664,6 +664,9 @@ namespace NowOverlayer
             _toast?.Tick();
             _result?.Tick();
 
+            // the level is gone although no hook said so (a game update can change how levels are left)
+            if (_shown && !ADOBase.lm) Hide();
+
             // the pause menu (Esc) sets scrController.paused; in the level editor it is also set while editing,
             // but the overlay is not shown there anyway (_shown is false until Play)
             bool paused = _shown && scrController.instance && scrController.instance.paused;

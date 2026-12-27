@@ -88,7 +88,15 @@ namespace NowOverlayer
             private static IEnumerable<MethodBase> TargetMethods() =>
                 All(typeof(scrUIController), "WipeToBlack")
                     .Concat(All(typeof(scnEditor), "ResetScene"))
-                    .Concat(All(typeof(scrController), "StartLoadingScene"));
+                    .Concat(All(typeof(scrController), "StartLoadingScene"))
+                    .Concat(Loader());
+
+            // since v3.4.0 leaving and restarting a level go straight to the scene loader (absent in older builds)
+            private static IEnumerable<MethodBase> Loader()
+            {
+                Type t = AccessTools.TypeByName("scrLoader");
+                return t == null ? Enumerable.Empty<MethodBase>() : All(t, "LoadSceneWithTransition").Concat(All(t, "LoadScene"));
+            }
 
             private static void Postfix() => Overlay.Instance?.Hide();
         }
