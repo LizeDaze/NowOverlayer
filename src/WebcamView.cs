@@ -85,6 +85,16 @@ namespace NowOverlayer
                 else if (Time.unscaledTime - _hiddenSince > 5f) StopCamera();
             }
             Replay.CamPlayer play = Replay.CamFor(Cfg.Id);
+            // in a video: only what the replay recorded, never what the camera sees now
+            bool hide = ReplayExport.Active && (play == null || !Main.Settings.ExportCam);
+            if (hide != _hidden)
+            {
+                _hidden = hide;
+                _mask.enabled = _image.enabled = !hide;
+                if (hide) _border.enabled = false;
+                else ApplyStyle();
+            }
+            if (hide) return;
             if (play != null)
             {
                 ShowReplay(play);
@@ -296,6 +306,8 @@ namespace NowOverlayer
                 b = x;
             }
         }
+
+        private bool _hidden;
 
         private static string[] _names;
         private static float _namesAt = -100f;

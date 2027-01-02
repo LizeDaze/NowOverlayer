@@ -26,7 +26,7 @@ namespace NowOverlayer
     public static partial class Replay
     {
         private const int Magic = 0x3150524E; // "NRP1"
-        private const int Version = 4; // 2: key events, 3: web change frames (ReplayWeb.cs), 4: webcam + microphone (ReplayAv.cs)
+        private const int Version = 5; // 2: key events, 3: web change frames (ReplayWeb.cs), 4: webcam + microphone (ReplayAv.cs), 5: no-fail mode + level path
 
         public class Hit
         {
@@ -51,8 +51,14 @@ namespace NowOverlayer
             public int StartFloor;
             public float Speed = 1f, Progress, XAcc;
             public bool Cleared, Pinned, HasCam, HasMic;
+            public bool NoFail;            // played in no-fail mode
+            public string LevelPath = "";  // the .adofai file, or "official:1-X"; "" in files from before version 5
+            public int FileVersion;
             public DateTime Date;
             public int Hits, Frames;
+
+            // the list's tabs: 0 perfect, 1 clear, 2 progress, 3 no-fail (pinned ones also show in their own tab)
+            public int Kind => NoFail ? 3 : !Cleared ? 2 : XAcc >= 0.99995f ? 0 : 1;
         }
 
         private class Take
@@ -116,10 +122,12 @@ namespace NowOverlayer
                     Playing = true;
                     _next = 0;
                     _nextKey = 0;
+                    _hitsDoneAt = -1.0;
                     Status = Loc.T("재생 중 · ") + _armedInfo.Title;
                     Overlay.Instance?.ShowToast(Loc.T("리플레이 재생 · ") + Label(_armedInfo));
                     return;
                 }
+                if (ReplayExport.Active) ReplayExport.Fail(why);
                 Overlay.Instance?.ShowToast(Loc.T("리플레이와 다른 판이에요 · ") + why);
             }
             if (!Main.Settings.ReplayRecord || RDC.auto) return;
@@ -128,7 +136,8 @@ namespace NowOverlayer
                 Meta = new Info
                 {
                     Title = title ?? "", Artist = artist ?? "", HashKey = hashKey ?? "", StartFloor = floor,
-                    Difficulty = GCS.difficulty.ToString(), Speed = CurrentSpeed(), Date = DateTime.Now
+                    Difficulty = GCS.difficulty.ToString(), Speed = CurrentSpeed(), Date = DateTime.Now,
+                    NoFail = scrController.instance && scrController.instance.noFail, LevelPath = CurrentLevelPath()
                 }
             };
         }
@@ -137,6 +146,13 @@ namespace NowOverlayer
         {
             if (Playing)
             {
+                if (ReplayExport.Active)
+                {
+                    // the video goes on for a moment (result screen), with the webcam still running
+                    if (_tailSong < 0) BeginTail();
+                    ReplayExport.EndIn(cleared ? 4.0 : 2.5);
+                    return;
+                }
                 // the recording went on after its clear (webcam, web pages, microphone): play that part too
                 if (cleared && _avEnd > SongTime() + 0.2)
                 {
@@ -206,10 +222,13 @@ namespace NowOverlayer
 
         [DllImport("user32.dll")] private static extern short GetAsyncKeyState(int vk);
 
+        // seconds that pass: the clock on the wall, or the video's own while one is being made
+        private static double Real => ReplayExport.Active ? ReplayExport.Clock : Time.realtimeSinceStartupAsDouble;
+
         private static void BeginTail()
         {
             _tailSong = scrConductor.instance ? scrConductor.instance.songposition_minusi : 0.0;
-            _tailReal = Time.realtimeSinceStartupAsDouble;
+            _tailReal = Real;
             _escWas = true; // a key already down does not count
         }
 
@@ -228,11 +247,11 @@ namespace NowOverlayer
         // Every frame: Esc ends the part after the clear (recording or playing it).
         private static void TailTick()
         {
-            if (_tailSong < 0) return;
+            if (_tailSong < 0 || ReplayExport.Active) return;
             bool esc = Application.isFocused && (GetAsyncKeyState(27) & 0x8000) != 0;
             bool pressed = esc && !_escWas;
             _escWas = esc;
-            double since = Time.realtimeSinceStartupAsDouble - _tailReal;
+            double since = Real - _tailReal;
             if (Playing)
             {
                 if (pressed || SongTime() > _avEnd + 0.3 || since > TailMax + 1.0) StopPlaying(Loc.T("재생 끝 · 클리어"));
@@ -256,12 +275,28 @@ namespace NowOverlayer
 
         private static float CurrentSpeed() => GCS.speedTrialMode || GCS.practiceMode ? GCS.currentSpeedTrial : 1f;
 
+        public static string CurrentLevelPath()
+        {
+            try
+            {
+                if (ADOBase.isOfficialLevel) return "official:" + ADOBase.currentLevel;
+                // in the level editor the level is the editor's own scnGame (scnGame.instance is not set there)
+                string p = scnEditor.instance && scnEditor.instance.customLevel ? scnEditor.instance.customLevel.levelPath : ADOBase.levelPath;
+                return p ?? "";
+            }
+            catch (Exception)
+            {
+                return "";
+            }
+        }
+
         private static string Mismatch(Info r, int floor, string hashKey)
         {
             if (!string.IsNullOrEmpty(r.HashKey) && r.HashKey != hashKey) return Loc.T("다른 레벨");
             if (r.StartFloor != floor) return Loc.T("시작 타일 ") + r.StartFloor + Loc.T("에서 시작해 주세요");
             if (r.Difficulty != GCS.difficulty.ToString()) return Loc.T("판정 ") + r.Difficulty + Loc.T("로 맞춰 주세요");
             if (Mathf.Abs(r.Speed - CurrentSpeed()) > 0.001f) return Loc.T("배속 ") + r.Speed + Loc.T("x로 맞춰 주세요");
+            if (r.FileVersion >= 5 && r.NoFail && scrController.instance && !scrController.instance.noFail) return Loc.T("무적모드를 켜고 시작해 주세요");
             return null;
         }
 
@@ -338,7 +373,7 @@ namespace NowOverlayer
 
         private static double SongTime()
         {
-            if (_tailSong >= 0) return _tailSong + (Time.realtimeSinceStartupAsDouble - _tailReal);
+            if (_tailSong >= 0) return _tailSong + (Real - _tailReal);
             return scrConductor.instance ? scrConductor.instance.songposition_minusi : 0.0;
         }
 
@@ -424,6 +459,13 @@ namespace NowOverlayer
                     Force(ctrl, player, h);
                     _next++;
                 }
+                // a run that was left before it ended has no death to stop at (in no-fail mode it would go on forever)
+                if (_armedInfo != null && !_armedInfo.Cleared && Playing)
+                {
+                    if (_hitsDoneAt < 0) _hitsDoneAt = Real;
+                    if (ReplayExport.Active) ReplayExport.EndIn(2.5);
+                    else if (Real - _hitsDoneAt > 3.0) StopPlaying(Loc.T("재생 끝"));
+                }
             }
             catch (Exception e)
             {
@@ -431,6 +473,11 @@ namespace NowOverlayer
                 StopPlaying(Loc.T("리플레이 재생 오류"));
             }
         }
+
+        private static double _hitsDoneAt = -1.0;
+
+        // how much of the replay has been played, 0..1
+        public static float Done => _hits == null || _hits.Count == 0 ? 0f : Mathf.Clamp01(_next / (float)_hits.Count);
 
         // Puts the recorded state back and lets the game take the hit; it then judges it exactly as recorded.
         private static void Force(scrController ctrl, scrPlayer player, Hit h)
@@ -516,6 +563,7 @@ namespace NowOverlayer
                 SetUpAv();
                 _avEnd = AvEnd();
                 foreach (WebFrame f in frames) _avEnd = Math.Max(_avEnd, f.Time);
+                if (frames.Count > 0) _webFile = new FileStream(info.Path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 1 << 16);
                 _armedInfo = meta;
                 Playing = false;
                 Status = Loc.T("재생 준비 · ") + meta.Title + Loc.T(" 을(를) 타일 ") + meta.StartFloor + Loc.T("부터 시작하면 재생돼요");
@@ -540,7 +588,7 @@ namespace NowOverlayer
         // Newest first; re-read at most every few seconds.
         public static List<Info> List(bool refresh = false)
         {
-            if (_list != null && !refresh && Time.unscaledTime - _listAt < 5f) return _list;
+            if (_list != null && !refresh && Math.Abs(Time.unscaledTime - _listAt) < 5f) return _list;
             _listAt = Time.unscaledTime;
             var list = new List<Info>();
             try
@@ -551,7 +599,7 @@ namespace NowOverlayer
                     {
                         try
                         {
-                            Info i = Read(f, false, out _, out _, out _);
+                            Info i = Header(f);
                             if (i != null) list.Add(i);
                         }
                         catch (Exception)
@@ -569,11 +617,30 @@ namespace NowOverlayer
             return _list = list;
         }
 
+        // headers already read: a file is only opened again when it changed
+        private static readonly Dictionary<string, KeyValuePair<long, Info>> Headers = new Dictionary<string, KeyValuePair<long, Info>>();
+
+        private static Info Header(string path)
+        {
+            var fi = new FileInfo(path);
+            long stamp = fi.Length * 31 + fi.LastWriteTimeUtc.Ticks;
+            Info i;
+            lock (Headers)
+            {
+                if (Headers.TryGetValue(path, out KeyValuePair<long, Info> kv) && kv.Key == stamp) i = kv.Value;
+                else Headers[path] = new KeyValuePair<long, Info>(stamp, i = Read(path, false, out _, out _, out _));
+            }
+            if (i != null) i.Pinned = File.Exists(path + ".pin");
+            return i;
+        }
+
         public static void Delete(Info r)
         {
             try
             {
+                if (_armedInfo != null && _armedInfo.Path == r.Path) StopPlaying(null); // its file is open while it plays
                 File.Delete(r.Path);
+                File.Delete(r.Path + ".pin");
             }
             catch (Exception e)
             {
@@ -632,6 +699,8 @@ namespace NowOverlayer
                     lock (rec.Cams) cams = new List<CamFrame>(rec.Cams);
                     w.Write(cams.Count > 0);
                     w.Write(rec.Mic != null && rec.Mic.Samples > 0);
+                    w.Write(m.NoFail);
+                    w.Write(m.LevelPath ?? "");
                     foreach (Hit h in rec.Hits)
                     {
                         w.Write(h.Floor);
@@ -697,6 +766,18 @@ namespace NowOverlayer
                     // still in use
                 }
             }
+            foreach (string p in Directory.GetFiles(Folder, "*.nrp.pin"))
+            {
+                if (File.Exists(p.Substring(0, p.Length - 4))) continue;
+                try
+                {
+                    File.Delete(p); // its replay is gone
+                }
+                catch (Exception)
+                {
+                    // next time
+                }
+            }
             // clears and the rest are counted apart: a pile of deaths never pushes a clear out
             var clears = new List<FileInfo>();
             var others = new List<FileInfo>();
@@ -706,7 +787,7 @@ namespace NowOverlayer
                 bool cleared = false;
                 try
                 {
-                    cleared = Read(f, false, out _, out _, out _)?.Cleared ?? false;
+                    cleared = Header(f)?.Cleared ?? false;
                 }
                 catch (Exception)
                 {
@@ -746,6 +827,7 @@ namespace NowOverlayer
                 var m = new Info
                 {
                     Path = path,
+                    FileVersion = version,
                     Title = r.ReadString(),
                     Artist = r.ReadString(),
                     HashKey = r.ReadString(),
@@ -766,7 +848,16 @@ namespace NowOverlayer
                     m.HasCam = r.ReadBoolean();
                     m.HasMic = r.ReadBoolean();
                 }
-                if (!full) return m;
+                if (version >= 5)
+                {
+                    m.NoFail = r.ReadBoolean();
+                    m.LevelPath = r.ReadString();
+                }
+                if (!full)
+                {
+                    if (version < 5) m.NoFail = ForgivenMiss(r, m.Hits);
+                    return m;
+                }
                 for (int i = 0; i < m.Hits; i++)
                 {
                     hits.Add(new Hit
@@ -802,13 +893,28 @@ namespace NowOverlayer
                         f.RW = f.W;
                         f.RH = f.H;
                     }
-                    f.Deflated = r.ReadBytes(r.ReadInt32());
+                    // the pictures stay in the file until they are shown: a long chat recording can be gigabytes
+                    f.Length = r.ReadInt32();
+                    f.Offset = fs.Position;
+                    fs.Seek(f.Length, SeekOrigin.Current);
                     frames.Add(f);
                 }
                 for (int i = 0; i < keyCount; i++) keys.Add(new KeyEvent { Time = r.ReadDouble(), Vk = r.ReadByte(), Down = r.ReadBoolean() });
                 if (version >= 4) ReadAv(r, fs, path);
                 return m;
             }
+        }
+
+        // Files from before version 5 do not say whether no-fail was on: a miss that was let through does.
+        private static bool ForgivenMiss(BinaryReader r, int hits)
+        {
+            const int size = 45, at = 40; // one hit, and its NoFail byte (see Save)
+            byte[] b = r.ReadBytes(hits * size);
+            for (int i = at; i < b.Length; i += size)
+            {
+                if (b[i] != 0) return true;
+            }
+            return false;
         }
 
         private static string Safe(string s)

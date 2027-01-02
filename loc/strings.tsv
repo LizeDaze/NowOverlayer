@@ -649,3 +649,49 @@ Edge WebView2 런타임을 확인해 주세요	Check the Edge WebView2 runtime	E
  받아 둠 · 곧 적용돼요	 downloaded · applying soon	 ダウンロード済み · まもなく適用されます
 레벨 제목 색 따라가기	Follow the level's title color	レベルのタイトル色に合わせる
 맵에 정해진 제목 색으로 보여요 · 아래에서 색을 고르면 꺼져요	Shown in the color the level sets · turns off when you pick a color below	レベルで決められた色で表示 · 下で色を選ぶとオフになります
+지난 녹음을 열지 못했어요 · 싱크 맵을 다시 한 판 해 주세요	Couldn't open the last recording · play the sync level once more	前回の録音を開けませんでした · 同期マップをもう一度プレイしてください
+무적모드를 켜고 시작해 주세요	start with no-fail mode on	ノーフェイルモードをオンにして始めてください
+영상 만들기를 취소했어요	Video canceled	動画の作成をキャンセルしました
+이미 영상을 만들고 있어요	A video is already being made	すでに動画を作成中です
+레벨 에디터에서 나온 다음 눌러 주세요	Leave the level editor first	先にレベルエディターを閉じてください
+메뉴나 레벨 화면에서 눌러 주세요	Press it in a menu or a level	メニューかレベルの画面で押してください
+레벨 파일 위치를 몰라요 · 그 레벨을 한 판 해서 리플레이를 새로 남기면 만들 수 있어요	The level file's location is unknown · play that level once to record a new replay, then it works	レベルファイルの場所がわかりません · そのレベルを一度プレイして新しいリプレイを残すと作成できます
+영상을 저장할 드라이브에 빈 공간이 2GB도 없어요	Less than 2 GB free on the drive for videos	動画の保存先ドライブの空きが2GB未満です
+영상 폴더를 만들지 못했어요	Couldn't create the video folder	動画フォルダーを作成できませんでした
+영상 준비 중…	Preparing the video…	動画を準備中…
+레벨을 열지 못했어요	Couldn't open the level	レベルを開けませんでした
+레벨이 시작되지 않아서 그만뒀어요	Stopped: the level didn't start	レベルが始まらなかったため中止しました
+영상 파일을 시작하지 못했어요 · 	Couldn't start the video file · 	動画ファイルを開始できませんでした · 
+리플레이가 어긋나서 그만뒀어요	Stopped: the replay went out of step	リプレイがずれたため中止しました
+영상을 만들다가 오류가 났어요 · 	Error while making the video · 	動画の作成中にエラーが発生しました · 
+영상 만드는 중 · 	Making video · 	動画を作成中 · 
+배속	x speed	倍速
+ · 약 	 · about 	 · 残り約
+초 남음	 s left	秒
+Esc = 취소 · 키뷰어까지 담으려면 게임 창을 켜 둔 채로 두세요 (이 글자는 영상에 안 나와요)	Esc = cancel · keep the game window in front to include key viewers (this text is not in the video)	Esc = キャンセル · キービューアーも入れるにはゲーム画面を前面のままにしてください (この文字は動画に入りません)
+영상을 만들지 못했어요	The video couldn't be made	動画を作成できませんでした
+영상 마무리 중…	Finishing the video…	動画を仕上げ中…
+영상을 저장하지 못했어요 · 	Couldn't save the video · 	動画を保存できませんでした · 
+영상 저장 완료 · 	Video saved · 	動画を保存しました · 
+프로그래스	Progress	プログレス
+무적모드	No-fail	ノーフェイル
+영상으로 내보내기	Export as video	動画として書き出す
+리플레이 목록에서 [영상]을 누르면 레벨이 저절로 열리고, 실제 재생보다 빠르게 MP4로 저장돼요. 지금 화면에 보이는 오버레이와 키뷰어도 같이 들어가요.	Press [Video] in the replay list: the level opens by itself and is saved as an MP4, faster than playing it. The overlay and key viewers on your screen are included.	リプレイ一覧で [動画] を押すとレベルが自動で開き、実際の再生より速くMP4に保存されます。画面のオーバーレイやキービューアーも一緒に入ります。
+화질	Quality	画質
+프레임	Frame rate	フレームレート
+손캠 넣기	Include hand cam	手元カメラを入れる
+리플레이에 손캠이 녹화돼 있을 때만 나와요	Only when the replay has a recorded hand cam	リプレイに手元カメラが録画されている場合のみ
+마이크 소리 넣기	Include microphone	マイクの音を入れる
+[녹화 · 마이크]에서 맞춘 마이크 싱크와 소리 크기 그대로 들어가요	With the mic sync and volume set in [Recording · Mic]	[録画 · マイク] で合わせたマイク同期と音量のまま入ります
+앞뒤에 페이드 인 · 아웃	Fade in · out	前後にフェードイン · アウト
+검은 화면에서 밝아지며 시작하고, 어두워지며 끝나요 (소리도 같이)	Starts from black and ends in black (sound too)	黒い画面から明るくなって始まり、暗くなって終わります (音も一緒に)
+영상 폴더 열기	Open video folder	動画フォルダーを開く
++ 는 리플레이에서 마이크가 더 일찍, - 는 더 늦게 들려요. 리플레이를 재생하는 중에는 Ctrl+Alt+← / → 로 들으면서 바꿀 수도 있어요.	+ plays the microphone earlier in replays, - later. While a replay plays you can also change it by ear with Ctrl+Alt+← / →.	+ はリプレイでマイクが早く、- は遅く聞こえます。リプレイの再生中は Ctrl+Alt+← / → で聞きながら変えることもできます。
+싱크 (ms)	Sync (ms)	同期 (ms)
+지난 녹음으로 다시 맞추기	Adjust again with the last recording	前回の録音で合わせ直す
+이 탭에는 아직 리플레이가 없어요.	No replays in this tab yet.	このタブにはまだリプレイがありません。
+더 보기 · 	Show more · 	もっと見る · 
+영상	Video	動画
+리플레이 목록	Replay list	リプレイ一覧
+영상 내보내기	Export video	動画の書き出し
+녹화 · 마이크	Recording · Mic	録画 · マイク

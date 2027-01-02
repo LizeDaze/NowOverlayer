@@ -609,8 +609,77 @@ namespace NowOverlayer
         // ---- replays ----
 
         private static string _replayConfirmDelete;
+        private static int _replayTab, _replayMore = 1;
+        private const int ReplaysShown = 30;
+
+        private static string[] ReplayTabs(List<Replay.Info> list)
+        {
+            var n = new int[5];
+            foreach (Replay.Info r in list)
+            {
+                n[r.Kind]++;
+                if (r.Pinned) n[4]++;
+            }
+            string[] names = { Loc.T("완벽한 플레이"), Loc.T("클리어"), Loc.T("프로그래스"), Loc.T("무적모드"), Loc.T("고정") };
+            for (int i = 0; i < names.Length; i++) names[i] += "  " + n[i];
+            return names;
+        }
+
+        // a row of choices; returns the picked value
+        private static int Choice(string label, int value, int[] values, string[] names)
+        {
+            GUILayout.Label(label, Ui.Body);
+            GUILayout.BeginHorizontal();
+            for (int i = 0; i < values.Length; i++)
+            {
+                if (GUILayout.Button(names[i], values[i] == value ? Ui.TabOn : Ui.Chip, GUILayout.Height(32))) value = values[i];
+            }
+            GUILayout.EndHorizontal();
+            return value;
+        }
+
+        private bool DrawExport()
+        {
+            bool changed = false;
+            Ui.Section(Loc.T("영상으로 내보내기"));
+            GUILayout.Label(Loc.T("리플레이 목록에서 [영상]을 누르면 레벨이 저절로 열리고, 실제 재생보다 빠르게 MP4로 저장돼요. 지금 화면에 보이는 오버레이와 키뷰어도 같이 들어가요."), Ui.Sub);
+            int h = Choice(Loc.T("화질"), ExportHeight, new[] { 2160, 1440, 1080, 720 }, new[] { "4K", "1440p", "1080p", "720p" });
+            int f = Choice(Loc.T("프레임"), ExportFps, new[] { 120, 60, 30 }, new[] { "120 FPS", "60 FPS", "30 FPS" });
+            bool cam = Ui.Switch(Loc.T("손캠 넣기"), ExportCam, Loc.T("리플레이에 손캠이 녹화돼 있을 때만 나와요"));
+            bool mic = Ui.Switch(Loc.T("마이크 소리 넣기"), ExportMic, Loc.T("[녹화 · 마이크]에서 맞춘 마이크 싱크와 소리 크기 그대로 들어가요"));
+            bool fade = Ui.Switch(Loc.T("앞뒤에 페이드 인 · 아웃"), ExportFade, Loc.T("검은 화면에서 밝아지며 시작하고, 어두워지며 끝나요 (소리도 같이)"));
+            if (h != ExportHeight || f != ExportFps || cam != ExportCam || mic != ExportMic || fade != ExportFade)
+            {
+                ExportHeight = h;
+                ExportFps = f;
+                ExportCam = cam;
+                ExportMic = mic;
+                ExportFade = fade;
+                changed = true;
+            }
+            if (ReplayExport.LastText.Length > 0) GUILayout.Label(ReplayExport.LastText, Ui.Body);
+            if (GUILayout.Button(Loc.T("영상 폴더 열기"), Ui.Ghost))
+            {
+                Directory.CreateDirectory(ReplayExport.OutputFolder);
+                Application.OpenURL("file:///" + ReplayExport.OutputFolder.Replace('\\', '/'));
+            }
+            GUILayout.EndVertical();
+            return changed;
+        }
+
+        private static int _replayView;
 
         private bool DrawReplays()
+        {
+            Ui.Segmented(ref _replayView, Loc.T("리플레이 목록"), Loc.T("영상 내보내기"), Loc.T("녹화 · 마이크"));
+            GUILayout.Space(8);
+            if (_replayView == 1) return DrawExport();
+            if (_replayView == 2) return DrawReplayRecording();
+            DrawReplayList();
+            return false;
+        }
+
+        private bool DrawReplayRecording()
         {
             bool changed = false;
             Ui.Section(Loc.T("녹화"));
@@ -668,14 +737,25 @@ namespace NowOverlayer
                 }
                 GUILayout.Space(4);
                 GUILayout.Label(Loc.T("마이크 싱크 · ") + (ReplayMicOffset >= 0 ? "+" : "") + Mathf.RoundToInt(ReplayMicOffset * 1000f) + " ms", Ui.Body);
+                GUILayout.Label(Loc.T("+ 는 리플레이에서 마이크가 더 일찍, - 는 더 늦게 들려요. 리플레이를 재생하는 중에는 Ctrl+Alt+← / → 로 들으면서 바꿀 수도 있어요."), Ui.Sub);
+                float ms = Mathf.Round(ReplayMicOffset * 1000f), sync = Mathf.Round(Ui.Slider(Loc.T("싱크 (ms)"), ms, -500f, 500f, "0"));
+                GUILayout.BeginHorizontal();
+                foreach (int step in new[] { -10, -1, 1, 10 })
+                {
+                    if (GUILayout.Button((step > 0 ? "+" : "") + step, Ui.Ghost, GUILayout.Height(30))) sync = ms + step;
+                }
+                if (GUILayout.Button(Loc.T("싱크 0으로"), Ui.Ghost, GUILayout.Height(30))) sync = 0f;
+                GUILayout.EndHorizontal();
+                // outside the slider's range (set in the sync window) it stays as it is until it is moved
+                if (Mathf.Abs(sync - Mathf.Clamp(ms, -500f, 500f)) > 0.5f)
+                {
+                    ReplayMicOffset = Mathf.Clamp(sync, -1000f, 1000f) / 1000f;
+                    changed = true;
+                }
                 GUILayout.Label(Loc.T("레벨 에디터에서 짧은 일자 맵을 한 판 치면, 게임 타일 소리와 마이크 녹음을 위아래로 놓고 마우스로 끌어서 맞춰요."), Ui.Sub);
                 GUILayout.BeginHorizontal();
                 if (GUILayout.Button(Loc.T("마이크 싱크 맞추기"), Ui.Primary, GUILayout.Height(34))) MicSync.Begin();
-                if (Mathf.Abs(ReplayMicOffset) > 0.0005f && GUILayout.Button(Loc.T("싱크 0으로"), Ui.Ghost, GUILayout.Height(34)))
-                {
-                    ReplayMicOffset = 0f;
-                    changed = true;
-                }
+                if (MicSync.HasLast && GUILayout.Button(Loc.T("지난 녹음으로 다시 맞추기"), Ui.Secondary, GUILayout.Height(34))) MicSync.OpenLast();
                 GUILayout.EndHorizontal();
             }
             float keep = Ui.Slider(Loc.T("보관 개수 (고정한 건 빼고)"), ReplayKeep, 5f, 200f, "0");
@@ -690,7 +770,11 @@ namespace NowOverlayer
                 Application.OpenURL("file:///" + Replay.Folder.Replace('\\', '/'));
             }
             GUILayout.EndVertical();
+            return changed;
+        }
 
+        private static void DrawReplayList()
+        {
             Ui.Section(Loc.T("재생"));
             if (Replay.Playing || Replay.Armed)
             {
@@ -712,11 +796,25 @@ namespace NowOverlayer
             GUILayout.FlexibleSpace();
             if (GUILayout.Button(Loc.T("새로고침"), Ui.Ghost, GUILayout.Width(90))) Replay.List(true);
             GUILayout.EndHorizontal();
-            if (list.Count == 0) GUILayout.Label(Loc.T("아직 리플레이가 없어요. 한 판 하고 나면 여기 생겨요."), Ui.Sub);
-            int shown = 0;
-            foreach (Replay.Info r in list)
+            int tab = _replayTab;
+            if (Ui.Segmented(ref tab, ReplayTabs(list)))
             {
-                if (++shown > 60) break;
+                _replayTab = tab;
+                _replayMore = 1;
+                _replayConfirmDelete = null;
+            }
+            GUILayout.Space(6);
+            var inTab = list.FindAll(r => _replayTab == 4 ? r.Pinned : r.Kind == _replayTab);
+            if (list.Count == 0) GUILayout.Label(Loc.T("아직 리플레이가 없어요. 한 판 하고 나면 여기 생겨요."), Ui.Sub);
+            else if (inTab.Count == 0) GUILayout.Label(Loc.T("이 탭에는 아직 리플레이가 없어요."), Ui.Sub);
+            int shown = 0;
+            foreach (Replay.Info r in inTab)
+            {
+                if (++shown > ReplaysShown * _replayMore)
+                {
+                    if (GUILayout.Button(Loc.T("더 보기 · ") + (inTab.Count - shown + 1) + Loc.T("개"), Ui.Ghost, GUILayout.Height(32))) _replayMore++;
+                    break;
+                }
                 GUILayout.BeginVertical(Ui.Row);
                 GUILayout.Label((r.Pinned ? "📌 " : "") + Replay.Label(r), Ui.Body);
                 GUILayout.Label(r.Date.ToString("MM/dd HH:mm") + Loc.T(" · 타일 ") + r.StartFloor + Loc.T("부터 · ") + r.Difficulty
@@ -727,6 +825,11 @@ namespace NowOverlayer
                 {
                     string err = Replay.Arm(r);
                     Overlay.Instance?.ShowToast(err ?? Loc.T("레벨을 시작하면 재생돼요 · ") + r.Title);
+                }
+                if (GUILayout.Button(Loc.T("영상"), Ui.Secondary, GUILayout.Width(80)))
+                {
+                    string err = ReplayExport.Begin(r);
+                    if (err != null) Overlay.Instance?.ShowToast(err);
                 }
                 if (GUILayout.Button(r.Pinned ? Loc.T("고정 해제") : Loc.T("고정"), Ui.Ghost, GUILayout.Width(90))) Replay.SetPinned(r, !r.Pinned);
                 GUILayout.FlexibleSpace();
@@ -746,7 +849,6 @@ namespace NowOverlayer
                 GUILayout.EndVertical();
             }
             GUILayout.EndVertical();
-            return changed;
         }
 
         private bool DrawObs()

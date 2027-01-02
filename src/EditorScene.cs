@@ -7,8 +7,9 @@ using UnityModManagerNet;
 namespace NowOverlayer
 {
     // What the editor does to the game around it: the level in progress is frozen (same steps as the game's own
-    // pause, without its menu), the game reads no input at all, and the other mods' HUDs are hidden behind a still
-    // of the screen taken before they go, so only this overlay is on the board.
+    // pause, without its menu) and the game reads no input at all. The board shows a still of the screen with the other
+    // mods' HUDs (key viewers and the like) on it, but without any mod window; the live HUDs are hidden behind it, so
+    // they don't show twice.
     public static class EditorScene
     {
         // Open: freeze, then the editor grabs the screen (other mods still on it), then HideModsLater.
@@ -32,7 +33,7 @@ namespace NowOverlayer
             {
                 try
                 {
-                    HideMods();
+                    if (!OverlayEditor.Opening) HideMods();
                 }
                 catch (Exception e)
                 {
@@ -40,7 +41,11 @@ namespace NowOverlayer
                     yield break;
                 }
                 float until = Time.unscaledTime + 1f;
-                while (Time.unscaledTime < until) yield return null;
+                while (Time.unscaledTime < until)
+                {
+                    if (OverlayEditor.Active) CloseUmm();
+                    yield return null;
+                }
             }
         }
 
@@ -119,6 +124,20 @@ namespace NowOverlayer
         private static readonly FieldInfo VideoField = typeof(scrVfxPlus).GetField("videoBG");
 
         // ---- other mods ----
+
+        // UMM's own window never shows over the editor.
+        public static void CloseUmm()
+        {
+            try
+            {
+                UnityModManager.UI ui = UnityModManager.UI.Instance;
+                if (ui && ui.Opened) ui.ToggleWindow(false);
+            }
+            catch (Exception e)
+            {
+                Main.LogError("Close UMM window failed", e);
+            }
+        }
 
         private static readonly List<Canvas> HiddenCanvases = new List<Canvas>();
         private static readonly List<Behaviour> HiddenDrawers = new List<Behaviour>();

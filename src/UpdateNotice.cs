@@ -87,7 +87,7 @@ namespace NowOverlayer
 
         private void OnGUI()
         {
-            if (_a <= 0.001f || Tag == null) return;
+            if (_a <= 0.001f || Tag == null || Overlay.HidingForSnapshot || ReplayExport.Active) return;
             Ui.Init();
             InitStyles();
             GUI.depth = -2000;

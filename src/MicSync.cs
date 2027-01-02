@@ -399,12 +399,94 @@ namespace NowOverlayer
                 Main.LogError("Mic sync timing failed", e);
                 return;
             }
+            SaveLast();
+            Present(delay);
+        }
+
+        private void Present(float delay)
+        {
             Analyse();
             _offset = Main.Settings.ReplayMicOffset;
             _viewFrom = _t0;
             _viewSpan = _t1 - _t0;
             _showAt = Time.unscaledTime + delay;
             enabled = true;
+        }
+
+        // ---- the last recording, kept so the sync can be changed again without playing the level again ----
+
+        private static string LastPath => Path.Combine(Path.Combine(Main.Mod.Path, "MicSync"), "last.bin");
+        private const int LastMagic = 0x3153594D; // "MYS1"
+
+        public static bool HasLast => File.Exists(LastPath);
+
+        private void SaveLast()
+        {
+            try
+            {
+                using (var w = new BinaryWriter(new FileStream(LastPath, FileMode.Create, FileAccess.Write)))
+                {
+                    w.Write(LastMagic);
+                    w.Write(_rate);
+                    w.Write(_gameRate);
+                    w.Write(_gA);
+                    w.Write(_gB);
+                    w.Write(_tiles.Count);
+                    foreach (double t in _tiles) w.Write(t);
+                    w.Write(_anchors.Count);
+                    foreach (Replay.MicAnchor a in _anchors)
+                    {
+                        w.Write(a.Song);
+                        w.Write(a.Sample);
+                    }
+                    var pcm = new byte[_pcm.Length * 2];
+                    Buffer.BlockCopy(_pcm, 0, pcm, 0, pcm.Length);
+                    w.Write(pcm.Length);
+                    w.Write(pcm);
+                    var game = new byte[_game.Length * 4];
+                    Buffer.BlockCopy(_game, 0, game, 0, game.Length);
+                    w.Write(game.Length);
+                    w.Write(game);
+                }
+            }
+            catch (Exception e)
+            {
+                Main.LogError("Keeping the mic sync recording failed", e);
+            }
+        }
+
+        // The sync window again, with the last recording.
+        public static void OpenLast()
+        {
+            if (!_self || Open) return;
+            try
+            {
+                using (var r = new BinaryReader(new FileStream(LastPath, FileMode.Open, FileAccess.Read)))
+                {
+                    if (r.ReadInt32() != LastMagic) throw new InvalidDataException("mic sync recording");
+                    _self._rate = r.ReadInt32();
+                    _self._gameRate = r.ReadInt32();
+                    _self._gA = r.ReadDouble();
+                    _self._gB = r.ReadDouble();
+                    var tiles = new List<double>();
+                    for (int n = r.ReadInt32(); n > 0; n--) tiles.Add(r.ReadDouble());
+                    var anchors = new List<Replay.MicAnchor>();
+                    for (int n = r.ReadInt32(); n > 0; n--) anchors.Add(new Replay.MicAnchor { Song = r.ReadDouble(), Sample = r.ReadInt32() });
+                    byte[] pcm = r.ReadBytes(r.ReadInt32()), game = r.ReadBytes(r.ReadInt32());
+                    _self._tiles = tiles;
+                    _self._anchors = anchors;
+                    _self._pcm = new short[pcm.Length / 2];
+                    Buffer.BlockCopy(pcm, 0, _self._pcm, 0, pcm.Length);
+                    _self._game = new float[game.Length / 4];
+                    Buffer.BlockCopy(game, 0, _self._game, 0, game.Length);
+                }
+                _self.Present(0f);
+            }
+            catch (Exception e)
+            {
+                Main.LogError("Opening the last mic sync recording failed", e);
+                Overlay.Instance?.ShowToast(Loc.T("지난 녹음을 열지 못했어요 · 싱크 맵을 다시 한 판 해 주세요"));
+            }
         }
 
         private long GameSampleAt(double t) => (long)Math.Floor(_gA + _gB * t);

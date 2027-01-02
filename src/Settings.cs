@@ -40,6 +40,11 @@ namespace NowOverlayer
         public float ReplayMicGain = 1f;      // recording boost (1 = as the microphone gives it)
         public float ReplayMicOffset;         // seconds the microphone hears late; replays play it this much earlier (MicSync)
         public bool Replay60;                 // webcam / chat kept at up to 60 frames a second instead of 30
+        public int ExportHeight = 1080;       // replay videos (ReplayExport.cs): 2160, 1440, 1080 or 720
+        public int ExportFps = 60;            // 120, 60 or 30
+        public bool ExportFade = true;        // fade in and out
+        public bool ExportCam = true;         // with the recorded webcam
+        public bool ExportMic = true;         // with the recorded microphone
         public int ReplayKeep = 30;           // newest replays kept (pinned ones not counted)
 
         public string FontPath = "";

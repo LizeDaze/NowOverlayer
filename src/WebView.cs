@@ -151,6 +151,8 @@ namespace NowOverlayer
             }
             // during a replay the page shows what it showed back then, in time with the song
             Replay.WebPlayer rec = Replay.WebFor(Cfg.Id);
+            bool hide = ReplayExport.Active && rec == null; // in a video: only what was recorded, not the page as it is now
+            if (_image.enabled == hide) _image.enabled = _status.enabled = !hide;
             if (rec != null)
             {
                 _replaying = true;

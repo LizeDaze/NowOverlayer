@@ -24,7 +24,9 @@ namespace NowOverlayer
             public bool Key;
             public int Shift;          // rows move by this much first: row y takes old row y + Shift
             public int X, Y, RW, RH;   // then this rectangle is replaced (whole page on a key frame)
-            public byte[] Deflated;
+            public byte[] Deflated;    // null when read from a file: Offset / Length say where it is
+            public long Offset;
+            public int Length;
         }
 
         // What one web page item needs to encode its next frame.
@@ -295,7 +297,7 @@ namespace NowOverlayer
                     if (!f.Key) return;
                     _w = f.W;
                     _h = f.H;
-                    _canvas = Inflate(f.Deflated, _w * _h * 4);
+                    _canvas = Inflate(Data(f), _w * _h * 4);
                     return;
                 }
                 int stride = _w * 4;
@@ -306,12 +308,27 @@ namespace NowOverlayer
                     ShiftRows(_canvas, _tmp, _w, _h, f.Shift);
                 }
                 if (f.RW <= 0 || f.RH <= 0) return;
-                byte[] rect = Inflate(f.Deflated, f.RW * f.RH * 4);
+                byte[] rect = Inflate(Data(f), f.RW * f.RH * 4);
                 for (int y = 0; y < f.RH; y++) Buffer.BlockCopy(rect, y * f.RW * 4, _canvas, (f.Y + y) * stride + f.X * 4, f.RW * 4);
             }
         }
 
         private static Dictionary<string, WebPlayer> _web;
+        private static System.IO.FileStream _webFile;
+
+        private static byte[] Data(WebFrame f)
+        {
+            if (f.Deflated != null) return f.Deflated;
+            var b = new byte[f.Length];
+            _webFile.Position = f.Offset;
+            for (int got = 0; got < b.Length;)
+            {
+                int n = _webFile.Read(b, got, b.Length - got);
+                if (n <= 0) break;
+                got += n;
+            }
+            return b;
+        }
 
         // The web page item's player during playback, or null.
         public static WebPlayer WebFor(string id) =>

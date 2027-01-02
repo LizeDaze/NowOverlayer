@@ -424,6 +424,7 @@ namespace NowOverlayer
         private static AudioSource _micSrc;
         private static AudioClip _micPlay;
         private static List<MicAnchor> _micAnchors;
+        private static float[] _micData;
         private static double _lastSong = double.NaN;
         private static float _songMovedAt;
 
@@ -464,6 +465,7 @@ namespace NowOverlayer
                     _micPlay = (AudioClip)create.Invoke(null, new object[] { "NowReplayMic", data.Length, 1, _readMicRate, false });
                     setData.Invoke(_micPlay, new object[] { data, 0 });
                     _micAnchors = _readAnchors;
+                    _micData = data;
                     if (!_micSrc)
                     {
                         _micSrc = Overlay.Instance.gameObject.AddComponent<AudioSource>();
@@ -503,6 +505,16 @@ namespace NowOverlayer
                 // closed
             }
             _camFile = null;
+            _micData = null;
+            try
+            {
+                _webFile?.Dispose();
+            }
+            catch (Exception)
+            {
+                // closed
+            }
+            _webFile = null;
         }
 
         // the last recorded moment of the webcams and the microphone (song time)
@@ -525,6 +537,7 @@ namespace NowOverlayer
                 TailTick();
                 MicTick();
                 PlayMic();
+                NudgeTick();
             }
             catch (Exception e)
             {
@@ -536,7 +549,7 @@ namespace NowOverlayer
         private static void PlayMic()
         {
             if (!_micSrc) return;
-            if (!Playing || !_micPlay || _micAnchors == null)
+            if (!Playing || !_micPlay || _micAnchors == null || ReplayExport.Active) // a video mixes it in itself (MicMix)
             {
                 if (_micSrc.isPlaying) _micSrc.Stop();
                 return;
@@ -548,7 +561,7 @@ namespace NowOverlayer
                 _lastSong = t;
                 _songMovedAt = now;
             }
-            long want = SampleAt(t + Main.Settings.ReplayMicOffset); // the mic heard everything this much late
+            long want = MicWant(t);
             bool still = now - _songMovedAt > 0.12f; // paused: the song time stands
             _micSrc.volume = Mathf.Clamp01(Main.Settings.ReplayMicVolume);
             if (still || want < 0 || want >= _micPlay.samples)
@@ -565,6 +578,51 @@ namespace NowOverlayer
             {
                 _micSrc.timeSamples = (int)want;
             }
+        }
+
+        // The sample to play at song time t. The mic heard everything ReplayMicOffset late: real seconds, whatever speed
+        // the level runs at.
+        private static long MicWant(double t) => SampleAt(t) + (long)(Main.Settings.ReplayMicOffset * _micPlay.frequency);
+
+        public static bool HasMicNow => Playing && _micData != null;
+
+        private static double _mixAt = -1.0;
+
+        // For a video: adds the microphone to a block of stereo sound that starts at song time t.
+        public static void MicMix(float[] stereo, int frames, int rate, double t)
+        {
+            if (_micData == null || !_micPlay || _micAnchors == null) return;
+            double want = MicWant(t), step = (double)_micPlay.frequency / rate;
+            if (_mixAt < 0 || Math.Abs(_mixAt - want) > _micPlay.frequency * 0.04) _mixAt = want;
+            float vol = Mathf.Clamp01(Main.Settings.ReplayMicVolume);
+            double at = _mixAt;
+            for (int i = 0; i < frames; i++, at += step)
+            {
+                long k = (long)Math.Floor(at);
+                if (k < 0 || k + 1 >= _micData.Length) continue;
+                float f = (float)(at - k), v = (_micData[k] * (1f - f) + _micData[k + 1] * f) * vol;
+                stereo[i * 2] += v;
+                stereo[i * 2 + 1] += v;
+            }
+            _mixAt = at;
+        }
+
+        // Ctrl+Alt+Left / Right while a replay with a microphone plays: 10 ms earlier / later, heard at once.
+        private static bool _nudgeWas;
+
+        private static void NudgeTick()
+        {
+            if (!HasMicNow || ReplayExport.Active || !Application.isFocused) return;
+            bool mod = (GetAsyncKeyState(17) & 0x8000) != 0 && (GetAsyncKeyState(18) & 0x8000) != 0;
+            bool left = mod && (GetAsyncKeyState(37) & 0x8000) != 0, right = mod && (GetAsyncKeyState(39) & 0x8000) != 0;
+            if ((left || right) && !_nudgeWas)
+            {
+                Settings s = Main.Settings;
+                s.ReplayMicOffset = Mathf.Clamp(Mathf.Round(s.ReplayMicOffset * 1000f + (left ? 10f : -10f)) / 1000f, -1f, 1f);
+                s.Save(Main.Mod);
+                Overlay.Instance?.ShowToast(Loc.T("마이크 싱크 · ") + (s.ReplayMicOffset >= 0 ? "+" : "") + Mathf.RoundToInt(s.ReplayMicOffset * 1000f) + " ms");
+            }
+            _nudgeWas = left || right;
         }
 
         // The recorded sample that was heard at song time t.
@@ -639,5 +697,13 @@ namespace NowOverlayer
 
         public static CamPlayer CamFor(string id) =>
             Playing && _cams != null && id != null && _cams.TryGetValue(id, out CamPlayer p) ? p : null;
+
+        // the first webcam of the replay, whatever item it was recorded from
+        public static CamPlayer AnyCam()
+        {
+            if (!Playing || _cams == null) return null;
+            foreach (CamPlayer p in _cams.Values) return p;
+            return null;
+        }
     }
 }

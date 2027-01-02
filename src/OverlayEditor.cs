@@ -45,19 +45,10 @@ namespace NowOverlayer
         public static void Open()
         {
             if (!Overlay.Instance || Active || _opening) return;
-            try
-            {
-                UnityModManager.UI.Instance?.ToggleWindow(false);
-            }
-            catch (Exception e)
-            {
-                Main.LogError("Close UMM window failed", e);
-            }
+            EditorScene.CloseUmm();
             ClientMenu.Dismiss(); // our settings window must not end up on the still
             EditorScene.Enter(); // freeze the level, stop game input
-            // the other mods' HUDs go first, then the game screen is grabbed as the still that covers the live game:
-            // only the game and this overlay are on the board
-            EditorScene.HideMods();
+            // the still that covers the live game has the other mods' HUDs on it; the live ones are hidden after that
             _opening = true;
             Overlay.Instance.StartCoroutine(Overlay.Instance.GrabScreen(tex =>
             {
@@ -128,11 +119,12 @@ namespace NowOverlayer
             Active = false;
             Overlay.Instance.SetFit(null, null);
             _boardSet = null;
-            // the other mods stay hidden: same clean still as on open
+            EditorScene.ShowMods(); // back for the new still
             Overlay.Instance.StartCoroutine(Overlay.Instance.GrabScreen(tex =>
             {
                 _opening = false;
                 SetShot(tex);
+                EditorScene.HideMods();
                 Active = true;
             }));
         }

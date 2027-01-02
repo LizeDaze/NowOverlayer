@@ -53,6 +53,12 @@ namespace NowOverlayer
         [HarmonyPatch(typeof(scnGame), "Play")]
         private static class GameStart
         {
+            // a replay video starts at the replay's tile (the new scene has forgotten it by now)
+            private static void Prefix(ref int seqID)
+            {
+                if (ReplayExport.StartTile >= 0) GCS.checkpointNum = seqID = ReplayExport.StartTile;
+            }
+
             private static void Postfix(int seqID)
             {
                 if (!GCS.practiceMode) Overlay.Instance?.Show(seqID);
@@ -182,6 +188,64 @@ namespace NowOverlayer
             }
 
             private static void Postfix(scrController __instance) => Replay.Drive(__instance);
+        }
+
+        // ---- replay videos (ReplayExport.cs) ----
+
+        // The game times key presses by the time of day; in a video that time follows the video's clock too.
+        [HarmonyPatch(typeof(AsyncInputUtils), "UpdateOffsetTime")]
+        private static class ExportInputClock
+        {
+            private static bool Prefix() => !ReplayExport.InputClock();
+        }
+
+        // ... and so do the keys the replay presses: they carry the real time they were sent at.
+        [HarmonyPatch(typeof(scrController), "ProcessKeyInputs")]
+        private static class ExportKeyTime
+        {
+            private static void Prefix(ref long eventTick)
+            {
+                if (ReplayExport.Active) eventTick = 0L; // = this frame's time
+            }
+        }
+
+        // The song's clock moves by exactly one video frame per frame.
+        [HarmonyPatch(typeof(scrConductor), "Update")]
+        private static class ExportClock
+        {
+            private static void Prefix(scrConductor __instance, ref double ___lastReportedPlayheadPosition, ref double ___previousFrameTime) =>
+                ReplayExport.Conductor(__instance, ref ___lastReportedPlayheadPosition, ref ___previousFrameTime);
+        }
+
+        // "press any key to start"
+        [HarmonyPatch(typeof(scrPlayerManager), "AnyValidInputWasTriggered")]
+        private static class ExportStart
+        {
+            private static void Postfix(ref bool __result)
+            {
+                if (ReplayExport.Active) __result = ReplayExport.PressStart;
+            }
+        }
+
+        [HarmonyPatch(typeof(scrController), "TogglePauseGame")]
+        private static class ExportPause
+        {
+            private static bool Prefix(scrController __instance, ref bool __result)
+            {
+                if (!ReplayExport.Active) return true;
+                __result = __instance.paused;
+                return false;
+            }
+        }
+
+        // A streamed song can't keep up with a video made faster than real time: load it whole.
+        [HarmonyPatch(typeof(AudioManager), "FindOrLoadAudioClipExternal")]
+        private static class ExportSong
+        {
+            private static void Prefix(ref bool mp3Streaming, ref bool stream)
+            {
+                if (ReplayExport.Active) mp3Streaming = stream = false;
+            }
         }
 
         // While recorded hits are still to come, misses are the replay's to decide.

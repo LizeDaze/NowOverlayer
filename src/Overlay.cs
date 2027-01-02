@@ -52,6 +52,7 @@ namespace NowOverlayer
             go.AddComponent<ClientMenu>();
             go.AddComponent<QuickMenu>();
             go.AddComponent<MicSync>();
+            go.AddComponent<ReplayExport>();
             Instance.Build();
         }
 
@@ -59,6 +60,7 @@ namespace NowOverlayer
         {
             if (!Instance) return;
             OverlayEditor.Close();
+            ReplayExport.Cancel();
             Instance.Hide();
             Destroy(Instance.gameObject);
             Instance = null;
@@ -180,7 +182,10 @@ namespace NowOverlayer
         private static readonly System.Reflection.MethodInfo SnapshotMethod =
             Type.GetType("UnityEngine.ScreenCapture, UnityEngine.ScreenCaptureModule")?.GetMethod("CaptureScreenshotAsTexture", Type.EmptyTypes);
 
-        public void ShowToast(string msg) => _toast?.Show(msg);
+        public void ShowToast(string msg)
+        {
+            if (!ReplayExport.Active) _toast?.Show(msg); // not into a video
+        }
 
         public void CloseResult() => _result?.Hide();
 
@@ -553,6 +558,7 @@ namespace NowOverlayer
 
         private float _discordGather, _lastRender = -1f;
         private string _hashKey, _title = "", _artist = "", _captionRich = "";
+        public string HashKey => _hashKey;
         private int _maxCombo;
         private float _playStart;
         private bool _fullRun;
@@ -785,7 +791,8 @@ namespace NowOverlayer
             {
                 float now = song.time;
                 s.Total = song.clip.length;
-                if (now == 0f && _songPlaying) now = s.Total;
+                // 0 after playing: over - or cut off by a death, which is not "played to the end"
+                if (now == 0f && _songPlaying) now = s.Now > s.Total - 1f ? s.Total : s.Now;
                 else if (now > 0f) _songPlaying = true;
                 s.Now = now;
                 return;

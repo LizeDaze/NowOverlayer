@@ -39,7 +39,7 @@ namespace NowOverlayer
 
         // nothing would be interrupted: no level being played, no screen of ours open, nothing recorded or replayed
         public static bool Idle => Overlay.Instance && !Overlay.Instance.Playing && !EditorScene.Blocking &&
-                                   !Replay.Recording && !Replay.Playing && !Updater.Busy;
+                                   !Replay.Recording && !Replay.Playing && !ReplayExport.Active && !Updater.Busy;
 
         // the version this copy was just updated to (once), for the "done" card
         public static string TakeDone()
